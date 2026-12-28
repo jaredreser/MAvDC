@@ -663,9 +663,10 @@ document.addEventListener('click', (event) => {
       const next = Number(target.dataset.set) + 1
       target.dataset.set = next
       trio.innerHTML = morePicks(match.scene, match, next)
-      if (trio.getBoundingClientRect().top < 0) trio.querySelector('a').focus()
-      announce('Three new matchups. ' + [...trio.children].map((link) =>
-        link.getAttribute('aria-label').replace('Vote on ', '')).join('. '))
+      if (trio.getBoundingClientRect().top < 0) {
+        trio.querySelector('a').focus({ preventScroll: true })
+        trio.closest('.more-duels').scrollIntoView({ block: 'start' })
+      }
       break
     }
     case 'scene':

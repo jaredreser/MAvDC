@@ -279,6 +279,22 @@
   flex-wrap: wrap;
   padding-block: 1.15rem 1.6rem;
 }
+/* Leave room for the sticky header, page heading and both first-row balloons
+   on a laptop. Keep the lettering large in shorter landscape windows. */
+@media (min-width: 751px) {
+  .guide:has(.pilot) {
+    max-height: 96dvh;
+  }
+  .comic-page h4,
+  .panels-grid {
+    max-width: max(39rem, calc(155dvh - 17rem));
+    margin-inline: auto;
+  }
+  .cover-button {
+    width: min(100%, max(15rem, calc(60dvh - 8rem)));
+    justify-self: center;
+  }
+}
 @media (max-width: 750px) {
   .guide:has(.pilot) {
     width: min(100%, 36rem);

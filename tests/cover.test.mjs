@@ -56,6 +56,7 @@ test('the cover has its own counterpart picks and keeps the gallery order', () =
   assert.ok(home.indexOf('Comic counterparts') < home.indexOf('Featured matchups'))
   assert.ok(home.indexOf('Featured matchups') < home.indexOf('More matchups'))
   assert.ok(home.indexOf('More matchups') < home.indexOf('Team battles'))
+  assert.match(home, /class="trio" aria-live="polite" aria-atomic="true"/)
   for (const slug of [
     'catwoman&b=black-cat',
     'batman&b=wolverine',

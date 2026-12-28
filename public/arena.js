@@ -112,7 +112,7 @@ export function featured(scene, teamMode = false, match) {
   ${newsstand(scene)}
   <section class="featured new-spread more-duels">
     <h2 class="ruled"><span>More matchups</span></h2>
-    <div class="trio">${morePicks(scene, match)}</div>
+    <div class="trio" aria-live="polite" aria-atomic="true">${morePicks(scene, match)}</div>
     <button type="button" class="text-tool" data-action="more-picks" data-set="0">${icon('change')} Show three more</button>
   </section>
   ${teamBattles(scene)}`

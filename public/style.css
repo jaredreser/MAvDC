@@ -2234,6 +2234,15 @@ legend {
   }
 }
 @media (max-width: 419px) {
+  footer .seal {
+    width: 100%;
+    justify-content: center;
+  }
+  footer button {
+    min-height: 44px;
+    margin: 0;
+    padding-inline: 7px;
+  }
   .tool-btn.settings {
     font-size: 0.98rem;
   }
