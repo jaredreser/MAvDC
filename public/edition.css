@@ -487,26 +487,12 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   }
 }
 
-/* Each team portrait is the four actual members on that ballot. */
+/* An insignia represents the team across the chart, ballot and profile. */
 .head.team-head {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--ink);
+  display: block;
   flex: none;
-  overflow: hidden;
   align-self: center;
-}
-.head.team-head > img.head,
-.result-match button:last-child .team-head > img.head {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
   object-fit: cover;
-  border: 0;
-  align-self: center;
 }
 .winner > .team-head {
   margin-top: 0;
@@ -580,7 +566,7 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   transform: skew(-6deg);
   text-align: center;
 }
-.squad-file > h3 .nameplate {
+.squad-title h3 .nameplate {
   font-size: clamp(2rem, 6vw, 2.7rem);
 }
 .squad-sub {
@@ -645,12 +631,10 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   color: #143c80;
 }
 @media (max-width: 830px) {
-  .teams-page .browser .filters,
   .team-chooser .browser .filters,
   .pairs-page .browser .filters {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .teams-page .browser .filters > *,
   .team-chooser .browser .filters > *,
   .pairs-page .browser .filters > * {
     grid-column: auto;
@@ -752,6 +736,25 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
 .new-spread {
   padding-block: 4px 30px;
   text-align: center;
+}
+.opener {
+  padding-block: 36px 0;
+}
+.cover-claws {
+  display: flex;
+  justify-content: space-between;
+  background: var(--gold) url('/art/covers/showdown.avif') center/cover;
+}
+.cover-claws .head {
+  width: 35%;
+  object-fit: cover;
+  height: 100%;
+  min-height: 0;
+  object-position: 50% 38%;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+.cover-claws .head:last-child {
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
 }
 .trio,
 .pair-grid {

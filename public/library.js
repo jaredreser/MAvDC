@@ -123,7 +123,7 @@ export function picker(heading, f, against) {
     ${tools(f, false)}</div>`
 }
 // Each axis keeps the same ink on the shelf, in a file and in both columns of a verdict.
-function meter(value, i) {
+export function meter(value, i) {
   return `<span class="meter" aria-hidden="true" data-axis="${i}"><span style="width:${value * 10}%"></span></span>`
 }
 function abilityBars(c) {
@@ -244,7 +244,7 @@ export function profile(c, scene = baseScene, back) {
     ${connections(c, scene)}
     <div class="issue">${sticker('book')}<div><span>Suggested reading</span><strong>${c.reading}</strong>
         <a class="source" target="_blank" rel="noopener noreferrer" href="${escapeRef(c.sourceURL)}">${escapeRef(c.sourceTitle)}</a></div></div>
-    <div class="dialog-actions">${back ? `<button data-action="profile" data-id="${back.id}" class="text-tool">Back to lineup</button>` : '<button data-action="close" class="text-tool">Close file</button>'}
+    <div class="dialog-actions">${back ? `<button data-action="profile" data-id="${back.id}" class="text-tool">Back to team</button>` : '<button data-action="close" class="text-tool">Close file</button>'}
       <button data-action="opponent" class="big-button" data-id="${c.id}">Choose opponent</button>
     </div>
   </div>`

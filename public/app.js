@@ -5,7 +5,8 @@ import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-l
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
-import { openingMatch, matchup, featured, result, settings, guide } from './arena.js'
+import { openingMatch, matchup, featured, result, settings } from './arena.js'
+import { guide, originStory } from './guide.js'
 import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 import {
   advance,
@@ -97,6 +98,12 @@ function closeDialog() {
 }
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
+    const url = new URL(location.href)
+    if (url.searchParams.get('view') === 'story') history.replaceState(history.state, '', '/')
+    else if (page === 'teams' && url.searchParams.has('team')) {
+      url.searchParams.delete('team')
+      history.replaceState(history.state, '', url.pathname + url.search)
+    }
     dialog.replaceChildren()
     picking = null
   }
@@ -119,6 +126,7 @@ function viewURL(target, publisher, order) {
   const [left, right] = target === 'matchups' ? lastSolo : [a, b]
   const url = new URL(matchURL(left, right, scene), location.href)
   if (target !== 'matchups') url.searchParams.set('view', target)
+  if (target === 'teams' && order === 'wins') url.searchParams.set('by', 'wins')
   if (target === 'rankings') {
     url.searchParams.set('publisher', publisher.toLowerCase())
     if (order && order !== 'wins') url.searchParams.set('by', metricSlug(order))
@@ -130,7 +138,7 @@ function navLinks() {
   for (const link of document.querySelectorAll('[data-page]')) {
     const p = link.dataset.page,
       imprint = link.dataset.publisher
-    const metric = page === 'rankings' ? queries.rankings.order : 'wins'
+    const metric = p === 'teams' ? queries.teams.order : page === 'rankings' ? queries.rankings.order : 'wins'
     link.href =
       link.classList.contains('home') || link.classList.contains('seal') ? '/' : viewURL(p, imprint, metric)
     if (p === active && (!imprint || imprint === queries.rankings.publisher))
@@ -164,6 +172,7 @@ function showPage(scroll = true) {
     if (isTeam(match.a)) lastTeams = [match.a, match.b]
     else lastSolo = [match.a, match.b]
   }
+  if (page === 'teams') queries.teams.order = params.get('by') === 'wins' ? 'wins' : 'power'
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
   if (page === 'rankings') {
     if (publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
@@ -198,6 +207,12 @@ function showPage(scroll = true) {
     fillMain()
   }
   if (scroll) moveTop()
+  if (view === 'story') {
+    openDialog('guide', originStory())
+  } else if (page === 'teams') {
+    const team = findSlug(params.get('team'))
+    if (isTeam(team)) openDialog('file', teamFile(team, match.scene))
+  }
 }
 function navigate(url) {
   const next = new URL(url, location.href)
@@ -352,7 +367,7 @@ function updateFilters(target, reset = false) {
         : page === 'counterparts'
           ? pairFilter()
           : filters(page === 'rankings' ? query.publisher : 'all')
-    if (page === 'rankings' && !inDialog) fresh.order = query.order
+    if (isChart() && !inDialog) fresh.order = query.order
     Object.assign(query, fresh)
     for (const input of root.querySelectorAll('.filters input,.filters select'))
       input.value = query[input.name]
@@ -483,6 +498,7 @@ async function share() {
     path.searchParams.delete('a')
     path.searchParams.delete('b')
     path.searchParams.set('view', page)
+    if (page === 'teams' && q.order === 'wins') path.searchParams.set('by', 'wins')
     if (page === 'rankings') {
       path.searchParams.set('publisher', q.publisher.toLowerCase())
       if (q.order !== 'wins') path.searchParams.set('by', metricSlug(q.order))
@@ -553,6 +569,37 @@ document.addEventListener('click', (event) => {
     case 'guide':
       openDialog('guide', page === 'quiz' ? quizGuide() : guide())
       break
+    case 'instructions':
+      openDialog('guide', guide())
+      break
+    case 'origin':
+      openDialog('guide', originStory())
+      break
+    case 'share-story':
+      shareLink({
+        url: new URL('/?view=story', location.href).href,
+        title: 'The Blackman-Reser Bridge · Versus Lab',
+        text: 'Read the unfilmed Versus Lab pilot from 2015.',
+        copied: 'Story link copied.',
+        heading: 'Share the origin story',
+        detail: 'the unfilmed 2015 pilot.',
+      })
+      break
+    case 'share-team': {
+      const url = new URL('/?view=teams', location.href)
+      url.searchParams.set('team', c.slug)
+      if (match.scene.arena !== 'neutral') url.searchParams.set('arena', match.scene.arena)
+      if (match.scene.prep !== 'none') url.searchParams.set('prep', match.scene.prep)
+      shareLink({
+        url: url.href,
+        title: c.name + ' · Versus Lab',
+        text: 'See how ' + c.name + ' ranks among ' + teams.length + ' teams.',
+        copied: 'Team link copied.',
+        heading: 'Share team',
+        detail: 'this team’s roster, record and sources.',
+      })
+      break
+    }
     case 'pick-teams':
       openPicker('first', null, true)
       break

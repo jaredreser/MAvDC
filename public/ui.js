@@ -1,5 +1,5 @@
 import { portrait } from './characters.js'
-import { isTeam, teamMembers } from './teams.js'
+import { isTeam } from './teams.js'
 
 // All icon paths and illustrated labels are authored here. Search strings and
 // pasted URLs never become HTML, and the SVG controls have text alternatives.
@@ -25,9 +25,7 @@ export const sticker = (key) => `<img src="/art/icons/${key}.webp" alt="" class=
 export const inks = (c) => `style="--plate:${c.palette[0]};--letter:${c.palette[1]};--accent:${c.palette[2]}"`
 export function head(c, eager = false) {
   if (isTeam(c))
-    return `<span class="head team-head">${teamMembers(c)
-      .map((m) => head(m, eager))
-      .join('')}</span>`
+    return `<img class="head team-head" src="/art/teams/${c.id}.avif" width="276" height="276" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
   const url = portrait(c) + ([125, 128, 140].includes(c.id) ? '?v=6' : c.id === 86 ? '?v=4' : '')
   return `<img class="head" width="416" height="416" src="${url}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
 }
@@ -56,13 +54,7 @@ export function matchURL(a, b, scene) {
 }
 export const countWord = (n, word = 'vote') => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
 export const variant = (c) =>
-  isTeam(c)
-    ? 'Four-person lineup'
-    : c.id === 86
-      ? 'Ranked as an adult'
-      : c.identity === c.name
-        ? c.version
-        : c.identity
+  isTeam(c) ? c.era : c.id === 86 ? 'Ranked as an adult' : c.identity === c.name ? c.version : c.identity
 export const sizeName = (c) => (c.name.length > 14 ? 'wide-name' : c.name.length > 10 ? 'long-name' : '')
 export const action = (
   id,

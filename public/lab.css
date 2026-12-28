@@ -230,34 +230,159 @@
 .rank-note .text-tool {
   color: #114aa3;
 }
-.team-weights {
+.team-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 6px;
+}
+.rank-item .team-strip .head,
+.team-strip b {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ink);
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.team-strip > * + * {
+  margin-left: -5px;
+}
+.team-strip b {
+  background: var(--ink);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 1rem auto;
-  font: 700 1rem/1.25 var(--narrow);
-  text-align: center;
+  place-items: center;
+  font: 700 1.05rem/1 var(--narrow);
+  color: white;
 }
-.team-weights span {
-  padding: 8px 3px;
-  background: var(--cream);
+.team-source {
+  display: none;
 }
-.team-weights b {
+.squad-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.squad-title .head {
+  width: clamp(85px, 19vw, 132px);
+  border: var(--line);
+  box-shadow: 3px 4px 0 var(--ink);
+}
+.squad-title .squad-sub {
+  margin-bottom: 0.5rem;
+}
+.file-rank {
+  font: 700 1.13rem/1.16 var(--narrow);
+  color: #143f99;
+}
+.squad-file .story p {
+  line-height: 1.48;
+}
+.squad-file .story {
+  margin-top: 1.45rem;
+}
+.squad-gallery h3,
+.team-grades h3 {
+  font: 400 1.5rem/1.15 var(--display);
+  letter-spacing: 0.035em;
+}
+.squad-gallery p,
+.team-grades p {
+  margin: 0.4em 0 0.8em;
+  line-height: 1.38;
+}
+.sources,
+.team-grades {
+  border: var(--hair);
+  padding: 0.82em 1em;
+  margin: 1.2em 0;
+  background: #eef7ff;
+}
+.sources ul {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 1.5em;
+  margin-top: 0.4em;
+}
+.sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 7px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #104b98;
+  font: 700 1.12rem/1.2 var(--narrow);
+}
+.sources .icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+.squad-file .members {
+  grid-template-columns: repeat(auto-fill, minmax(min(118px, 42%), 1fr));
+}
+.squad-file .members img {
   display: block;
-  text-transform: uppercase;
-  color: #053eaf;
-  margin-bottom: 3px;
 }
-.solo-count {
-  font: 700 1.04rem/1 var(--narrow);
-  padding: 5px;
-  color: #053987;
-  background: #edf5ff;
+.team-grades {
+  background: #fff;
   font-variant-numeric: tabular-nums;
 }
-.member-key {
-  margin: 12px auto 6px;
-  font-size: 0.91rem;
+.team-grades dl {
+  margin: 0;
+}
+.team-grades dl > div {
+  display: grid;
+  grid-template-columns: 5.2em 1fr 4.9em;
+  font: 700 1.16rem/1.2 var(--narrow);
+  align-items: center;
+  gap: 4px 8px;
+  border-top: 1px solid #ccd6e4;
+  padding: 0.5rem 0;
+}
+.team-grades dd {
+  margin: 0;
+}
+.team-grades dd:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.team-grades dd b {
+  min-width: 1em;
+  text-align: right;
+}
+.team-grades .meter {
+  width: 100%;
+  height: 14px;
+  flex: auto;
+}
+.team-grades dd:nth-child(3) {
+  text-align: right;
+  color: #103b91;
+}
+.team-grades dd:last-child {
+  grid-column: 1/-1;
+  font: 400 0.94rem/1.35 var(--speech);
+  color: #324463;
+}
+.team-total {
+  display: flex;
+  gap: 4px 0.8em;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--ink);
+  color: white;
+  font: 700 1.18rem/1.45 var(--narrow);
+  padding: 0.32em 0.56em;
+  margin-top: 0.5em;
+  justify-content: space-between;
+}
+.team-total b {
+  color: var(--gold);
 }
 .team-record {
   margin: 20px auto;
@@ -301,24 +426,35 @@
   line-height: 1.4;
   margin-top: 0.62rem;
 }
-.team-edges dl {
+.weight-table {
+  color: var(--ink);
+  width: 100%;
+  margin: 0.75rem 0;
+  text-align: center;
+  border: var(--hair);
+  border-collapse: collapse;
+  font: 700 1.08rem/1.25 var(--narrow);
+  font-variant-numeric: tabular-nums;
+  background: white;
+}
+.weight-table caption {
   margin: 0 0 8px;
-  font: 700 1.05rem/1.18 var(--narrow);
+  text-align: left;
+  text-transform: uppercase;
 }
-.team-edges dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5em;
-  background: var(--cream);
-  padding: 8px;
+.weight-table thead {
+  background: var(--ink);
+  color: white;
 }
-.team-edges dl div + div {
-  border-top: 1px solid #b2c2dc;
+.weight-table tr:nth-child(even) {
+  background: #ecf5ff;
 }
-.team-edges dd {
-  margin: 0;
-  text-align: right;
-  color: #0c419a;
+.weight-table tr > * {
+  padding: 6px;
+}
+.weight-table th:first-child {
+  text-align: left;
+  padding-left: 0.65rem;
 }
 .team-edges p {
   font-size: 0.92rem;
@@ -347,8 +483,85 @@
   .team-record table {
     font-size: 1rem;
   }
-  .team-weights {
-    font-size: 0.93rem;
-    gap: 3px;
+  .weight-table {
+    font-size: 1rem;
+  }
+  .weight-table tr > * {
+    padding: 5px 3px;
+  }
+}
+@media (max-width: 920px) {
+  .teams-page .browser .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .teams-page .browser .filters > .search {
+    grid-column: 1/-1;
+  }
+  .teams-page .browser .filters > .select-box {
+    grid-column: auto;
+  }
+}
+@media (max-width: 700px) {
+  .team-source {
+    display: inline;
+  }
+  .team-chooser .team-stamp {
+    display: none;
+  }
+  .rank-item .team-strip .head,
+  .team-strip b {
+    width: 26px;
+    height: 26px;
+    font-size: 0.85rem;
+  }
+  .squad-title {
+    gap: 10px;
+  }
+  .squad-title h3 .nameplate {
+    font-size: 1.64rem;
+  }
+  .team-grades,
+  .sources {
+    padding: 0.64em;
+  }
+  .team-grades dl > div {
+    font-size: 1.03rem;
+    grid-template-columns: 4.4em minmax(0, 1fr) 4.6em;
+  }
+  .team-grades dd:last-child {
+    font-size: 0.85rem;
+  }
+  .team-total {
+    font-size: 1.03rem;
+  }
+  .team-record :is(th, td) {
+    padding: 6px 2px;
+  }
+  .team-record :is(th, td):first-child {
+    padding-left: 0.4em;
+  }
+  .team-record tr[aria-current] {
+    box-shadow: inset 3px 0 #ee9910;
+  }
+  .team-record td {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .squad .win-total small {
+    display: none;
+  }
+  .teams-page .browser .filters > .select-box select {
+    font-size: 0.96rem;
+  }
+  .squad-file .dialog-actions {
+    gap: 12px;
+  }
+  .squad-file .dialog-actions .big-button {
+    font-size: 1.08rem;
+  }
+  .team-record table {
+    font-size: 0.94rem;
   }
 }

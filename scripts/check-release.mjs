@@ -112,7 +112,7 @@ assert.deepEqual(again.others, { 196: 1, 200: 0 })
 assert.equal(again.choice, 200)
 assert.ok(again.ai.reason && !('revised' in again.ai))
 for (const [a, b] of [
-  [1001, 1002],
+  [2001, 2002],
   [181, 38],
   [188, 15],
   [256, 165],

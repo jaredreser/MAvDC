@@ -2,12 +2,31 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { axes, roster, lookup } from '../public/characters.js'
-import { teams, isTeam, teamMembers, findContender, findSlug } from '../public/teams.js'
+import {
+  teams,
+  isTeam,
+  representatives,
+  teamPower,
+  teamAxes,
+  teamWeights,
+  teamTieOrder,
+  teamBonus,
+  findContender,
+  findSlug,
+} from '../public/teams.js'
 import { arenas, prepTimes } from '../public/scenes.js'
 import { nameplate, matchURL } from '../public/ui.js'
 import { standings } from '../public/standings.js'
 import { rankings, filters, filterRoster } from '../public/library.js'
-import { chartTools, metrics, metricFrom, metricSlug, leagueTable, rankingRules } from '../public/charts.js'
+import {
+  chartTools,
+  metrics,
+  metricFrom,
+  metricSlug,
+  leagueTable,
+  rankingRules,
+  teamBoard,
+} from '../public/charts.js'
 import { counterparts, pairFilter, findPairs, related, pairFor, twinPanel } from '../public/counterparts.js'
 import { teamFile } from '../public/team-library.js'
 import { matchup, result } from '../public/arena.js'
@@ -67,7 +86,7 @@ test('the new home links, chart types and rule controls are addressable', async 
   for (const bad of ['combined', '__proto__', 'constructor', 'toString', 'speed x', ''])
     assert.equal(metricFrom(bad), 'wins')
   assert.match(chartTools(), /127 others/)
-  assert.match(chartTools(true), /other 19/)
+  assert.match(chartTools(true), /all 39 rivals/)
   assert.match(rankingRules(normal, false), /hidden/)
   for (const scene of scenes) {
     const rules = rankingRules(scene)
@@ -109,7 +128,27 @@ test('all published win totals and rank changes match a fresh round robin', () =
           if (group) {
             teamCount++
             if (pick.margin === 'Narrow edge') narrow.set(pick.winner, 1 + narrow.get(pick.winner))
-            assert.ok(Object.values(pick.edges).every((edge) => [a.id, b.id, null].includes(edge)))
+            for (const [team, opponent] of [
+              [a, b],
+              [b, a],
+            ]) {
+              const edge = pick.edges[team.id]
+              assert.equal(edge.score, teamPower(team, scene))
+              const bonus = team.attacks.some(
+                (tag) => opponent.risks.includes(tag) && (tag !== 'trap' || scene.prep !== 'none')
+              )
+                ? teamBonus
+                : 0
+              assert.equal(edge.bonus, bonus)
+              assert.equal(Boolean(edge.label), Boolean(bonus))
+              assert.equal(edge.total, edge.score + edge.bonus)
+            }
+            const diff = pick.edges[a.id].total - pick.edges[b.id].total
+            assert.equal(pick.margin === 'Narrow edge', Math.abs(diff) <= 3)
+            const index = teamTieOrder.find((i) => a.stats[i] !== b.stats[i])
+            assert.equal(pick.edges.tieBreak, diff ? null : teamAxes[index])
+            assert.equal(pick.winner, (diff || a.stats[index] - b.stats[index]) > 0 ? a.id : b.id)
+            assert.deepEqual(teamForecast({ ...a, faces: [] }, { ...b, faces: [1] }, scene), pick)
             assert.deepEqual(teamForecast(b, a, scene), pick)
             assert.ok(pick.margin && pick.counter && pick.reason)
             assert.doesNotMatch(pick.reason + pick.counter, /undefined|NaN/)
@@ -124,13 +163,7 @@ test('all published win totals and rank changes match a fresh round robin', () =
       if (group)
         for (const row of table) {
           assert.equal(row.narrow, narrow.get(row.c.id))
-          const rest = teams.filter((t) => t !== row.c).flatMap(teamMembers)
-          assert.deepEqual(
-            row.memberEdges,
-            teamMembers(row.c).map(
-              (member) => rest.filter((opponent) => matchupScore(member, opponent, scene) > 0).length
-            )
-          )
+          assert.equal(Object.hasOwn(row, 'memberEdges'), false)
         }
       let previous = Infinity
       for (const { c, rank, wins, possible, change } of table) {
@@ -145,35 +178,87 @@ test('all published win totals and rank changes match a fresh round robin', () =
     }
     assert.ok(changes > 0, league)
   }
-  assert.equal(teamCount, 1710)
+  assert.equal(teamCount, 7020)
 })
 
-test('team IDs represent fixed four-person lineups with separate ballots', () => {
-  assert.equal(teams.length, 20)
-  assert.equal(teams.filter((t) => t.publisher === 'DC').length, 10)
-  assert.equal(new Set(teams.flatMap((t) => t.members)).size, 80)
+test('each team has its own era, research, artwork and whole-team grades', async () => {
+  assert.equal(teams.length, 40)
+  assert.deepEqual(
+    teams.map((t) => t.id),
+    Array.from({ length: 40 }, (_, i) => 2001 + i)
+  )
+  assert.equal(teams.filter((t) => t.publisher === 'DC').length, 20)
+  assert.equal(teams.filter((t) => t.publisher === 'Marvel').length, 20)
+  assert.equal(new Set(teams.map((t) => t.stats.join())).size, 40)
+  const badges = new Set()
   for (const team of teams) {
-    const people = teamMembers(team)
+    const people = representatives(team)
+    const file = teamFile(team)
     assert.ok(isTeam(team))
-    assert.equal(people.length, 4)
-    assert.ok(people.every((c) => !isTeam(c) && c.publisher === team.publisher))
-    assert.ok(people.every((c) => teamFile(team).includes(c.name)))
-    assert.ok(team.gamePlan && team.setup && team.limit)
-    assert.deepEqual(
-      team.stats,
-      axes.map((_, i) => people.reduce((total, c) => total + c.stats[i], 0) / 4)
-    )
+    assert.equal(new Set(people).size, people.length)
+    assert.ok(people.every((c) => c && !isTeam(c) && c.publisher === team.publisher))
+    assert.ok(people.every((c) => file.includes(c.name)))
+    assert.equal(team.stats.length, teamAxes.length)
+    assert.ok(team.stats.every((n) => Number.isInteger(n) && n >= 1 && n <= 10))
+    assert.ok(Object.values(team.terrain).every((n) => Number.isInteger(n) && n >= -8 && n <= 4))
+    for (const field of ['gamePlan', 'setup', 'limit', 'scope', 'assessment', 'feat', 'reading', 'era'])
+      assert.ok(team[field] && file.includes(team[field]), team.name + ' ' + field)
+    assert.ok(new Set(team.links.map((ref) => ref.url)).size >= 2, team.name)
+    for (const ref of team.links) {
+      assert.equal(new URL(ref.url).protocol, 'https:')
+      assert.ok(ref.label && file.includes(ref.label) && file.includes(ref.url.replaceAll('&', '&amp;')))
+    }
+    const art = '/art/teams/' + team.id + '.avif'
+    assert.ok(file.includes(art))
+    const bytes = await readFile('public' + art)
+    assert.ok(bytes.length > 1024)
+    assert.equal(bytes.toString('ascii', 4, 12), 'ftypavif')
+    badges.add(bytes.toString('base64'))
+    assert.doesNotMatch(file, /undefined|NaN|four-person|memberEdges/)
   }
+  assert.equal(badges.size, 40)
+  assert.ok(teams.some((t) => t.faces.length === 0))
+  assert.ok(teams.some((t) => t.faces.length > 10))
+})
+test('team power, match wins and movement use the complete 40-team field', () => {
+  for (const scene of scenes) {
+    const board = teamBoard(scene)
+    const starting = teamBoard({ ...scene, prep: 'none' })
+    const winOrder = teamBoard(scene, 'wins')
+    const weights = teamWeights[scene.prep]
+    assert.equal(
+      weights.reduce((n, x) => n + x),
+      100
+    )
+    assert.equal(board.length, 40)
+    assert.deepEqual(
+      winOrder.map((r) => r.c),
+      leagueTable(teams, scene).map((r) => r.c)
+    )
+    let prev = Infinity
+    for (const { c, rank, power, change, possible, wins } of board) {
+      assert.ok(power <= prev && power >= 0 && power <= 100)
+      assert.equal(power, c.stats.reduce((n, v, i) => n + v * weights[i], 0) / 10 + c.terrain[scene.arena])
+      assert.equal(rank, 1 + board.filter((r) => r.power > power).length)
+      assert.equal(change, starting.find((r) => r.c === c).rank - rank)
+      assert.equal(possible, 39)
+      assert.equal(wins, winOrder.find((r) => r.c === c).wins)
+      prev = power
+    }
+  }
+})
+test('whole-team matchups show their era and protect the verdict until the vote', () => {
   const [a, b] = teams,
     scene = normal
   const before = matchup({ a, b, scene })
-  assert.equal(before.match(/<img class="head"/g).length, 8)
+  assert.equal(before.match(/<img class="head team-head"/g).length, 2)
+  assert.ok(before.includes(a.era) && before.includes(b.era))
   assert.equal(before.match(/data-action="vote"/g).length, 2)
   assert.doesNotMatch(before, /AI pick<|my-pick|fan-count|class="winner"/)
   const ai = teamForecast(a, b, scene)
   const after = result({ a, b, scene }, { ai, choice: a.id, others: { [a.id]: 0, [b.id]: 1 } })
   assert.ok(after.includes(ai.reason) && after.includes(ai.counter))
-  assert.match(after, /Team averages/)
+  assert.match(after, /Team ratings/)
   assert.match(after, /All team rankings/)
   assert.equal(matchURL(a, b, scene), '/?a=justice-league&b=avengers')
 })

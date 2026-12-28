@@ -1,5 +1,5 @@
 import { axes, roster } from './characters.js'
-import { teams, isTeam, pairingPercent } from './teams.js'
+import { teams, isTeam, teamPower, teamAxes, teamWeights, teamTieOrder, teamBonus } from './teams.js'
 import { arenas, prepTimes } from './scenes.js'
 import { standings, teamSummaries } from './standings.js'
 import { icon, selectBox } from './ui.js'
@@ -52,12 +52,27 @@ export function leagueTable(field, scene = baseScene) {
   })
 }
 
-export function winCell({ wins, possible, change }, scene) {
+// The power board grades a team in isolation. Match wins include opponent-specific counters.
+export function teamBoard(scene = baseScene, order = 'power') {
+  const rows = leagueTable(teams, scene).map((row) => ({ ...row, power: teamPower(row.c, scene) }))
+  if (order === 'wins') return rows
+  rows.sort((a, b) => b.power - a.power || a.c.name.localeCompare(b.c.name, 'en'))
+  const initial = new Map(teams.map((t) => [t.id, teamPower(t, { ...scene, prep: 'none' })]))
+  const flat = [...initial.values()]
+  let rank = 0
+  return rows.map((r, i) => {
+    if (!i || r.power !== rows[i - 1].power) rank = i + 1
+    const start = 1 + flat.filter((n) => n > initial.get(r.c.id)).length
+    return { ...r, rank, change: start - rank }
+  })
+}
+
+export function winCell({ wins, possible, change }, scene, unit = 'wins') {
   const move = change > 0 ? 'up' : change < 0 ? 'down' : 'even'
   const delta = change ? move + ' ' + Math.abs(change) : 'no change'
   return `<span class="record">
     <span class="win-total">${wins}<small> / ${possible}</small></span>
-    <span class="win-label ${scene.prep === 'none' ? '' : move}">${scene.prep === 'none' ? 'wins' : delta}</span>
+    <span class="win-label ${scene.prep === 'none' ? '' : move}">${scene.prep === 'none' ? unit : delta}</span>
   </span>`
 }
 export function chartTools(forTeams = false) {
@@ -65,17 +80,23 @@ export function chartTools(forTeams = false) {
     <summary><span>How we rank</span></summary>
     ${
       forTeams
-        ? `<p>We picked four members for each team across comic eras. Only those four fight. Each lineup faces the other ${teams.length - 1} once. A narrow win counts just as much as a decisive one.</p>
-       <p><b>All 16 matchups.</b> Each member faces all four opponents. We average the edges from our one-on-one model, which considers powers, counters, location and prep. We cap each edge so one mismatch can’t decide the whole fight.</p>
-       <p><b>Best pairings.</b> There are 24 ways to split eight fighters into four duels. We compare the best arrangement for each side. With more prep, teams have a better chance of getting the opponents they want.</p>
-       <div class="team-weights">${Object.entries(prepTimes)
-         .map(
-           ([key, { label }]) =>
-             `<span><b>${label}</b> ${100 - pairingPercent[key]}% all matchups<br>${pairingPercent[key]}% best pairings</span>`
-         )
-         .join('')}</div>
-       <p><b>Teamwork.</b> We then add bonuses for complementary skills. One fighter might cover a teammate’s ranged attack with a shield. With prep, a strategist can coordinate a scientist or spellcaster.</p>
-       <p>We chose these weights for Versus Lab. The results depend on our assumptions and the four versions shown. Open a lineup to compare its records at all three prep times.</p>`
+        ? `<p><b>Who fights?</b> Each entry covers a team as it operated in a named comic run. We count the force it could deploy on one mission, including members without portraits. No outside help or one-off boosts. A side wins by incapacitation, surrender or removal from the fight.</p>
+        <p><b>Team power.</b> We read the team’s record and grade six abilities from 1 to 10. A 5 is competent, an 8 exceptional, and a 10 among the best in this field. These are Versus Lab judgments. Open a team for its evidence, limitations and issue references.</p>
+        <table class="weight-table"><caption>How much each ability counts</caption><thead><tr><th scope="col">Ability</th>${Object.values(
+          prepTimes
+        )
+          .map(({ label }) => `<th scope="col">${label}</th>`)
+          .join('')}</tr></thead><tbody>
+        ${teamAxes
+          .map(
+            (label, i) =>
+              `<tr><th scope="row">${label}</th>${Object.values(teamWeights)
+                .map((w) => `<td>${w[i]}%</td>`)
+                .join('')}</tr>`
+          )
+          .join('')}</tbody></table>
+        <p>Multiply each grade by its weight and add the results on a 100-point scale. A 9 in Impact earns 27 of 30 points with no prep. Neutral ground adds zero. A city or open ocean can shift the result by −8 to +4 points depending on cover, mobility and access to resources.</p>
+        <p><b>Match wins.</b> Each team faces all ${teams.length - 1} rivals. Each side gets up to one +${teamBonus} bonus when a tactic exploits a specific weakness, such as magic against physical defenses. Prepared traps require planning time. Equal fight totals go to the higher grade in ${teamTieOrder.map((i) => teamAxes[i].toLowerCase()).join(', then ')}. A win by three points or less is narrow.</p>`
         : `<p>Each character faces all ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others in the same universe. Match wins counts how often our model picks that character under the selected conditions. A win can be a knockout, surrender or removal from the fight.</p>
        <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground. An ability chart ranks just one attribute out of 10. Speed measures pace and reaction time. Agility measures balance, dodging and changes of direction.</p>`
     }

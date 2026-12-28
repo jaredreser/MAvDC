@@ -4,8 +4,8 @@
 import { writeFileSync } from 'node:fs'
 import { arenas, prepTimes } from '../public/scenes.js'
 import { roster } from '../public/characters.js'
-import { teams, teamMembers } from '../public/teams.js'
-import { forecast, matchupScore } from '../worker/predict.js'
+import { teams } from '../public/teams.js'
+import { forecast } from '../worker/predict.js'
 import { teamForecast } from '../worker/team-predict.js'
 
 const charts = {},
@@ -20,16 +20,7 @@ for (const arena of Object.keys(arenas)) {
       const pick = isTeam ? teamForecast : forecast
       for (const x of pool) {
         record[x.id] = 0
-        if (isTeam) {
-          const others = teams.filter((t) => t !== x).flatMap(teamMembers)
-          // A count for each slot in this exact lineup. No opponent names or pairwise scores.
-          details[x.id] = {
-            narrow: 0,
-            memberEdges: teamMembers(x).map(
-              (c) => others.filter((rival) => matchupScore(c, rival, { arena, prep }) > 0).length
-            ),
-          }
-        }
+        if (isTeam) details[x.id] = { narrow: 0 }
       }
       for (let i = 0; i < pool.length; i++) {
         for (let j = 0; j < i; j++) {

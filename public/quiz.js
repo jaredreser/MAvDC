@@ -183,6 +183,6 @@ export function quizGuide() {
       <p>A correct pick earns one point. The check shows the answer. Tap the revealed name to read the character’s file, then choose Next face.</p>
       <p>Using a keyboard? Tab to any choice and press A, B, C or D. Press Enter to continue.</p>
       <h3>Challenge a friend</h3>
-      <p>Share round sends the same ten faces and choices in the same order. Your picks and score stay in this tab. The quiz has no effect on matchup votes.</p>
+      <p>Share round sends the same ten faces and choices in the same order. Your picks and score stay in this tab. The quiz has no effect on matchup votes.</p><button type="button" class="text-tool" data-action="instructions">Versus Lab field guide and origin story</button>
     </div>`
 }

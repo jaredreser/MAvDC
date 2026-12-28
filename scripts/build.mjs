@@ -6,6 +6,7 @@ import { entries, typeOf } from './assets.mjs'
 
 const modules = [
   'public/characters.js',
+  'public/team-data.js',
   'public/teams.js',
   'public/scenes.js',
   'worker/strengths.js',

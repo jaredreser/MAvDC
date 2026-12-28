@@ -20,7 +20,7 @@ Open the URL printed by the development server. Local ballots persist in the ign
 npm run verify
 ```
 
-This runs the tests, produces a self-contained ES module and validates its public routes, assets and two independent readers against an in-memory database. The tests cover all 293,760 individual matchups and 1,710 team matchups across nine scenarios in both directions. The ranking tests recompute each league from the prediction functions and compare every row with the shipped totals.
+This runs the tests, produces a self-contained ES module and validates its public routes, assets and two independent readers against an in-memory database. The tests cover all 293,760 individual matchups and 7,020 team matchups across nine scenarios in both directions. The ranking tests recompute each league from the prediction functions and compare every row with the shipped totals.
 
 | Command               | Purpose                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------- |
@@ -41,13 +41,15 @@ Open `/?view=quiz` or select **Face quiz** in the masthead. Each round deals ten
 
 ## Browse profiles and rankings
 
-The homepage opens with Superman and Hulk. An explicit link with `a` and `b` selects a different matchup. The first three featured counterparts always follow the order in `public/counterparts.js`.
+The homepage opens with Superman and Hulk. An explicit link with `a` and `b` selects a different matchup. The homepage selection starts with Catwoman and Black Cat, followed by Thanos and Darkseid, then Deadpool and Deathstroke. Featured matchups come next, followed by more matchups. The full counterpart index keeps its own order.
+
+The question mark opens the illustrated field guide. The second page at `/?view=story` presents Jared Reser’s unfilmed 2015 script with Andrew Blackman and a separate note about the original battle counts. The time machine is the project’s fictional origin. The live prediction and vote systems are described below.
 
 The separate publisher charts live at `/?view=rankings&publisher=marvel` and `/?view=rankings&publisher=dc`. Each entry faces the other 127 in its own field. Rank is one plus the number of competitors with more predicted wins. A tie shares a place. The movement column compares a prepared entry to its rank with no preparation at the same location. Filtering by name or role leaves the denominator and the rank unchanged.
 
 - `arena` accepts `neutral`, `city` or `ocean`. Both sides get the same window of preparation, set by `prep=none`, `week` or `year`. The default is an unexpected encounter on neutral ground.
 - `by` accepts `wins`, `editorial`, `strength`, `speed`, `durability`, `power`, `combat-skill`, `intelligence` or `agility`. Speed covers movement and reaction time. Agility concerns balance, evasion and changing direction. Ability and editorial values are fixed across scenarios.
-- `/?view=teams` uses a separate 20-entry league. The two publishers contribute ten fixed lineups each. These four-person selections draw on multiple comic eras. Every lineup faces all 19 others. Search by team, member or alias. Change the ballot ID if changing the members.
+- `/?view=teams` ranks 40 teams, 20 from each publisher. The default order uses whole-team power. Add `&by=wins` for projected match records against all 39 rivals. Search roster notes and aliases or filter by publisher while retaining overall team ranks. A link such as `/?view=teams&team=quintessence` opens the profile and sources.
 - `/?view=counterparts` pairs 56 cross-publisher matchups. Five have a documented creative connection. The others are editorial comparisons based on abilities, roles or themes. Named sources are linked in the cards. Both sides have specific arguments that are revealed only after voting.
 - `/?view=characters` is an unranked gallery. The **Abilities** view pairs each portrait with seven color-coded ratings. **Portraits** switches to a compact grid without clearing the filters. The opponent picker defaults to the compact view. No combined editorial list is stored in this repository or served by the site. Aggregate win totals in `public/standings.js` are indexed by stable numeric ID and computed independently within each league.
 
@@ -57,9 +59,28 @@ Numbers identify a particular portrayal and stay fixed across changes to the ran
 
 1. **Pairwise prior.** In `scripts/fit.mjs`, each publisher has a separate list of 128. Its editorial ranks fall into ten broad bands. The fit uses those bands to set 32,640 pairwise preferences. In the same band, two characters from different publishers start even. Characters from the same publisher get a small adjustment for the distance between their ranks. A regularized Bradley–Terry fit estimates a log strength per entry. These are opinions about the capabilities of specific portrayals. The fit has no empirical accuracy claim.
 2. **Directional adjustments.** The server evaluates one side against the other in both directions. Counters, equipment, terrain and preparation change the margin. This allows asymmetric advantages that a single global score cannot represent. The seven ratings also support direct comparisons. Agility can give an advantage in a close exchange even when straight-line speed is similar.
-3. **Team forecasts.** For each lineup pair the model evaluates 16 signed individual margins in the same conditions. A hyperbolic tangent bounds the effect of any one mismatch. It blends the mean with the best assignment for each side, testing all 24 permutations. The best pairings carry 20% of the initial score in a surprise fight, 35% after a week of preparation and 45% after a year. The remainder comes from all 16 matchups. Teamwork bonuses, such as shielding a ranged attacker, are added afterward. Each lineup page shows how many of the 76 opposing fighters each member is favored against, along with the team record and narrow wins for all three prep times. Each team win counts once. Only a voter sees which side led each part of a specific team matchup.
+3. **Team forecasts.** Each entry in `public/team-data.js` covers a specific comic era, a field force, a documented action, a limitation and a reading list. Six whole-team grades reflect our assessment of that evidence. Individual portrait IDs only supply the gallery and search. Removing every portrait leaves the scores unchanged.
 4. **Explanation.** The server returns a qualitative margin, a rationale and a possible counter. Selected pairs also have a reading note about an encounter or shared story. The forecasts use a saved model and authored explanations. There is no live LLM call, external inference service or API key.
 5. **Independent ballots.** The forecast never reads fan counts. The percentages shown after voting exclude the reader’s own ballot, so the first voter sees an empty tally. There are no seed votes.
+
+## Team methodology
+
+The baseline is the force that could take part together on a single mission in that era. Historical reinforcements, temporary boosts and borrowed artifacts count as context. Teams can share members because each appears in its own timeline. Both sides may win by surrender, incapacitation or removal from the fight. Outcomes across publishers are editorial projections.
+
+| Grade out of ten | No prep | One week | One year |
+| --- | ---: | ---: | ---: |
+| Impact | 30% | 25% | 20% |
+| Defense | 15% | 15% | 15% |
+| Control | 20% | 20% | 15% |
+| Depth | 10% | 10% | 10% |
+| Teamwork | 20% | 15% | 15% |
+| Planning | 5% | 15% | 25% |
+
+`public/teams.js` sums each grade times its percentage, divides by ten and adds the location adjustment. Neutral ground adds zero. City and ocean adjustments range from −8 to +4 for mobility, cover and access to relevant resources. The same weights appear in the rankings and each score breakdown.
+
+For a particular opponent, `worker/team-predict.js` can award each team a single four-point bonus for a tactic that exploits an identified vulnerability. Prepared traps require advance warning. On equal totals, the first differing grade decides the winner in this order — control, teamwork, impact, defense, depth and planning. A margin of three points or less counts as a narrow win. `npm run standings` exports aggregate win totals and narrow wins. The API reveals the score calculation for a pair after a ballot.
+
+Ballot IDs 2001–2040 are separate from the archived four-person exhibitions at 1001–1020. Old ballots remain in storage. Reuse the public team slug to preserve links and allocate a fresh ID for a different incarnation.
 
 ## Data boundaries
 
