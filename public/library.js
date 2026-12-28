@@ -44,11 +44,23 @@ const roles = {
 }
 const editions = { all: 'Full roster', recent: 'New arrivals', original: 'Original 36' }
 // This is a shelf of featured faces, independent of the rankings.
-const featuredIds = [201, 225, 4, 206, 234, 202, 1, 2, 230, 205, 227, 16, 3, 209, 210, 237]
-const catalog = [
-  ...featuredIds.map((id) => lookup.get(id)),
-  ...roster.filter((c) => !featuredIds.includes(c.id)),
+const featuredIds = [
+  1, 40, 11, 12, 3, 2, 8, 26, 4, 13, 16, 14, 28, 254, 6, 15, 201, 30, 7, 55, 56, 45, 202, 36,
 ]
+function browseOrder() {
+  const opening = featuredIds.map((id) => lookup.get(id))
+  const rest = roster.filter((c) => !featuredIds.includes(c.id))
+  const early = rest.filter((c) => c.id <= 200)
+  const arrivals = rest.filter((c) => c.id > 200)
+  // Space later additions evenly through the remaining catalog. Filtering
+  // uses this same order in both the full gallery and the opponent picker.
+  let i = 0,
+    j = 0
+  return opening.concat(
+    rest.map((_, k) => ((k + 1) * arrivals.length >= (j + 1) * rest.length ? arrivals[j++] : early[i++]))
+  )
+}
+const catalog = browseOrder()
 
 export function filters(publisher = 'all') {
   return { search: '', publisher, role: 'all', order: 'wins', edition: 'all' }
@@ -99,7 +111,7 @@ export function library(ranking, f, scene = baseScene) {
         ? 'Choose match wins, an ability or editorial order.'
         : 'Explore all ' +
           roster.length +
-          ' profiles. Tap a portrait for powers, a biography and a comic to read.'
+          ' profiles. Compare seven abilities out of 10 or open a character file.'
     }</p>
     ${ranking ? chartTools() : ''}
     <div class="browser">${tools(f, ranking, scene)}</div>
@@ -110,7 +122,27 @@ export function picker(heading, f, against) {
     ${against ? `<p class="opponent">${head(against, true)}<span>Facing <strong>${against.name}</strong></span></p>` : ''}
     ${tools(f, false)}</div>`
 }
-function item(c, choosing) {
+// Each axis keeps the same ink on the shelf, in a file and in both columns of a verdict.
+function meter(value, i) {
+  return `<span class="meter" aria-hidden="true" data-axis="${i}"><span style="width:${value * 10}%"></span></span>`
+}
+function abilityBars(c) {
+  return axes
+    .map(
+      (name, i) =>
+        `<span class="rating"><span>${name}</span>${meter(c.stats[i], i)}<b>${c.stats[i]}</b></span>`
+    )
+    .join('')
+}
+function item(c, choosing, charts) {
+  if (charts)
+    return `<button class="file-card ${sizeName(c)}" data-id="${c.id}" data-action="${choosing ? 'choose' : 'profile'}" ${inks(c)}>
+    <span class="card-identity">
+      <span class="card-art">${head(c)}${badge(c)}</span>
+      ${nameplate(c)}<small>${variant(c)}</small>
+    </span>
+    <span class="card-bars">${abilityBars(c)}</span>
+  </button>`
   return `<button class="thumbnail ${sizeName(c)}" data-id="${c.id}" data-action="${choosing ? 'choose' : 'profile'}" ${inks(c)}>
     <span>${head(c)}${badge(c)}</span>
     ${nameplate(c)}<small>${variant(c)}</small>
@@ -124,7 +156,7 @@ function row(entry, order, scene) {
       ? winCell(entry, scene)
       : order === 'overall'
         ? `<span class="signature">${c.abilities[0]}</span><span class="role">${c.role}</span>`
-        : `<span class="meter"><span style="width:${score * 10}%"></span></span><strong class="score">${score}<span>/10</span></strong>`
+        : `${meter(score, Number(order.slice(5)))}<strong class="score">${score}<span>/10</span></strong>`
   return `<li value="${rank}"><button class="rank-item ${rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}" ${inks(c)}>
     <span class="rank-num">#${rank}</span>${head(c, rank <= 4)}
     <span class="who">${nameplate(c)}<small>${variant(c)}</small></span>
@@ -135,8 +167,12 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
   const show = filterRoster(f, skip)
   const matches = ranking ? rankings(f.publisher, f.order, scene).filter(({ c }) => show.includes(c)) : show
   const n = matches.length
+  const charts = f.charts ?? !choosing
   const info = !ranking
-    ? ''
+    ? `<span class="shelf-switch" role="group" aria-label="Roster display">
+      <button type="button" data-action="shelf" value="ratings" aria-pressed="${charts}">Abilities</button>
+      <button type="button" data-action="shelf" value="faces" aria-pressed="${!charts}">Portraits</button>
+    </span>`
     : f.order === 'wins'
       ? winNote(scene)
       : f.order === 'overall'
@@ -149,7 +185,8 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
   if (!n) results.innerHTML = noMatches()
   else if (ranking)
     results.innerHTML = `<ol class="rank-list" aria-label="${f.publisher} · ${metrics[f.order]}">${matches.map((obj) => row(obj, f.order, scene)).join('')}</ol>`
-  else results.innerHTML = `<div class="thumb-grid">${matches.map((c) => item(c, choosing)).join('')}</div>`
+  else
+    results.innerHTML = `<div class="${charts ? 'card-grid' : 'thumb-grid'}">${matches.map((c) => item(c, choosing, charts)).join('')}</div>`
 }
 
 function connections(c, scene) {
@@ -196,7 +233,7 @@ export function profile(c, scene = baseScene, back) {
     <div class="profile-body">
       <div class="ratings">
         <h3>Ability ratings</h3>
-        ${axes.map((name, i) => `<div class="rating"><span>${name}</span><span class="meter"><span style="width:${c.stats[i] * 10}%"></span></span><b>${c.stats[i]}</b></div>`).join('')}
+        ${abilityBars(c)}
         <small>Editorial ratings out of 10</small>
       </div>
       <div class="notes">

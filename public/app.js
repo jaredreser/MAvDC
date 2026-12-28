@@ -5,7 +5,7 @@ import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-l
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
-import { matchup, featured, result, settings, guide } from './arena.js'
+import { openingMatch, matchup, featured, result, settings, guide } from './arena.js'
 import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 import {
   advance,
@@ -56,13 +56,13 @@ const queries = {
   teams: teamFilters(),
   counterparts: pairFilter(),
 }
-let lastSolo = [lookup.get(225), lookup.get(201)]
+let lastSolo = openingMatch
 let lastTeams = teams.slice(0, 2)
 function fromLocation() {
   const params = new URLSearchParams(location.search)
   const left = findSlug(params.get('a')),
     right = findSlug(params.get('b'))
-  const defaults = isTeam(left || right) ? teams : [lookup.get(225), lookup.get(201)]
+  const defaults = isTeam(left || right) ? teams : openingMatch
   const a = left || defaults.find((c) => c !== right)
   const b = right && right !== a && isTeam(right) === isTeam(a) ? right : defaults.find((c) => c !== a)
   const arena = params.get('arena'),
@@ -562,7 +562,9 @@ document.addEventListener('click', (event) => {
     case 'profile':
       openDialog(
         'file',
-        isTeam(c) ? teamFile(c) : profile(c, match.scene, teamLookup.get(Number(target.dataset.team)))
+        isTeam(c)
+          ? teamFile(c, match.scene)
+          : profile(c, match.scene, teamLookup.get(Number(target.dataset.team)))
       )
       break
     case 'pair-info':
@@ -595,6 +597,19 @@ document.addEventListener('click', (event) => {
     case 'reset-search':
       updateFilters(target, true)
       break
+    case 'shelf': {
+      const inPicker = dialog.contains(target)
+      const q = inPicker ? picking.query : queries.characters
+      const charts = target.value === 'ratings'
+      if (charts === (q.charts ?? !inPicker)) break
+      q.charts = charts
+      if (inPicker) renderChoices()
+      else fillMain()
+      ;(inPicker ? dialog : main)
+        .querySelector('.shelf-switch [aria-pressed="true"]')
+        .focus({ preventScroll: true })
+      break
+    }
     case 'vote':
       if (!pending && !currentResult) readPoll(c.id)
       break

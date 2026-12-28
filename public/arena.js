@@ -1,6 +1,6 @@
 import { publisherLinks } from './comparison.js'
 import { axes, lookup } from './characters.js'
-import { findContender, isTeam, teamMembers } from './teams.js'
+import { findContender, isTeam, teamMembers, pairingPercent } from './teams.js'
 import { counterparts, twinPanel } from './counterparts.js'
 import { arenas, prepTimes, rules } from './scenes.js'
 import {
@@ -17,6 +17,8 @@ import {
   title,
   variant,
 } from './ui.js'
+
+export const openingMatch = [lookup.get(1), lookup.get(40)] // Superman vs Hulk
 
 function fighter(c, side) {
   return `<article class="fighter ${sizeName(c)} ${isTeam(c) ? 'squad-card' : ''}" ${inks(c)} aria-label="${c.name}">
@@ -42,13 +44,13 @@ function fighter(c, side) {
     </button>
   </article>`
 }
-const versus = `<img class="versus" width="370" height="370" alt="versus" src="/art/vs.webp">`
+const versus = `<img class="versus" width="370" height="370" alt="versus" src="/art/vs.webp?v=6">`
 
 function controls(scene, revealed = false) {
   return `<div class="match-controls">
-    <button type="button" class="tool-btn" data-action="shuffle">${sticker('die')}<span>Surprise me</span></button>
+    <button type="button" class="tool-btn" data-action="shuffle">${icon('shuffle')}<span>Surprise me</span></button>
     <button type="button" data-action="scene" class="tool-btn settings" aria-label="Set the scene. ${arenas[scene.arena].label}. ${prepTimes[scene.prep].label}.">
-      ${sticker('dial')}<span>${arenas[scene.arena].label} <b>·</b> ${prepTimes[scene.prep].label}</span>${icon('down')}
+      ${icon('sliders')}<span>${arenas[scene.arena].label} <b>·</b> ${prepTimes[scene.prep].label}</span>${icon('down')}
     </button>
     ${revealed ? '' : `<button type="button" data-action="share" class="tool-btn share" aria-label="Share matchup" title="Share matchup">${icon('share')}<span>Share</span></button>`}
   </div>`
@@ -57,7 +59,7 @@ function controls(scene, revealed = false) {
 export function matchup({ a, b, scene }) {
   return `<section class="arena">
     ${isTeam(a) ? title('Team', 'battle') : title('Who would', 'win?')}
-    <p class="subheading">${isTeam(a) ? 'Four on four. ' : ''}Vote to see the fan results and AI pick. No sign-in needed.</p>
+    <p class="subheading">${isTeam(a) ? 'Four on four. ' : ''}Vote to reveal the fan results and the AI pick. No sign-in needed.</p>
     <div class="versus-row">
       ${fighter(a, 'a')}${versus}${fighter(b, 'b')}
     </div>
@@ -76,21 +78,29 @@ export function featured(scene, teamMode = false) {
         [1001, 1002],
         [1004, 1003],
         [1013, 1010],
-      ]
-    : [
-        [181, 38],
-        [188, 15],
-        [210, 236],
-      ]
+      ].map(([x, y]) => ({ a: findContender(x), b: findContender(y) }))
+    : counterparts.slice(0, 3)
   const group = teamMode ? 'teams' : 'counterparts'
-  const items = sample.map(([a, b]) => twinPanel(findContender(a), findContender(b), scene)).join('')
+  const items = sample.map(({ a, b }) => twinPanel(a, b, scene)).join('')
   return (
-    `<section class="featured new-spread">
+    `${teamMode ? '' : newsstand(scene)}<section class="featured new-spread">
      <h2 class="ruled"><span>${teamMode ? 'Team battles' : 'Comic counterparts'}</span></h2>
      <div class="trio">${items}</div>
      <a class="text-tool" data-duel href="/?view=${group}&amp;arena=${scene.arena}&amp;prep=${scene.prep}">${teamMode ? 'Explore team rankings' : 'Explore all ' + counterparts.length + ' pairs'}</a>
-    </section>` + (teamMode ? '' : newsstand(scene))
+    </section>` + (teamMode ? '' : moreDuels(scene))
   )
+}
+
+function moreDuels(scene) {
+  const picks = [
+    [11, 12],
+    [26, 7],
+    [225, 201],
+  ]
+  return `<section class="featured new-spread more-duels">
+    <h2 class="ruled"><span>More matchups</span></h2>
+    <div class="trio">${picks.map(([a, b]) => twinPanel(lookup.get(a), lookup.get(b), scene)).join('')}</div>
+  </section>`
 }
 
 function newsstand(scene) {
@@ -134,7 +144,21 @@ function fanPanel(a, b, others) {
     </div>
   </article>`
 }
-function aiPanel(a, b, ai) {
+function teamEdges(edges, scene) {
+  if (!edges) return ''
+  const share = pairingPercent[scene.prep]
+  const factors = [
+    ['All 16 matchups · ' + (100 - share) + '%', edges.field],
+    ['Best pairings · ' + share + '%', edges.pairing],
+    ['Teamwork bonus', edges.teamwork],
+  ]
+  return `<details class="team-edges">
+    <summary>How the model scored this fight</summary>
+    <dl>${factors.map(([factor, id]) => `<div><dt>${factor}</dt><dd>${id ? findContender(id).name : 'Even'}</dd></div>`).join('')}</dl>
+    <p>Each row shows who has the edge. The model weighs the size of those edges, then adds a bonus for how well teammates cover each other.</p>
+  </details>`
+}
+function aiPanel(a, b, ai, scene) {
   const winner = findContender(ai.winner),
     runner = a.id === ai.winner ? b : a
   return `<article class="result-panel prediction">
@@ -142,6 +166,7 @@ function aiPanel(a, b, ai) {
     <div class="prediction-body">
       <div class="winner" ${inks(winner)}>${head(winner, true)}<div><strong>${winner.name}</strong><span>${ai.margin}</span></div></div>
       <p>${ai.reason}</p>
+      ${teamEdges(ai.edges, scene)}
       <details><summary>How ${runner.name} could win</summary><p>${ai.counter}</p></details>
       <button class="text-tool" data-action="guide">How the model works</button>
     </div>
@@ -163,11 +188,11 @@ function statTable(a, b) {
     <div class="stat-names"><button data-action="profile" data-id="${a.id}">${a.name}</button><button data-action="profile" data-id="${b.id}">${b.name}</button></div>
     ${axes
       .map(
-        (key, i) => `<div class="stat-row">
+        (key, i) => `<div class="stat-row" data-axis="${i}">
       <span>${a.stats[i]}</span>
-      <span class="tally left"><span class="fill ${a.publisher.toLowerCase()}" style="width:${a.stats[i] * 10}%"></span></span>
+      <span class="tally left"><span class="fill" style="width:${a.stats[i] * 10}%"></span></span>
       <span>${key}</span>
-      <span class="tally"><span class="fill ${b.publisher.toLowerCase()}" style="width:${b.stats[i] * 10}%"></span></span>
+      <span class="tally"><span class="fill" style="width:${b.stats[i] * 10}%"></span></span>
       <span>${b.stats[i]}</span></div>`
       )
       .join('')}
@@ -182,7 +207,7 @@ export function result({ a, b, scene }, { choice, others, ai }) {
     </div>
     <p class="my-pick">${icon('tick')} You picked <strong>${findContender(choice).name}</strong></p>
     <div class="panels">
-      ${fanPanel(a, b, others)}${aiPanel(a, b, ai)}
+      ${fanPanel(a, b, others)}${aiPanel(a, b, ai, scene)}
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene, true)}
@@ -216,11 +241,7 @@ export function guide() {
       'Pick two',
       'Tap Change to choose a character. Try a pair from Counterparts or pick two lineups from Teams.',
     ],
-    [
-      'scene',
-      'Set the scene',
-      'Tap the dial to choose the terrain and how much time both sides have to prepare.',
-    ],
+    ['scene', 'Set the scene', 'Choose the location and how much time both sides have to prepare.'],
     [
       'vote',
       'Cast your vote',
@@ -258,7 +279,8 @@ export function guide() {
           <h4>Face quiz</h4>
           <p>Identify ten portraits. Each has three real choices and one made-up name. Share a round to give a friend the same ten questions. Your guesses stay in your tab.</p>
           <h4>Team battles</h4>
-          <p>Teams have four fixed members. We weigh all 16 individual pairings, how the sides could match up and which teammates can cover each other. With prep, coordinated tactics count for more.</p>
+          <p>Only the four members shown compete. We compare all 16 individual matchups, the best pairings for each side and how teammates cover one another. After voting, open the scoring breakdown to see where each side had an edge.</p>
+          <p>Team rankings count predicted wins against the other ${teams.length - 1} lineups. A narrow win is worth one point, just like a runaway. Open a team to see how its record changes with preparation.</p>
           <h4>${sticker('book')}In the comics</h4>
           <p>Selected matchups include a published encounter. Look for a different incarnation, an ally or a reader poll that changed the outcome.</p>
         </div>

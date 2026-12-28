@@ -1,5 +1,8 @@
 import { lookup, bySlug } from './characters.js'
 
+// Share the weights with the explanation shown on the team chart and verdict.
+export const pairingPercent = { none: 20, week: 35, year: 45 }
+
 // Fixed, non-overlapping, four-person exhibition lineups. The ballot ID refers
 // to the exact lineup. A future change to the members needs a new ID.
 function team(id, slug, name, members, gamePlan, limit, palette, setup) {
@@ -126,7 +129,7 @@ export const teams = [
     'green-lantern-corps',
     'Green Lantern Corps',
     [7, 228, 238, 115],
-    'John Stewart layers defenses with Jessica Cruz and Simon Baz. Sodam Yat can turn those few protected seconds into a massive energy strike.',
+    'John Stewart, Jessica Cruz and Simon Baz can shield each other while Sodam Yat, powered by Ion, attacks. All four can fight at range and restrain opponents with constructs.',
     'Break the ring bearers’ concentration to leave Yat defending several fronts alone.',
     ['#005838', '#DDFFF2', '#50E86D'],
     'Stewart can design interlocking constructs and assign each Lantern a layer.'

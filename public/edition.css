@@ -1,117 +1,196 @@
-/* Six tabs keep both publisher lists a single tap from the cover. */
-.top-inner {
-  width: min(96%, 88rem);
-  gap: clamp(9px, 1vw, 16px);
+/* A single line on wide screens, with both publisher charts visible even on phones. */
+.top {
+  z-index: 1;
+  position: relative;
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
 }
-nav {
-  gap: clamp(8px, 1vw, 16px);
-}
+.top-inner,
+nav,
 nav a,
 .how,
-.quiz-tab {
-  font-size: clamp(1.1rem, 1.55vw, 1.42rem);
+.quiz-tab,
+.home {
+  display: flex;
+  align-items: center;
+}
+.top-inner {
+  width: min(95%, 90rem);
+  min-height: clamp(70px, 8.5vh, 84px);
+  gap: clamp(10px, 1.6vw, 24px);
+  margin: auto;
+  justify-content: space-between;
+}
+.home {
+  width: clamp(190px, 17.5vw, 266px);
+  flex: none;
+  min-height: 44px;
+}
+.home img {
+  width: 100%;
+  height: auto;
+}
+nav {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: clamp(4px, 0.7vw, 15px);
 }
 nav a,
-nav a.chart-link {
-  padding-inline: 6px;
+.quiz-tab,
+.how {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+  font: 700 clamp(1rem, 1.36vw, 1.24rem) / 1.05 var(--narrow);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  min-height: 44px;
 }
-nav img,
-.how img {
-  width: 32px;
-  height: 32px;
+nav a {
+  padding: 0.25em 0.44em;
 }
-nav a:first-child img {
-  width: 38px;
+nav a::before,
+.quiz-tab::before {
+  content: '';
+  position: absolute;
+  inset: 2px -2px;
+  transform: skew(-8deg);
+  z-index: -1;
 }
-@media (min-width: 1111px) {
-  .home {
-    width: clamp(166px, 15.1vw, 224px);
+nav a[aria-current]::before,
+.quiz-tab[aria-current]::before {
+  background: var(--gold);
+  border: var(--hair);
+  box-shadow: 2px 2px var(--ink);
+}
+nav .chart-link {
+  gap: 0.2em;
+}
+nav .chart-link[data-publisher='Marvel']:not([aria-current]) {
+  color: #bb1425;
+}
+nav .chart-link[data-publisher='DC']:not([aria-current]) {
+  color: #0749b9;
+}
+.quiz-tab {
+  padding-inline: 0.9em;
+}
+.quiz-tab:not([aria-current]) {
+  color: white;
+}
+.quiz-tab:not([aria-current])::before {
+  background: var(--ink);
+  box-shadow: 3px 3px #20b9ee;
+}
+.how {
+  gap: 0.4em;
+}
+.how b {
+  width: 1.34em;
+  height: 1.34em;
+  border-radius: 50%;
+  border: var(--hair);
+  display: grid;
+  place-items: center;
+}
+@media (hover: hover) {
+  nav a:not([aria-current]):hover::before {
+    background: #e5f2ff;
+  }
+  .quiz-tab:not([aria-current]):hover::before {
+    background: #053daa;
   }
 }
-@media (max-width: 1280px) {
-  nav img {
+@media (max-width: 1180px) {
+  .top-inner {
+    width: 96%;
+    gap: 14px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .how {
+    width: 44px;
+  }
+  .how span {
     display: none;
   }
 }
-@media (max-width: 1110px) {
+@media (max-width: 1010px) {
   .top-inner {
     display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: 4px 16px;
     width: 94%;
-    padding-block: 5px 9px;
+    grid-template-columns: 1fr auto auto;
+    gap: 3px 20px;
+    padding: 7px 0 10px;
   }
-  .quiz-tab {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 1.22rem;
+  .home {
+    width: min(231px, 51vw);
   }
   .how {
     grid-column: 3;
     grid-row: 1;
-    justify-self: end;
   }
-  .home {
-    width: min(43vw, 180px);
+  .quiz-tab {
+    grid-column: 2;
+    grid-row: 1;
   }
   nav {
     grid-column: 1/-1;
     grid-row: 2;
     justify-content: space-between;
-    gap: 4px;
+    gap: 5px;
   }
   nav a,
-  nav a.chart-link {
-    padding-inline: 6px;
-    min-height: 42px;
-    font-size: clamp(1.08rem, 2.64vw, 1.35rem);
+  .how,
+  .quiz-tab {
+    font-size: clamp(1rem, 2.4vw, 1.19rem);
   }
-  nav a[aria-current]:before {
-    border-width: 2px;
-    box-shadow: 2px 2px var(--ink);
+}
+@media (min-width: 630px) and (max-width: 1010px) {
+  .how {
+    width: auto;
+  }
+  .how span {
+    display: block;
   }
 }
 @media (max-width: 650px) {
   nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px 7px;
-  }
-  nav a,
-  nav a.chart-link {
-    min-height: 40px;
-    font-size: clamp(1rem, 4.55vw, 1.27rem);
-    padding-inline: 0;
-    letter-spacing: 0.02em;
-  }
-  nav a.chart-link {
-    flex-direction: row;
-    gap: 0.22em;
-  }
-  nav a.chart-link:not([aria-current]):before {
-    inset: auto 7% 2px;
-  }
-  nav a.chart-link[aria-current]:before,
-  nav a[aria-current]:before {
-    inset: 2px 0;
+    gap: 3px 9px;
   }
   .top-inner {
-    gap: 1px 7px;
+    gap: 3px 12px;
+    padding: 4px 0 7px;
+  }
+  nav a {
+    padding-inline: 0;
+    min-height: 39px;
+  }
+  nav a,
+  .quiz-tab {
+    font-size: clamp(0.94rem, 4.15vw, 1.1rem);
+    letter-spacing: 0.01em;
+  }
+  .how {
+    font-size: 1.1rem;
   }
   .quiz-tab {
-    font-size: 1.15rem;
-  }
-  .how {
-    font-size: 1.04rem;
+    padding-inline: 0.78em;
   }
 }
-
-@media (max-width: 510px) {
-  .how {
-    width: 44px;
+@media (max-width: 370px) {
+  .top-inner {
+    gap: 2px 8px;
   }
-  .how span {
-    display: none;
+  .home {
+    width: 48vw;
+  }
+  nav a {
+    font-size: 0.894rem;
   }
 }
 /* Lettering, card ground and edge stripe use each subject's three inks. */
@@ -437,7 +516,7 @@ nav a:first-child img {
   --series: #553178;
 }
 .teams-page .headline em {
-  color: #b786ff;
+  color: #6231b9;
 }
 .team-spotlight {
   margin: 1.15rem auto 0;
@@ -481,7 +560,6 @@ nav a:first-child img {
 .feature-duel > img {
   width: 100%;
   height: auto;
-  transform: rotate(-6deg);
 }
 .squad-card .fighter-name small {
   font-size: clamp(0.93rem, 5.35cqw, 1.13rem);
@@ -672,7 +750,7 @@ nav a:first-child img {
 
 /* Facing portraits on the cover and in the counterpart index. */
 .new-spread {
-  padding-bottom: 0;
+  padding-block: 4px 30px;
   text-align: center;
 }
 .trio,
@@ -729,10 +807,10 @@ nav a:first-child img {
 }
 .duo-vs {
   position: absolute;
-  width: 26%;
-  top: 30cqw;
+  width: 20%;
+  top: 25cqw;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-6deg);
+  transform: translate(-50%, -50%);
   filter: drop-shadow(1px 2px 0 var(--ink));
   pointer-events: none;
 }

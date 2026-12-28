@@ -88,7 +88,7 @@ test('a face stays anonymous until the first guess, then locks and identifies th
   for (let i = 0; i < roundSize; i++) {
     const { c, choices, key, invented } = round.cards[i]
     const before = quizMarkup(round)
-    assert.match(before, new RegExp('src="/faces/' + c.id + '.avif"'))
+    assert.ok(before.includes('src="/faces/' + c.id + '.avif?v=6"'))
     assert.doesNotMatch(
       before,
       /\/portraits\/|data-id=|quiz-feedback|quiz-next|Correct name|disabled|undefined/
@@ -115,7 +115,7 @@ test('a face stays anonymous until the first guess, then locks and identifies th
   assert.match(end, /Play again/)
   // The summary uses the same cached URL for all ten pictures.
   assert.doesNotMatch(end, /\/portraits\//)
-  for (const { c } of round.cards) assert.ok(end.includes(`src="/faces/${c.id}.avif"`))
+  for (const { c } of round.cards) assert.ok(end.includes(`src="/faces/${c.id}.avif?v=6"`))
   assert.doesNotMatch(end, /quiz-guess|undefined/)
   const next = followingRound(round)
   assert.equal(next.code, 'jjebsm-2')
@@ -178,7 +178,7 @@ test('the showcase round includes all four revised portraits on the same identit
   for (const [id, description] of requested) {
     assert.ok(ids.includes(id))
     assert.match(faceDescriptions[id], description)
-    assert.match(head(lookup.get(id)), /\.avif\?v=4/)
+    assert.ok(head(lookup.get(id)).includes('.avif?v=' + (id === 86 ? 4 : 6)))
   }
   assert.match(profile(lookup.get(86)), /Pictured as a child.*future adult self/)
 })

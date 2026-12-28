@@ -1,4 +1,4 @@
-import { teamMembers } from '../public/teams.js'
+import { teamMembers, pairingPercent } from '../public/teams.js'
 import { matchupScore, marginLabel } from './predict.js'
 
 // Try every one-to-one assignment of a four-person lineup. Neither team can
@@ -45,8 +45,9 @@ export function teamForecast(first, second, scene) {
   const reverse = right.map((_, k) => left.map((_, i) => -matrix[i][k]))
   const A = lineup(left, matrix, scene.prep)
   const B = lineup(right, reverse, scene.prep)
-  const drawWeight = scene.prep === 'none' ? 0.2 : scene.prep === 'week' ? 0.35 : 0.45
+  const drawWeight = pairingPercent[scene.prep] / 100
   const delta = (1 - drawWeight) * A.mean + (drawWeight * (A.draw - B.draw)) / 2 + A.support - B.support
+  const edge = (difference) => (Math.abs(difference) < 1e-10 ? null : difference > 0 ? a.id : b.id)
   const [winner, runner, best] = delta >= 0 ? [a, b, A] : [b, a, B]
   const { member, favorable } = best
   const star =
@@ -56,6 +57,12 @@ export function teamForecast(first, second, scene) {
   const approach = scene.prep === 'none' ? winner.gamePlan : winner.setup
   return {
     winner: winner.id,
+    // Reveal only the direction of the three team effects after a vote.
+    edges: {
+      field: edge(A.mean),
+      pairing: edge(A.draw - B.draw),
+      teamwork: edge(A.support - B.support),
+    },
     margin: marginLabel(Math.abs(delta) * 2.45),
     reason: star + ' ' + approach,
     counter: winner.limit + (scene.prep === 'none' ? '' : ' ' + runner.setup),

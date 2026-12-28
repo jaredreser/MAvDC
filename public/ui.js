@@ -4,6 +4,10 @@ import { isTeam, teamMembers } from './teams.js'
 // All icon paths and illustrated labels are authored here. Search strings and
 // pasted URLs never become HTML, and the SVG controls have text alternatives.
 const paths = {
+  shuffle:
+    '<path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3.3M14.5 9C16 7 17 6 18 6h3m-3-3 3 3-3 3"/>',
+  sliders:
+    '<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>',
   change: '<path d="M3 12a9 9 0 0 1 15.6-6L21 9M21 4v5h-5M21 12a9 9 0 0 1-15.6 6L3 15M3 20v-5h5"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
@@ -24,7 +28,7 @@ export function head(c, eager = false) {
     return `<span class="head team-head">${teamMembers(c)
       .map((m) => head(m, eager))
       .join('')}</span>`
-  const url = portrait(c) + ([86, 125, 128, 140].includes(c.id) ? '?v=4' : '')
+  const url = portrait(c) + ([125, 128, 140].includes(c.id) ? '?v=6' : c.id === 86 ? '?v=4' : '')
   return `<img class="head" width="416" height="416" src="${url}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
 }
 export const nameplate = (c) => `<strong class="nameplate ${sizeName(c)}" ${inks(c)}>${c.name}</strong>`

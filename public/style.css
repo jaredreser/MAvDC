@@ -20,17 +20,17 @@
   font-display: swap;
 }
 :root {
-  --ink: #100d13;
-  --paper: #fff9e8;
-  --cream: #fff2cb;
+  --ink: #0a1831;
+  --paper: #fff;
+  --cream: #eef4ff;
   --gold: #ffdf0d;
-  --red: #ee2232;
+  --red: #dc271b;
   --blue: #0661cd;
   --sky: #32caf9;
   --mint: #41dfba;
   --display: Bangers, Impact, 'Arial Narrow', sans-serif;
   --narrow: Barlow, 'Arial Narrow', sans-serif;
-  --speech: Comic, 'Trebuchet MS', sans-serif;
+  --speech: system-ui, -apple-system, sans-serif;
   --line: 3px solid var(--ink);
   --hair: 2px solid var(--ink);
   --shadow: 4px 5px 0 var(--ink);
@@ -39,7 +39,7 @@
     radial-gradient(circle, #06000f22 1.55px, transparent 1.85px) 4.5px 4.5px / 9px 9px;
   color: var(--ink);
   background: var(--paper);
-  font: 700 100%/1.32 var(--speech);
+  font: 500 100%/1.45 var(--speech);
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
 }
@@ -159,82 +159,6 @@ b {
   background: var(--paper);
   border: var(--line);
 }
-.top {
-  position: relative;
-  z-index: 1;
-  background: var(--paper);
-  border-bottom: 4px solid var(--ink);
-}
-.top-inner {
-  width: min(94%, 80rem);
-  margin: auto;
-  min-height: clamp(74px, 9vh, 92px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.3rem;
-}
-.home {
-  display: block;
-  width: clamp(186px, 19vw, 254px);
-  flex: none;
-}
-.home img {
-  width: 100%;
-  height: auto;
-}
-nav,
-.how,
-nav a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-nav {
-  gap: clamp(12px, 2.7vw, 44px);
-  padding-right: 3vw;
-}
-nav a,
-.how {
-  position: relative;
-  isolation: isolate;
-  gap: 8px;
-  font: 400 clamp(1.28rem, 1.72vw, 1.64rem) / 1 var(--display);
-  letter-spacing: 0.04em;
-  min-height: 46px;
-  padding: 3px 11px 3px 6px;
-  white-space: nowrap;
-}
-nav a:before {
-  content: '';
-  position: absolute;
-  inset: 3px -5px 3px -1px;
-  transform: skew(-8deg);
-  z-index: -1;
-}
-nav a[aria-current]:before {
-  background: var(--gold);
-  border: var(--line);
-  box-shadow: 3px 3px var(--ink);
-}
-nav img,
-.how img {
-  width: 38px;
-  height: 38px;
-  object-fit: contain;
-}
-nav a:first-child img {
-  width: 46px;
-}
-.how {
-  font-size: 1.28rem;
-  gap: 6px;
-  padding: 0;
-}
-.how img {
-  width: 34px;
-  height: 34px;
-}
 footer {
   margin-top: auto;
   background: var(--ink);
@@ -302,7 +226,7 @@ footer button {
   text-align: center;
   position: relative;
   isolation: isolate;
-  background: #ffeeba url('/art/backdrop.webp') center bottom/100% 100% no-repeat;
+  background: #f8fbff url('/art/backdrop.webp?v=6') center bottom/100% 100% no-repeat;
 }
 .arena {
   --card: clamp(278px, calc(41svh - 24px), 370px);
@@ -315,7 +239,7 @@ footer button {
   align-items: center;
   justify-content: center;
   position: relative;
-  font: 400 clamp(4.3rem, 9.8svh, 6.8rem) / 0.99 var(--display);
+  font: 700 clamp(4.1rem, 9svh, 6.4rem) / 0.99 var(--narrow);
   letter-spacing: 0.025em;
   isolation: isolate;
   gap: 0.25em;
@@ -323,54 +247,35 @@ footer button {
 }
 .headline span {
   display: block;
-  transform: rotate(-1.55deg);
-  color: var(--ink);
-  -webkit-text-stroke: 0.055em var(--paper);
-  paint-order: stroke fill;
-  text-shadow:
-    0.029em 0.055em 0 var(--gold),
-    0.053em 0.074em 0 var(--ink);
+  transform: skewX(-9deg);
+  text-transform: uppercase;
+  letter-spacing: -0.022em;
 }
 .headline em {
   color: var(--red);
   font-style: normal;
-  -webkit-text-stroke: 0.073em var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0.024em 0.055em 0 var(--ink);
 }
 .headline:before,
 .headline:after {
   content: '';
-  width: 0.68em;
-  height: 0.6em;
-  background: var(--ink);
-  clip-path: polygon(
-    0 10%,
-    10% 0,
-    99% 39%,
-    97% 46%,
-    0 10%,
-    0 46%,
-    100% 53%,
-    100% 58%,
-    1% 61%,
-    0 46%,
-    13% 85%,
-    96% 67%,
-    97% 73%,
-    20% 100%,
-    13% 85%,
-    0 46%
-  );
+  width: clamp(30px, 5vw, 82px);
+  height: 0.24em;
+  background:
+    linear-gradient(currentColor, currentColor) 0 50%/100% 2px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 9px) right center/67% 100% no-repeat;
+  color: var(--blue);
 }
 .headline:after {
-  transform: scaleX(-1) translateY(-12%);
+  transform: scaleX(-1);
+  color: var(--red);
 }
 .subheading {
-  font: 700 clamp(1.12rem, 2.2vh, 1.35rem) / 1.22 var(--speech);
+  font: 550 clamp(1rem, 1.82vh, 1.165rem) / 1.38 var(--speech);
   margin: 7px auto 0;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
+  color: #293a51;
   padding: 0 14px;
+  max-width: min(88%, 45rem);
   text-wrap: balance;
 }
 .versus-row {
@@ -393,13 +298,11 @@ footer button {
   background: var(--paper);
   border: 4px solid var(--ink);
   padding: 7px 7px 0;
-  transform: rotate(-1.8deg);
+
   box-shadow: 5px 6px 0 var(--ink);
   position: relative;
 }
-.fighter:last-child .print-card {
-  transform: rotate(1.8deg);
-}
+
 .portrait {
   position: relative;
   width: 100%;
@@ -518,15 +421,15 @@ footer button {
   stroke-width: 2.85;
 }
 .versus-row > .versus {
-  width: calc(var(--gap) + var(--card) * 0.25);
+  width: min(calc(var(--gap) + var(--card) * 0.08), 154px);
   height: auto;
   position: absolute;
-  top: calc(var(--card) * 0.55);
+  top: calc(var(--card) * 0.51);
   left: 50%;
   z-index: 2;
-  transform: translate(-50%, -50%) rotate(-6deg);
+  transform: translate(-50%, -50%);
   pointer-events: none;
-  filter: drop-shadow(3px 5px 0 var(--ink));
+  filter: drop-shadow(1px 3px 0 #08153030);
 }
 .big-button {
   --lift: #ed7014;
@@ -596,17 +499,11 @@ footer button {
   background: var(--paper);
   border: var(--hair);
   box-shadow: 3px 3px var(--ink);
-  font: 400 1.33rem/1 var(--display);
+  font: 700 1.16rem/1 var(--narrow);
   letter-spacing: 0.042em;
   transform: skew(-4deg);
 }
-.tool-btn .sticker {
-  width: 39px;
-  height: 39px;
-  margin-left: -3px;
-  transform: rotate(-4deg);
-  filter: drop-shadow(1px 1px 0 #100d1380);
-}
+
 .tool-btn.settings {
   letter-spacing: 0.01em;
   font: 700 1.16rem/1 var(--narrow);
@@ -649,7 +546,8 @@ footer button {
   justify-content: center;
   gap: 20px;
   text-align: center;
-  font: 400 clamp(1.9rem, 3.5vw, 2.65rem) / 1.1 var(--display);
+  font: 700 clamp(1.9rem, 3.5vw, 2.65rem) / 1.1 var(--narrow);
+  text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .ruled:before,
@@ -695,7 +593,7 @@ footer button {
 }
 .cover strong {
   display: block;
-  font: 400 clamp(1.28rem, 2vw, 1.85rem) / 1.08 var(--display);
+  font: 700 clamp(1.28rem, 2vw, 1.85rem) / 1.08 var(--narrow);
   letter-spacing: 0.035em;
   padding: 10px 5px 12px;
 }
@@ -1229,18 +1127,11 @@ details[open] summary:after {
 .meter {
   position: relative;
 }
-.meter span {
-  background: var(--gold);
-}
+
 .meter:after {
   position: absolute;
   inset: 0;
   content: '';
-  background: repeating-linear-gradient(
-    to right,
-    transparent 0 calc(10% - 1px),
-    var(--ink) calc(10% - 1px) 10%
-  );
 }
 .score {
   width: 2em;
@@ -1672,29 +1563,6 @@ legend {
 
 /* Tablets and phones */
 @media (max-width: 1010px) {
-  .top-inner {
-    gap: 8px;
-  }
-  nav {
-    padding: 0;
-    gap: 16px;
-  }
-  nav a,
-  .how {
-    font-size: 1.22rem;
-    gap: 5px;
-  }
-  .home {
-    width: 184px;
-  }
-  nav img,
-  .how img {
-    width: 32px;
-    height: 32px;
-  }
-  nav a:first-child img {
-    width: 39px;
-  }
   .arena {
     --card: min(37vw, 340px);
     --gap: 10vw;
@@ -1714,34 +1582,6 @@ legend {
   }
 }
 @media (max-width: 830px) {
-  .top-inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px;
-    padding: 4px 0 9px;
-    width: 94%;
-  }
-  .home {
-    width: 180px;
-  }
-  nav {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-content: center;
-    gap: 6vw;
-  }
-  .how {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-  nav a {
-    min-height: 42px;
-  }
-  nav a[aria-current]:before {
-    border-width: 2px;
-    box-shadow: 2px 2px var(--ink);
-  }
   .panels {
     gap: 16px;
   }
@@ -1816,13 +1656,13 @@ legend {
   }
   .arena,
   .library {
-    background-image: url('/art/phone.webp');
+    background-image: url('/art/phone.webp?v=6');
     background-size: 100% 100%;
   }
   .arena.revealed {
     background-size: 100% auto;
     background-position: center bottom;
-    background-color: #ffeeba;
+    background-color: #f8fbff;
   }
   .library {
     background-size: 100% 440px;
@@ -1896,7 +1736,7 @@ legend {
   .versus-row > .versus {
     width: calc(var(--card) * 0.45);
     top: calc(var(--card) * 0.51);
-    filter: drop-shadow(1px 3px var(--ink));
+    filter: drop-shadow(1px 2px 0 #08153055);
   }
   .vote.big-button {
     font-size: 11.4cqw;
@@ -1934,10 +1774,7 @@ legend {
   .tool-btn:first-child {
     font-size: 1.1rem;
   }
-  .tool-btn .sticker {
-    width: 32px;
-    height: 32px;
-  }
+
   .tool-btn.share {
     width: 43px;
     padding: 0;
@@ -2230,38 +2067,6 @@ legend {
   }
 }
 @media (max-width: 520px) {
-  .top-inner {
-    gap: 3px;
-    padding: 5px 0 8px;
-  }
-  .home {
-    width: min(43vw, 176px);
-  }
-  .how {
-    font-size: 1.08rem;
-  }
-  .how img {
-    width: 29px;
-    height: 29px;
-  }
-  nav {
-    gap: 0;
-    justify-content: space-between;
-    padding-inline: 1vw;
-  }
-  nav a {
-    font-size: clamp(1rem, 4.4vw, 1.32rem);
-    padding: 2px 4px 2px 2px;
-    gap: 3px;
-    min-height: 40px;
-  }
-  nav img {
-    width: 7vw;
-    height: 29px;
-  }
-  nav a:first-child img {
-    width: 8.4vw;
-  }
   .arena {
     --card: 43vw;
     --gap: 6vw;
@@ -2296,10 +2101,7 @@ legend {
     font-size: 1.14rem;
     padding-inline: 7px;
   }
-  .tool-btn .sticker {
-    height: 35px;
-    width: 35px;
-  }
+
   .tool-btn:first-child {
     grid-column: 1/-1;
     grid-row: 2;
@@ -2387,9 +2189,6 @@ legend {
   }
 }
 @media (max-width: 419px) {
-  .tool-btn.settings .sticker {
-    width: 26px;
-  }
   .tool-btn.settings {
     font-size: 0.98rem;
   }
@@ -2451,29 +2250,6 @@ legend {
 }
 
 /* Separate, directly addressable publisher charts */
-nav {
-  gap: clamp(12px, 1.5vw, 24px);
-  padding-right: 0;
-}
-nav a.chart-link {
-  --series: #bb1425;
-  color: var(--series);
-  gap: 0.24em;
-  padding: 0 7px;
-}
-nav a.chart-link[data-publisher='DC'] {
-  --series: #0749a1;
-}
-nav a.chart-link:not([aria-current])::before {
-  inset: 5px 0;
-  border-bottom: 3px solid var(--series);
-}
-nav a.chart-link[aria-current] {
-  color: var(--ink);
-}
-nav .chart-link:not([aria-current]):hover {
-  color: var(--ink);
-}
 .ranking {
   --series: #bc1421;
 }
@@ -2481,7 +2257,7 @@ nav .chart-link:not([aria-current]):hover {
   --series: #0753b1;
 }
 .dc-chart .headline em {
-  color: #399ffe;
+  color: #0a55c8;
 }
 .method-tools {
   display: flex;
@@ -2668,41 +2444,6 @@ nav .chart-link:not([aria-current]):hover {
 .caption {
   flex: auto;
 }
-@media (max-width: 1120px) {
-  .top-inner {
-    gap: 0.65rem;
-  }
-  nav {
-    gap: 0.8rem;
-  }
-  nav a,
-  .how {
-    font-size: 1.19rem;
-  }
-  nav img,
-  .how img {
-    width: 32px;
-    height: 32px;
-  }
-  nav a:first-child img {
-    width: 36px;
-  }
-}
-@media (min-width: 831px) and (max-width: 965px) {
-  nav img {
-    display: none;
-  }
-  .home {
-    width: 168px;
-  }
-  nav a,
-  .how {
-    font-size: 1.13rem;
-  }
-  nav {
-    gap: 8px;
-  }
-}
 @media (max-width: 830px) {
   .ranking .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2710,44 +2451,11 @@ nav .chart-link:not([aria-current]):hover {
   .ranking .filters .select-box:last-child {
     grid-column: auto;
   }
-  nav {
-    gap: clamp(6px, 3vw, 22px);
-  }
   .rank-item .signature {
     display: none;
   }
 }
 @media (max-width: 610px) {
-  nav {
-    justify-content: space-between;
-    gap: 3px;
-    padding: 0;
-  }
-  nav img {
-    display: none;
-  }
-  nav a,
-  nav a.chart-link {
-    font-size: clamp(1rem, 4.25vw, 1.25rem);
-    padding-inline: 4px;
-    letter-spacing: 0.022em;
-  }
-  nav a.chart-link {
-    gap: 0;
-    flex-direction: column;
-    line-height: 0.98;
-    padding: 4px 7px;
-    min-height: 46px;
-  }
-  nav a.chart-link:not([aria-current])::before {
-    inset: 1px 1px 0;
-  }
-  nav a.chart-link[aria-current]::before {
-    inset: 0 -2px;
-  }
-  nav a.chart-link span {
-    font-size: 1.05em;
-  }
   .rank-item .score {
     white-space: nowrap;
   }
@@ -2766,11 +2474,6 @@ nav .chart-link:not([aria-current]):hover {
   }
 }
 @media (max-width: 360px) {
-  nav a,
-  nav a.chart-link {
-    font-size: 0.96rem;
-    padding-inline: 3px;
-  }
   .rank-item.podium .rank-num {
     font-size: 1.1rem;
   }

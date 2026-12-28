@@ -6,6 +6,29 @@ import { head, nameplate, clean, noMatches, searchBar, selectBox, matchURL, titl
 // parallels only. Publication dates alone cannot establish intent.
 const records = [
   [
+    13,
+    252,
+    'A blink too late',
+    'Pietro sees a world that moves in slow motion. Wally draws on the Speed Force. Who can make the other slow down?',
+  ],
+  [
+    56,
+    55,
+    'The cosmic tyrants',
+    'Jim Starlin recalled that editor Roy Thomas suggested a bigger, Darkseid-like build for Thanos. What happens without the Infinity Gems?',
+    'https://nerdist.com/article/thanos-and-darkseid-parallel-history-comics/',
+    'Starlin’s account',
+    true,
+  ],
+  [
+    254,
+    47,
+    'The two Wilsons',
+    'Slade Wilson and Wade Wilson both take contracts and carry swords. Rob Liefeld disputes the idea that one design came from the other.',
+    'https://comicbook.com/marvel/news/rob-liefeld-explains-why-deadpool-is-not-deathstroke/',
+    'Liefeld’s account',
+  ],
+  [
     181,
     38,
     'Two androids, one mission',
@@ -22,26 +45,12 @@ const records = [
     'Parallel histories',
   ],
   [
-    13,
-    252,
-    'A blink too late',
-    'Pietro sees a world that moves in slow motion. Wally draws on the Speed Force. Who can make the other slow down?',
-  ],
-  [
     23,
     250,
     'A pair of cat burglars',
     'Jewels, rooftops and a soft spot for a local hero. Black Cat writer Marv Wolfman traced Felicia’s luck to a Tex Avery cartoon.',
     'https://www.inquirer.com/philly/entertainment/20140616_Comic_book_legend_Marv_Wolfman_looks_forward_to_Wizard_Philly_2014.html',
     'Wolfman interview',
-  ],
-  [
-    47,
-    254,
-    'The two Wilsons',
-    'Slade Wilson and Wade Wilson both take contracts and carry swords. Rob Liefeld disputes the idea that one design came from the other.',
-    'https://comicbook.com/marvel/news/rob-liefeld-explains-why-deadpool-is-not-deathstroke/',
-    'Liefeld’s account',
   ],
   [
     165,
@@ -62,15 +71,6 @@ const records = [
     'Dwayne McDuffie cited teenage Peter Parker as an influence on his early idea for Static. Both have to finish their homework after saving the neighborhood.',
     'https://dcanimated.com/static-shock/static-backstage/static-backstage-interviews-mcduffiewf/',
     'McDuffie interview',
-    true,
-  ],
-  [
-    56,
-    55,
-    'The cosmic tyrants',
-    'Jim Starlin recalled that editor Roy Thomas suggested a bigger, Darkseid-like build for Thanos. What happens without the Infinity Gems?',
-    'https://nerdist.com/article/thanos-and-darkseid-parallel-history-comics/',
-    'Starlin’s account',
     true,
   ],
   [
@@ -409,7 +409,7 @@ export function pairList(q) {
 export function twinPanel(a, b, scene, eager = false) {
   const side = (c) => `<span class="duo-side">${head(c, eager)}${nameplate(c)}</span>`
   return `<a class="duo" data-duel href="${matchURL(a, b, scene)}" aria-label="Vote on ${a.name} versus ${b.name}">
-      ${side(a)}<img src="/art/vs.webp" class="duo-vs" loading="lazy" alt="vs">${side(b)}
+      ${side(a)}<img src="/art/vs.webp?v=6" class="duo-vs" loading="lazy" alt="vs">${side(b)}
     </a>`
 }
 function pairCard(p, scene, index) {

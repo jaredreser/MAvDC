@@ -99,6 +99,7 @@ test('all published win totals and rank changes match a fresh round robin', () =
       assert.equal(Object.keys(standings[key]).length, all.length)
       const table = group ? leagueTable(field, scene) : rankings(league, 'wins', scene)
       const counts = new Map(field.map((c) => [c.id, 0]))
+      const narrow = new Map(field.map((c) => [c.id, 0]))
       for (const a of field)
         for (const b of field) {
           if (a.id >= b.id) continue
@@ -107,6 +108,8 @@ test('all published win totals and rank changes match a fresh round robin', () =
           counts.set(pick.winner, 1 + counts.get(pick.winner))
           if (group) {
             teamCount++
+            if (pick.margin === 'Narrow edge') narrow.set(pick.winner, 1 + narrow.get(pick.winner))
+            assert.ok(Object.values(pick.edges).every((edge) => [a.id, b.id, null].includes(edge)))
             assert.deepEqual(teamForecast(b, a, scene), pick)
             assert.ok(pick.margin && pick.counter && pick.reason)
             assert.doesNotMatch(pick.reason + pick.counter, /undefined|NaN/)
@@ -118,6 +121,17 @@ test('all published win totals and rank changes match a fresh round robin', () =
         (field.length * (field.length - 1)) / 2
       )
       if (scene.prep === 'none') baseline[scene.arena] = new Map(table.map((r) => [r.c.id, r.rank]))
+      if (group)
+        for (const row of table) {
+          assert.equal(row.narrow, narrow.get(row.c.id))
+          const rest = teams.filter((t) => t !== row.c).flatMap(teamMembers)
+          assert.deepEqual(
+            row.memberEdges,
+            teamMembers(row.c).map(
+              (member) => rest.filter((opponent) => matchupScore(member, opponent, scene) > 0).length
+            )
+          )
+        }
       let previous = Infinity
       for (const { c, rank, wins, possible, change } of table) {
         assert.equal(wins, counts.get(c.id), key + ' ' + c.name)

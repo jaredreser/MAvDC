@@ -1,7 +1,7 @@
 import { axes, roster } from './characters.js'
-import { teams, isTeam } from './teams.js'
+import { teams, isTeam, pairingPercent } from './teams.js'
 import { arenas, prepTimes } from './scenes.js'
-import { standings } from './standings.js'
+import { standings, teamSummaries } from './standings.js'
 import { icon, selectBox } from './ui.js'
 
 export const metrics = {
@@ -32,10 +32,16 @@ export function leagueTable(field, scene = baseScene) {
     field.some((c) => !complete.includes(c))
   )
     return []
-  const scores = standings[scene.arena + '-' + scene.prep]
+  const key = scene.arena + '-' + scene.prep
+  const scores = standings[key]
   if (!scores) return []
   const normal = standings[scene.arena + '-none']
-  const rows = field.map((c) => ({ c, wins: scores[c.id], possible: field.length - 1 }))
+  const rows = field.map((c) => ({
+    c,
+    wins: scores[c.id],
+    possible: field.length - 1,
+    ...(group ? teamSummaries[key][c.id] : {}),
+  }))
   const fresh = rows.map(({ c }) => normal[c.id])
   const sorted = rows.sort((a, b) => b.wins - a.wins || a.c.name.localeCompare(b.c.name, 'en'))
   let rank = 0
@@ -59,8 +65,17 @@ export function chartTools(forTeams = false) {
     <summary>How we rank</summary>
     ${
       forTeams
-        ? `<p>Each team faces the other ${teams.length - 1} in a four-on-four fight. These are our selected lineups across comic eras. Open a row to see who’s on the team or challenge another lineup.</p>
-       <p>The model checks all 16 individual matchups. It weighs how well each side can pair off, cover teammates and set up a plan. A single powerhouse can’t earn more than one win per opposing team.</p>`
+        ? `<p>We picked four members for each team across comic eras. Only those four fight. Each lineup faces the other ${teams.length - 1} once. A narrow win counts just as much as a decisive one.</p>
+       <p><b>All 16 matchups.</b> Each member faces all four opponents. We average the edges from our one-on-one model, which considers powers, counters, location and prep. We cap each edge so one mismatch can’t decide the whole fight.</p>
+       <p><b>Best pairings.</b> There are 24 ways to split eight fighters into four duels. We compare the best arrangement for each side. With more prep, teams have a better chance of getting the opponents they want.</p>
+       <div class="team-weights">${Object.entries(prepTimes)
+         .map(
+           ([key, { label }]) =>
+             `<span><b>${label}</b> ${100 - pairingPercent[key]}% all matchups<br>${pairingPercent[key]}% best pairings</span>`
+         )
+         .join('')}</div>
+       <p><b>Teamwork.</b> We then add bonuses for complementary skills. One fighter might cover a teammate’s ranged attack with a shield. With prep, a strategist can coordinate a scientist or spellcaster.</p>
+       <p>We chose these weights for Versus Lab. The results depend on our assumptions and the four versions shown. Open a lineup to compare its records at all three prep times.</p>`
         : `<p>Each character faces all ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others in the same universe. Match wins counts how often our model picks that character under the selected conditions. A win can be a knockout, surrender or removal from the fight.</p>
        <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground. An ability chart ranks just one attribute out of 10. Speed measures pace and reaction time. Agility measures balance, dodging and changes of direction.</p>`
     }

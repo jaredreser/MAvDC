@@ -1,5 +1,6 @@
 import { teams, teamMembers } from './teams.js'
-import { leagueTable, winCell, rankingRules, chartTools, winNote, syncRules } from './charts.js'
+import { leagueTable, winCell, rankingRules, chartTools, winNote, syncRules, baseScene } from './charts.js'
+import { arenas, prepTimes } from './scenes.js'
 import {
   head,
   clean,
@@ -36,7 +37,7 @@ function teamBrowser(q, scene) {
 export function teamPage(q, scene) {
   return `<section class="library ranking teams-page">
     ${title('Team', 'rankings')}
-    <p class="subheading">Four on four. Each lineup takes on the other 19 teams.</p>
+    <p class="subheading">Only the four members shown compete. The model ranks each lineup by predicted wins against the other ${teams.length - 1} teams.</p>
     <div class="team-spotlight"></div>
     <button type="button" data-action="pick-teams" class="small-button choose-teams">${icon('change')} Choose two teams</button>
     ${chartTools(true)}${teamBrowser(q, scene)}
@@ -45,7 +46,7 @@ export function teamPage(q, scene) {
 export function teamSpotlight(a, b, scene) {
   return `<a class="feature-duel" href="${matchURL(a, b, scene)}" data-duel>
     <span>${head(a, true)}<b>${a.name}</b></span>
-    <img src="/art/vs.webp" alt="vs">
+    <img src="/art/vs.webp?v=6" alt="vs">
     <span><b>${b.name}</b>${head(b, true)}</span>
     <strong class="small-button">${icon('ballot')} Open</strong>
   </a>`
@@ -54,6 +55,23 @@ export function teamPicker(heading, q, against) {
   return `${modalTop(heading, 'fists')}
     ${against ? `<p class="opponent">${head(against, true)}<span>Facing <strong>${against.name}</strong></span></p>` : ''}
     ${teamBrowser(q)}`
+}
+function rankNote({ c, rank, wins, possible, narrow, memberEdges }, scene) {
+  const plan = scene.prep === 'none' ? c.gamePlan : c.setup
+  const split = `${wins} / ${possible} wins · ${narrow} narrow`
+  const high = Math.max(...memberEdges)
+  const standout = teamMembers(c)[memberEdges.indexOf(high)]
+  const example =
+    high > 0
+      ? `The model favors ${standout.name} in ${high} of ${possible * c.members.length} individual matchups.`
+      : ''
+  return `<aside class="rank-note">
+    <div>
+      <h2>#${rank} ${c.name}</h2>
+      <p>${split}</p>
+    </div>
+    <div><p>${plan} ${example}</p><button type="button" data-action="profile" data-id="${c.id}" class="text-tool">Compare prep times</button></div>
+  </aside>`
 }
 export function fillTeams(root, q, scene, { choosing = false, skip = [], featured = teams } = {}) {
   const term = clean(q.search)
@@ -88,20 +106,37 @@ export function fillTeams(root, q, scene, { choosing = false, skip = [], feature
     })
     .join('')
   root.querySelector('.browse-results').innerHTML = results.length
-    ? `<ol class="rank-list squad-list" aria-label="${choosing ? 'Team choices' : 'Team standings'}">${rowsHTML}</ol>`
+    ? `${choosing ? '' : rankNote(results[0], scene)}<ol class="rank-list squad-list" aria-label="${choosing ? 'Team choices' : 'Team standings'}">${rowsHTML}</ol>`
     : noMatches()
 }
-export function teamFile(t) {
+function teamRecord(t, scene) {
+  const rows = Object.entries(prepTimes).map(([prep, { label }]) => {
+    const { rank, wins, possible, narrow } = leagueTable(teams, { arena: scene.arena, prep }).find(
+      ({ c }) => c === t
+    )
+    return `<tr ${prep === scene.prep ? 'aria-current="true"' : ''}><th scope="row">${label}</th><td>#${rank}</td><td>${wins} / ${possible}</td><td>${narrow}</td></tr>`
+  })
+  return `<div class="team-record"><table>
+    <caption>Predictions · ${arenas[scene.arena].label}</caption>
+    <thead><tr><th scope="col">Prep</th><th scope="col">Rank</th><th scope="col">Wins</th><th scope="col">Narrow wins</th></tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>
+  <p>Wins include close calls. Each team gets one fight against each of the ${teams.length - 1} other four-person lineups. Fan votes stay separate.</p></div>`
+}
+export function teamFile(t, scene = baseScene) {
+  const { memberEdges, possible } = leagueTable(teams, scene).find(({ c }) => c === t)
   return `${modalTop('Team lineup', 'cards')}
     <div class="profile squad-file" ${inks(t)}>
       <h3>${nameplate(t)}</h3>
       <p class="squad-sub">${t.publisher} · Versus Lab selection</p>
       <div class="members">${teamMembers(t)
         .map(
-          (m) =>
-            `<button type="button" data-id="${m.id}" data-team="${t.id}" data-action="profile">${head(m, true)}${nameplate(m)}</button>`
+          (m, i) =>
+            `<button type="button" data-id="${m.id}" data-team="${t.id}" data-action="profile">${head(m, true)}${nameplate(m)}<span class="solo-count">${memberEdges[i]} / ${possible * t.members.length}</span></button>`
         )
         .join('')}</div>
+      <p class="member-key">${arenas[scene.arena].label} · ${prepTimes[scene.prep].label}. Each count shows how often the model favors that member one on one against the other teams’ fighters.</p>
+      ${teamRecord(t, scene)}
       <div class="story">
         <h3>Working together</h3><p>${t.gamePlan}</p>
         <h3>With preparation</h3><p>${t.setup}</p>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#fff8e3" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Who would win? Pick from 256 comic book profiles or 20 teams. Play the face quiz, vote on matchups and rank Marvel and DC characters by ability or predicted wins. No sign-in needed."
@@ -14,18 +14,19 @@
       content="Pick a winner, then see the fan vote and AI verdict. Try the face quiz, compare teams and explore the Marvel and DC rankings."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/art/masthead-with-question.webp" />
+    <meta property="og:image" content="/art/masthead-with-question.webp?v=6" />
     <title>Who would win? · Versus Lab</title>
-    <link rel="icon" type="image/png" href="/art/favicon.png" />
-    <link rel="apple-touch-icon" href="/art/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/art/favicon.png?v=6" />
+    <link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=6" />
     <link rel="preload" href="/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/art/backdrop.webp" as="image" media="(min-width: 701px)" />
-    <link rel="preload" href="/art/phone.webp" as="image" media="(max-width: 700px)" />
+    <link rel="preload" href="/art/backdrop.webp?v=6" as="image" media="(min-width: 701px)" />
+    <link rel="preload" href="/art/phone.webp?v=6" as="image" media="(max-width: 700px)" />
     <link rel="stylesheet" href="/buttons.css" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/edition.css" />
     <link rel="stylesheet" href="/quiz.css" />
+    <link rel="stylesheet" href="/lab.css" />
     <link rel="modulepreload" href="/characters.js" />
     <link rel="modulepreload" href="/arena.js" />
     <link rel="modulepreload" href="/library.js" />
@@ -39,13 +40,11 @@
     <header class="top">
       <div class="top-inner">
         <a class="home" href="/" data-page="matchups" aria-label="Versus Lab home"
-          ><img src="/art/masthead.webp" alt="Versus Lab" fetchpriority="high"
+          ><img src="/art/masthead.webp?v=6" alt="Versus Lab" width="980" height="111" fetchpriority="high"
         /></a>
         <nav aria-label="Main navigation">
-          <a href="/" data-page="matchups"><img src="/art/icons/fists.webp" alt="" />Matchups</a>
-          <a href="/?view=characters" data-page="characters"
-            ><img src="/art/icons/cards.webp" alt="" />Characters</a
-          >
+          <a href="/" data-page="matchups">Matchups</a>
+          <a href="/?view=characters" data-page="characters">Characters</a>
           <a href="/?view=teams" data-page="teams">Teams</a>
           <a
             class="chart-link"
@@ -67,7 +66,7 @@
         </nav>
         <a class="quiz-tab" data-page="quiz" href="/?view=quiz">Face quiz</a>
         <button type="button" data-action="guide" class="how" aria-label="How it works">
-          <img src="/art/icons/help.webp" alt="" /><span>How it works</span>
+          <b aria-hidden="true">?</b><span>How it works</span>
         </button>
       </div>
     </header>
@@ -81,7 +80,7 @@
     <footer>
       <div>
         <a class="seal" href="/" data-page="matchups" aria-label="Versus Lab home"
-          ><img src="/art/vl.webp" alt="" />Versus Lab</a
+          ><img src="/art/vl.webp?v=6" alt="" />Versus Lab</a
         >
         <p>
           Independent fan project. Unaffiliated with Marvel or DC. Characters belong to their respective

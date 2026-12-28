@@ -62,14 +62,14 @@ export function advance(round) {
 }
 export const followingRound = (round) => freshRound(nextDeal(round.code))
 export const quizURL = (code) => '/?view=quiz' + (parseDeal(code) ? '&round=' + code : '')
-export const faceURL = (c) => '/faces/' + c.id + '.avif'
+export const faceURL = (c) => '/faces/' + c.id + '.avif?v=6'
 
 const shareRound = `<button type="button" data-action="share" class="quiz-share">${icon('share')}Share round</button>`
 export function quizPromo() {
   return `<aside class="quiz-promo">
     <a href="${quizURL()}" data-page="quiz">
-      <span class="quiz-fan" aria-hidden="true">${[125, 86, 128].map((id) => head(lookup.get(id))).join('')}${sticker('help')}</span>
-      <span class="quiz-invite"><strong>Name that face!</strong><span>Ten portraits. Four names each. Can you get all ten?</span></span>
+      <span class="quiz-fan" aria-hidden="true">${[8, 28, 4].map((id) => head(lookup.get(id))).join('')}</span>
+      <span class="quiz-invite"><strong>Name that face</strong><span>Ten portraits. Four names each. Can you get all ten?</span></span>
       <span class="big-button">Play face quiz</span>
     </a>
   </aside>`
