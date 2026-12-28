@@ -4,6 +4,7 @@ import { findContender, isTeam, teamAxes } from './teams.js'
 import { counterparts, pairFor, twinPanel } from './counterparts.js'
 import { arenas, prepTimes, rules } from './scenes.js'
 import {
+  attributeTotal,
   badge,
   countWord,
   head,
@@ -41,7 +42,7 @@ const versus = `<img class="versus" width="370" height="370" alt="versus" src="/
 
 function controls(scene, revealed = false) {
   return `<div class="match-controls">
-    <button type="button" class="tool-btn" data-action="shuffle">${icon('shuffle')}<span>Surprise me</span></button>
+    <button type="button" class="tool-btn" data-action="shuffle">${sticker('die')}<span>Surprise me</span></button>
     <button type="button" data-action="scene" class="tool-btn settings" aria-label="Set the scene. ${arenas[scene.arena].label}. ${prepTimes[scene.prep].label}.">
       ${icon('sliders')}<span>${arenas[scene.arena].label} <b>·</b> ${prepTimes[scene.prep].label}</span>${icon('down')}
     </button>
@@ -58,6 +59,7 @@ export function matchup({ a, b, scene }) {
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene)}
+    <div class="afterword">${statTable(a, b)}</div>
   </section>`
 }
 const covers = [
@@ -65,39 +67,61 @@ const covers = [
   ['tempest', 3, 4],
   ['claws', 11, 8],
 ]
-export function featured(scene, teamMode = false) {
-  const sample = teamMode
-    ? [
-        [2001, 2002],
-        [2004, 2003],
-        [2021, 2012],
-      ].map(([x, y]) => ({ a: findContender(x), b: findContender(y) }))
-    : [
-        [23, 250],
-        [56, 55],
-        [254, 47],
-      ].map(([x, y]) => pairFor(lookup.get(x), lookup.get(y)))
-  const group = teamMode ? 'teams' : 'counterparts'
-  const items = sample.map(({ a, b }) => twinPanel(a, b, scene)).join('')
-  return (
-    `<section class="featured new-spread opener">
-     <h2 class="ruled"><span>${teamMode ? 'Team battles' : 'Comic counterparts'}</span></h2>
-     <div class="trio">${items}</div>
-     <a class="text-tool" data-duel href="/?view=${group}&amp;arena=${scene.arena}&amp;prep=${scene.prep}">${teamMode ? 'Explore team rankings' : 'Explore all ' + counterparts.length + ' pairs'}</a>
-    </section>` + (teamMode ? '' : newsstand(scene) + moreDuels(scene))
-  )
+// Each group mixes fighting styles. Skip the current contest in either order.
+const duels = [
+  [11, 14], [28, 29], [13, 58],
+  [53, 40], [30, 85], [35, 32],
+  [2, 39], [20, 9], [60, 55],
+  [49, 66], [27, 36], [16, 47],
+  [12, 227], [50, 167], [15, 156],
+  [44, 43], [31, 34], [99, 150],
+]
+const teamPairs = [
+  [2001, 2002], // Justice League vs Avengers
+  [2004, 2003], // X-Men vs Titans
+  [2021, 2012], // Legion of Super-Heroes vs Annihilators
+  [2022, 2031], // Fantastic Four vs Doom Patrol
+]
+const eligible = (pairs, match) => pairs.filter(
+  (ids) => !match || !ids.includes(match.a.id) || !ids.includes(match.b.id)
+)
+const trio = (pairs, scene) => pairs.map(([x, y]) => twinPanel(findContender(x), findContender(y), scene)).join('')
+
+export function teamBattles(scene, { onRanking = false, match } = {}) {
+  const items = trio(eligible(teamPairs, match).slice(0, 3), scene)
+  return `<section class="featured new-spread team-battles">
+    <h2 class="ruled"><span>Team battles</span></h2>
+    <div class="trio">${items}</div>
+    ${onRanking
+      ? '<button class="text-tool" type="button" data-action="pick-teams">Choose two teams</button>'
+      : `<a class="text-tool" data-duel href="/?view=teams&amp;arena=${scene.arena}&amp;prep=${scene.prep}">Explore team rankings</a>`}
+  </section>`
 }
 
-function moreDuels(scene) {
-  const picks = [
-    [19, 12],
-    [26, 7],
-    [225, 201],
-  ]
-  return `<section class="featured new-spread more-duels">
+export function featured(scene, teamMode = false, match) {
+  if (teamMode) return teamBattles(scene, { match })
+  const items = [[23, 250], [56, 55], [254, 47]]
+    .map(([x, y]) => pairFor(lookup.get(x), lookup.get(y)))
+    .map(({ a, b }) => twinPanel(a, b, scene))
+    .join('')
+  return `<section class="featured new-spread opener">
+    <h2 class="ruled"><span>Comic counterparts</span></h2>
+    <div class="trio">${items}</div>
+    <a class="text-tool" data-duel href="/?view=counterparts&amp;arena=${scene.arena}&amp;prep=${scene.prep}">Explore all ${counterparts.length} pairs</a>
+  </section>
+  ${newsstand(scene)}
+  <section class="featured new-spread more-duels">
     <h2 class="ruled"><span>More matchups</span></h2>
-    <div class="trio">${picks.map(([a, b]) => twinPanel(lookup.get(a), lookup.get(b), scene)).join('')}</div>
-  </section>`
+    <div class="trio">${morePicks(scene, match)}</div>
+    <button type="button" class="text-tool" data-action="more-picks" data-set="0">${icon('change')} Show three more</button>
+  </section>
+  ${teamBattles(scene)}`
+}
+
+export function morePicks(scene, match, page = 0) {
+  const pool = eligible(duels, match)
+  const start = (page * 3) % pool.length
+  return trio([0, 1, 2].map((i) => pool[(start + i) % pool.length]), scene)
 }
 
 function newsstand(scene) {
@@ -188,10 +212,12 @@ function historyPanel(encounter) {
   </aside>`
 }
 function statTable(a, b) {
-  return `<details class="stat-table">
-    <summary>${isTeam(a) ? 'Team ratings' : 'Power comparison'}</summary>
+  const group = isTeam(a)
+  const maximum = a.stats.length * 10
+  return `<section class="stat-table" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">${group ? 'Team ratings' : 'Power comparison'}</h2>
     <div class="stat-names"><button data-action="profile" data-id="${a.id}">${a.name}</button><button data-action="profile" data-id="${b.id}">${b.name}</button></div>
-    ${(isTeam(a) ? teamAxes : axes)
+    ${(group ? teamAxes : axes)
       .map(
         (key, i) => `<div class="stat-row" data-axis="${i}">
       <span>${a.stats[i]}</span>
@@ -201,8 +227,13 @@ function statTable(a, b) {
       <span>${b.stats[i]}</span></div>`
       )
       .join('')}
-    <p>${isTeam(a) ? 'Each rating covers the whole team in the era shown. Tap either name for its roster, scoring breakdown and sources.' : 'Each rating is an editorial estimate out of ten. The matchup also considers how the two sets of abilities interact.'}</p>
-  </details>`
+    <div class="comparison-total">
+      <b><span class="sr-only">${a.name} </span>${attributeTotal(a)} / ${maximum}</b>
+      <span>Attribute total</span>
+      <b><span class="sr-only">${b.name} </span>${attributeTotal(b)} / ${maximum}</b>
+    </div>
+    <p>${group ? 'The total adds six team grades. Team power also weighs the grades for prep time and adjusts for terrain.' : 'Each ability is rated out of 10. A lower total can still win when one fighter counters the other.'}</p>
+  </section>`
 }
 export function result({ a, b, scene }, { choice, others, ai }) {
   return `<section class="arena revealed">
@@ -216,7 +247,7 @@ export function result({ a, b, scene }, { choice, others, ai }) {
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene, true)}
-    <div class="afterword">${historyPanel(ai.encounter)}${statTable(a, b)}${publisherLinks(a, b, scene)}</div>
+    <div class="afterword">${statTable(a, b)}${historyPanel(ai.encounter)}${publisherLinks(a, b, scene)}</div>
   </section>`
 }
 

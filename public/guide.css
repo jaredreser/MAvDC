@@ -1,4 +1,4 @@
-/* The two illustrated pages share the original four-panel field guide. */
+/* The field guide and the first issue share a single help dialog. */
 .guide-index {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -70,10 +70,7 @@
   padding: 1.1rem 1.4rem;
   align-self: center;
 }
-.story-teaser b,
-.pilot h3,
-.script-box h4,
-.continuity b {
+.story-teaser b {
   display: block;
   font: 400 clamp(1.6rem, 3.1vw, 2.35rem) / 1.05 var(--display);
   letter-spacing: 0.024em;
@@ -89,62 +86,252 @@
 .story-teaser:hover {
   background: #ffec97;
 }
+/* Read the page as a two-column print spread, or one full-width panel at a time. */
 .pilot {
   background: #fffcf1;
 }
-.splash {
-  position: relative;
+.issue-cover {
+  display: grid;
+  grid-template-columns: minmax(200px, 37%) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 3.8rem);
+  padding: clamp(22px, 3.2vw, 2.8rem);
+  align-items: center;
+  background: radial-gradient(ellipse at top left, #ffe99e, transparent 58%), #fffaf0;
   border-bottom: var(--line);
 }
-.splash img {
+.cover-button {
+  border: var(--line);
+  box-shadow: 5px 6px var(--ink);
+  transform: rotate(-1.4deg);
+  transition: transform 160ms;
+}
+.cover-button img {
+  display: block;
   width: 100%;
   height: auto;
 }
-.pilot .splash h3 {
-  position: absolute;
-  left: 3%;
-  bottom: 0;
-  max-width: 94%;
-  background: var(--gold);
-  margin: 0;
-  border: var(--line);
-  box-shadow: 3px 4px var(--ink);
-  padding: 0.17em 0.34em;
-  font-size: clamp(1.4rem, 4.6vw, 3.15rem);
-  transform: translateY(45%) rotate(-1.5deg);
-}
-.pilot-intro,
-.script-box,
-.dialogue,
-.continuity,
-.pilot-actions {
-  width: min(89%, 46rem);
-  margin-inline: auto;
-}
-.pilot-intro {
-  padding-top: clamp(2.5rem, 6vw, 4rem);
-  padding-bottom: 1.35rem;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cover-button:hover {
+    transform: rotate(0) translateY(-3px);
+  }
 }
 .pilot-intro > strong {
-  font: 700 1.2rem/1.1 var(--narrow);
-  color: #ab1121;
-  letter-spacing: 0.04em;
+  color: #a31521;
+  font: 700 1.17rem/1 var(--narrow);
   text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.pilot h3 {
+  margin: 0.22em 0 0.28em;
+  font: 400 clamp(2.6rem, 5.4vw, 4.2rem)/0.95 var(--display);
+  letter-spacing: 0.025em;
 }
 .pilot-intro p {
-  margin-top: 0.5em;
+  margin-top: 0.75em;
+}
+.pilot-intro .credits {
+  border-top: var(--hair);
+  margin-top: 1em;
+  padding-top: 0.7em;
+  font: 700 1.06rem/1.28 Comic, sans-serif;
 }
 .pilot-intro a {
   color: #0749a4;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
-.script-box {
-  border-top: var(--line);
-  padding-block: 1.45rem 0.52rem;
+.cover-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em 1.15em;
+  margin: 1.1rem 0;
 }
-.script-box p {
-  font-size: 1rem;
+.cover-tools > *, .pilot-actions button {
+  min-height: 44px;
+}
+.cover-tools a {
+  display: inline-flex;
+  align-items: center;
+}
+.cover-tools .small-button, .pilot-actions .small-button {
+  background: var(--gold);
+}
+.jump-page {
+  margin-left: auto;
+  position: relative;
+  font: 700 1.1rem/1.15 var(--narrow);
+}
+.jump-page select {
+  width: 7.3rem;
+  height: 42px;
+  padding: 0.22em 1.5em 0.22em 0.6em;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  appearance: none;
+  border: var(--hair);
+}
+.jump-page .icon {
+  position: absolute;
+  right: 0.4em;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1em;
+  pointer-events: none;
+}
+.comic-pages {
+  background: #fffbea;
+}
+.comic-page {
+  padding: clamp(12px, 2vw, 1.4rem);
+  scroll-margin-block-start: 5rem;
+}
+.comic-page + .comic-page {
+  border-top: var(--line);
+}
+.comic-page h4 {
+  font: 400 clamp(1.72rem, 3.9vw, 2.7rem)/1.09 var(--display);
+  letter-spacing: 0.025em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.35em;
+}
+.comic-page h4 small {
+  font: 700 clamp(0.94rem, 2.1vw, 1.16rem)/1.3 var(--narrow);
+  white-space: nowrap;
+  padding: 0.2em 0.55em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: white;
+}
+.panels-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(9px, 1.25vw, 15px);
+}
+.comic-panel {
+  --dot: clamp(5px, 0.7vw, 8px);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  aspect-ratio: 600 / 730;
+  margin: 0;
+  background: radial-gradient(#07001f38 20%, transparent 26%) 0 0/var(--dot) var(--dot), var(--band);
+  outline: 3px solid #10111a;
+  outline-offset: -2px;
+}
+.comic-panel img,
+.balloon {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.comic-panel img {
+  height: auto;
+}
+.above img {
+  bottom: 0;
+  border-top: 2px solid #10111a;
+}
+.below img {
+  top: 0;
+  border-bottom: 2px solid #10111a;
+}
+.balloon {
+  top: 0;
+  height: 100%;
+  font-kerning: none;
+  user-select: text;
+  text-rendering: geometricPrecision;
+}
+.end-tag {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17.81%;
+  display: grid;
+  place-items: center;
+  background: var(--dots), var(--gold);
+  color: var(--ink);
+  font: 400 clamp(2.25rem, 4.2vw, 3.7rem)/1 var(--display);
+  letter-spacing: 0.055em;
+  border-top: var(--line);
+}
+.transcript,
+.pilot-actions {
+  width: min(89%, 46rem);
+  margin-inline: auto;
+}
+.transcript {
+  margin-top: 1.1rem;
+  border-block: var(--hair);
+}
+.transcript summary {
+  min-height: 50px;
+}
+.pilot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-block: 1.15rem 1.6rem;
+}
+@media (max-width: 750px) {
+  .guide:has(.pilot) {
+    width: min(100%, 36rem);
+    max-width: 100%;
+    max-height: 100dvh;
+    border-width: 0;
+    box-shadow: none;
+  }
+  .modal-top:has(.jump-page) {
+    gap: 7px;
+    padding: 7px 10px;
+  }
+  .modal-top:has(.jump-page) .sticker {
+    display: none;
+  }
+  .modal-top:has(.jump-page) h2 {
+    font-size: 1.5rem;
+  }
+  .jump-page select {
+    width: 5.65rem;
+    line-height: 1;
+    font-size: 1rem;
+  }
+  .issue-cover {
+    grid-template-columns: 1fr;
+    gap: 1.45rem;
+    padding: 1.25rem;
+  }
+  .cover-button {
+    width: min(88%, 18rem);
+    justify-self: center;
+  }
+  .panels-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .comic-page {
+    padding: 1.1rem 9px;
+  }
+  .comic-page h4 {
+    padding: 0 3px;
+  }
+  .comic-panel {
+    --dot: 6px;
+  }
+  .comic-panel figcaption {
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active) {
+  .balloon {
+    forced-color-adjust: none;
+  }
 }
 .speakers {
   display: flex;
@@ -215,26 +402,6 @@
 }
 .dialogue i {
   font-family: Comic, sans-serif;
-}
-.continuity {
-  border-left: 5px solid var(--red);
-  margin-top: 1.7rem;
-  padding-left: 1em;
-}
-.continuity b {
-  font-size: 1.4rem;
-}
-.pilot-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding-block: 1.15rem 1.6rem;
-}
-.pilot-actions .small-button {
-  background: var(--gold);
-  min-height: 44px;
 }
 @media (max-width: 830px) {
   .guide .host > img {

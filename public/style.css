@@ -872,7 +872,7 @@ details[open] summary:after {
   height: 56px;
 }
 .reading h3,
-.stat-table summary,
+.stat-table h2,
 .profile-body h3,
 .host h4 {
   font: 400 1.62rem/1.1 var(--display);
@@ -886,10 +886,16 @@ details[open] summary:after {
   font-size: 1.13rem;
 }
 .stat-table {
-  padding: 6px 22px;
+  --inset: 22px;
+  padding: 0 var(--inset) 16px;
+  min-width: 0;
 }
-.stat-table[open] {
-  padding-bottom: 20px;
+.stat-table h2 {
+  padding: 0.35em var(--inset);
+  margin: 0 calc(-1 * var(--inset)) 0.54em;
+  text-align: center;
+  border-bottom: var(--hair);
+  background: var(--dots), var(--gold);
 }
 .stat-names {
   display: flex;
@@ -902,6 +908,10 @@ details[open] summary:after {
 .stat-names button {
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .stat-names button:last-child {
   text-align: right;
@@ -916,7 +926,37 @@ details[open] summary:after {
   font: 700 1.15rem/1.12 var(--narrow);
 }
 .stat-table p {
-  margin-top: 15px;
+  margin-top: 10px;
+  text-align: center;
+  text-wrap: pretty;
+}
+.arena:not(.revealed) .afterword {
+  width: min(90%, 50rem);
+}
+.tool-btn .sticker {
+  width: 2.04em;
+  height: 1.84em;
+  object-fit: contain;
+}
+.comparison-total {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 0.32em 0.48em;
+  margin-top: 13px;
+  color: white;
+  background: var(--ink);
+  text-transform: uppercase;
+  font: 700 clamp(1rem, 2vw, 1.2rem)/1.26 var(--narrow);
+  font-variant-numeric: tabular-nums;
+}
+.comparison-total b {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.comparison-total b:last-child {
+  text-align: right;
 }
 
 /* The card catalog and tables */
@@ -1896,7 +1936,7 @@ legend {
     height: 35px;
   }
   .stat-table {
-    padding-inline: 14px;
+    --inset: clamp(9px, 3vw, 14px);
   }
   .stat-names {
     font-size: 1.2rem;

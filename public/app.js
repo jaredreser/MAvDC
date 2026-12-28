@@ -5,7 +5,7 @@ import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-l
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
-import { openingMatch, matchup, featured, result, settings } from './arena.js'
+import { openingMatch, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
 import { guide, originStory } from './guide.js'
 import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 import {
@@ -58,7 +58,6 @@ const queries = {
   counterparts: pairFilter(),
 }
 let pageTitle = document.title
-let lastSolo = openingMatch
 let lastTeams = teams.slice(0, 2)
 function fromLocation() {
   const params = new URLSearchParams(location.search)
@@ -124,11 +123,11 @@ function moveTop() {
 }
 const isChart = () => page === 'rankings' || page === 'teams'
 function viewURL(target, publisher, order) {
+  if (target === 'matchups') return '/'
   if (target === 'quiz') return quizURL(round?.code)
   const { a, b, scene } = match
-  const [left, right] = target === 'matchups' ? lastSolo : [a, b]
-  const url = new URL(matchURL(left, right, scene), location.href)
-  if (target !== 'matchups') url.searchParams.set('view', target)
+  const url = new URL(matchURL(a, b, scene), location.href)
+  url.searchParams.set('view', target)
   if (target === 'teams' && order === 'wins') url.searchParams.set('by', 'wins')
   if (target === 'rankings') {
     url.searchParams.set('publisher', publisher.toLowerCase())
@@ -142,8 +141,7 @@ function navLinks() {
     const p = link.dataset.page,
       imprint = link.dataset.publisher
     const metric = p === 'teams' ? queries.teams.order : page === 'rankings' ? queries.rankings.order : 'wins'
-    link.href =
-      link.classList.contains('home') || link.classList.contains('seal') ? '/' : viewURL(p, imprint, metric)
+    link.href = viewURL(p, imprint, metric)
     if (p === active && (!imprint || imprint === queries.rankings.publisher))
       link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -152,8 +150,10 @@ function navLinks() {
 function fillMain() {
   const query = queries[page]
   if (page === 'counterparts') fillPairs(main, query, match.scene)
-  else if (page === 'teams') fillTeams(main, query, match.scene, { featured: lastTeams })
-  else fillBrowser(main, query, { ranking: page === 'rankings', scene: match.scene })
+  else if (page === 'teams') {
+    fillTeams(main, query, match.scene, { featured: lastTeams })
+    main.querySelector('.team-examples').innerHTML = teamBattles(match.scene, { onRanking: true })
+  } else fillBrowser(main, query, { ranking: page === 'rankings', scene: match.scene })
 }
 function refreshViewURL() {
   const { publisher, order } = queries[page]
@@ -173,7 +173,6 @@ function showPage(scroll = true) {
   if (page !== 'quiz' || !match) {
     match = fromLocation()
     if (isTeam(match.a)) lastTeams = [match.a, match.b]
-    else lastSolo = [match.a, match.b]
   }
   if (page === 'teams') queries.teams.order = params.get('by') === 'wins' ? 'wins' : 'power'
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
@@ -197,7 +196,7 @@ function showPage(scroll = true) {
     if (!round || (parseDeal(requested) && round.code !== requested)) round = readRound(requested)
     drawQuiz()
   } else if (page === 'matchups') {
-    main.innerHTML = matchup(match) + quizPromo() + featured(match.scene, isTeam(match.a))
+    main.innerHTML = matchup(match) + quizPromo() + featured(match.scene, isTeam(match.a), match)
     readPoll()
   } else {
     const q = queries[page]
@@ -205,7 +204,7 @@ function showPage(scroll = true) {
       page === 'counterparts'
         ? pairList(q)
         : page === 'teams'
-          ? teamPage(q, match.scene)
+          ? teamPage(q, match.scene) + '<div class="team-examples"></div>'
           : library(page === 'rankings', q, match.scene)
     main.querySelector('input[name="search"]').value = q.search
     fillMain()
@@ -392,6 +391,21 @@ function updateConditions(scene) {
     fillMain()
   }
 }
+function readAt(id) {
+  const section = document.getElementById(id)
+  if (!section || !dialog.contains(section)) return
+  if (id === 'transcript') section.open = true
+  const heading = id === 'transcript' ? section.querySelector('summary') : section
+  heading.focus({ preventScroll: true })
+  const offset = section.getBoundingClientRect().top - dialog.getBoundingClientRect().top
+  const header = dialog.querySelector('.modal-top').getBoundingClientRect().height
+  dialog.scrollTop = id === 'cover' ? 0 : dialog.scrollTop + offset - header - dialog.clientTop
+}
+dialog.addEventListener('change', ({ target }) => {
+  if (target.name !== 'comic-page' || !target.value) return
+  readAt(target.value)
+  target.value = ''
+})
 document.addEventListener('input', (event) => {
   const target = event.target
   if (target.closest('.filters')) updateFilters(target)
@@ -579,14 +593,20 @@ document.addEventListener('click', (event) => {
     case 'origin':
       openDialog('guide', originStory(), 'The Blackman-Reser Bridge')
       break
+    case 'read-comic':
+      readAt('page-1')
+      break
+    case 'read-script':
+      readAt('transcript')
+      break
     case 'share-story':
       shareLink({
         url: new URL('/?view=story', location.href).href,
         title: 'The Blackman-Reser Bridge · Versus Lab',
-        text: 'Read the unfilmed Versus Lab pilot from 2015.',
+        text: 'Read the first issue of Versus Lab, adapted from the 2015 pilot.',
         copied: 'Story link copied.',
-        heading: 'Share the origin story',
-        detail: 'the unfilmed 2015 pilot.',
+        heading: 'Share the comic',
+        detail: 'the illustrated 2015 pilot.',
       })
       break
     case 'share-team': {
@@ -638,6 +658,16 @@ document.addEventListener('click', (event) => {
     case 'shuffle':
       randomPair()
       break
+    case 'more-picks': {
+      const trio = target.closest('.more-duels').querySelector('.trio')
+      const next = Number(target.dataset.set) + 1
+      target.dataset.set = next
+      trio.innerHTML = morePicks(match.scene, match, next)
+      if (trio.getBoundingClientRect().top < 0) trio.querySelector('a').focus()
+      announce('Three new matchups. ' + [...trio.children].map((link) =>
+        link.getAttribute('aria-label').replace('Vote on ', '')).join('. '))
+      break
+    }
     case 'scene':
       openDialog('scene', settings(match.scene, isTeam(match.a) && page === 'matchups' ? 'teams' : 'solo'))
       break

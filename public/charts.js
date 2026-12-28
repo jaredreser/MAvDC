@@ -6,6 +6,7 @@ import { icon, selectBox } from './ui.js'
 
 export const metrics = {
   wins: 'Match wins',
+  total: 'Attribute total',
   ...Object.fromEntries(axes.map((s, i) => ['stat-' + i, s])),
   overall: 'Editorial order',
 }
@@ -98,7 +99,8 @@ export function chartTools(forTeams = false) {
         <p>Multiply each grade by its weight and add the results on a 100-point scale. A 9 in Impact earns 27 of 30 points with no prep. Neutral ground adds zero. A city or open ocean can shift the result by −8 to +4 points depending on cover, mobility and access to resources.</p>
         <p><b>Match wins.</b> Each team faces all ${teams.length - 1} rivals. Each side gets up to one +${teamBonus} bonus when a tactic exploits a specific weakness, such as magic against physical defenses. Prepared traps require planning time. Equal fight totals go to the higher grade in ${teamTieOrder.map((i) => teamAxes[i].toLowerCase()).join(', then ')}. A win by three points or less is narrow.</p>`
         : `<p>Each character faces all ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others in the same universe. Match wins counts how often our model picks that character under the selected conditions. A win can be a knockout, surrender or removal from the fight.</p>
-       <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground. An ability chart ranks just one attribute out of 10. Speed measures pace and reaction time. Agility measures balance, dodging and changes of direction.</p>`
+       <p>Attribute total adds all seven grades with equal weight, up to 70. The matchup model also considers how opponents counter one another. An ability chart ranks a single attribute out of 10. Speed measures pace and reaction time. Agility measures balance, dodging and changes of direction.</p>
+       <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground.</p>`
     }
     <p>No prep means a surprise encounter. With a week or a year, both sides get advance knowledge and time to plan. Movement is relative to no prep at the same location.</p>
     <p>Equal totals share a rank. Filters keep the original positions. Fan votes stay separate.</p>

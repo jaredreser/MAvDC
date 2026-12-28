@@ -20,6 +20,41 @@
 [data-axis='6'] {
   --ability: #ed2789;
 } /* Agility */
+[data-axis='total'] {
+  --ability: #163c79;
+}
+.attribute-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 1.15rem/1.18 var(--narrow);
+  font-variant-numeric: tabular-nums;
+  margin: 0.53em 0 0.25em;
+  padding-top: 0.45em;
+  border-top: var(--hair);
+  gap: 5px;
+}
+.attribute-total b {
+  white-space: nowrap;
+  color: #0a408c;
+}
+.card-bars .attribute-total {
+  margin-block: 0.13em 0;
+  padding-top: 0.22em;
+  font-size: clamp(0.94rem, 4.9cqw, 1.14rem);
+}
+.team-battles {
+  padding-block: 25px 40px;
+}
+.more-duels .text-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.more-duels .icon {
+  width: 1em;
+  height: 1em;
+}
 .meter,
 .stat-row .tally {
   background: #e3eaf4;

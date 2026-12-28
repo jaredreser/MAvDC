@@ -15,6 +15,8 @@ import {
   searchBar,
   noMatches,
   matchURL,
+  attributeFooter,
+  attributeTotal,
 } from './ui.js'
 import {
   baseScene,
@@ -85,10 +87,11 @@ export function rankings(publisher, order = 'overall', scene = baseScene) {
   if (order === 'wins') return leagueTable(series, scene)
   if (!Object.hasOwn(metrics, order)) return []
   const i = Number(order.slice(5))
-  series.sort((a, b) => b.stats[i] - a.stats[i] || a.name.localeCompare(b.name, 'en'))
+  const rating = order === 'total' ? attributeTotal : (c) => c.stats[i]
+  series.sort((a, b) => rating(b) - rating(a) || a.name.localeCompare(b.name, 'en'))
   let rank = 0
   return series.map((c, index) => {
-    if (!index || series[index - 1].stats[i] !== c.stats[i]) rank = index + 1
+    if (!index || rating(series[index - 1]) !== rating(c)) rank = index + 1
     return { c, rank }
   })
 }
@@ -108,7 +111,7 @@ export function library(ranking, f, scene = baseScene) {
     ${ranking ? title(publisher, 'rankings') : title('Character', 'roster')}
     <p class="subheading">${
       ranking
-        ? 'Choose match wins, an ability or editorial order.'
+        ? 'Choose match wins, attribute total, a single ability or editorial order.'
         : 'Explore all ' +
           roster.length +
           ' profiles. Compare seven abilities out of 10 or open a character file.'
@@ -127,12 +130,13 @@ export function meter(value, i) {
   return `<span class="meter" aria-hidden="true" data-axis="${i}"><span style="width:${value * 10}%"></span></span>`
 }
 function abilityBars(c) {
-  return axes
+  const bars = axes
     .map(
       (name, i) =>
         `<span class="rating"><span>${name}</span>${meter(c.stats[i], i)}<b>${c.stats[i]}</b></span>`
     )
     .join('')
+  return bars + attributeFooter(c)
 }
 function item(c, choosing, charts) {
   if (charts)
@@ -150,13 +154,14 @@ function item(c, choosing, charts) {
 }
 function row(entry, order, scene) {
   const { c, rank } = entry
-  const score = c.stats[Number(order.slice(5))]
+  const total = order === 'total'
+  const score = total ? attributeTotal(c) : c.stats[Number(order.slice(5))]
   const data =
     order === 'wins'
       ? winCell(entry, scene)
       : order === 'overall'
         ? `<span class="signature">${c.abilities[0]}</span><span class="role">${c.role}</span>`
-        : `${meter(score, Number(order.slice(5)))}<strong class="score">${score}<span>/10</span></strong>`
+        : `${total ? meter(score / axes.length, 'total') : meter(score, Number(order.slice(5)))}<strong class="score">${score}<span>/${total ? axes.length * 10 : 10}</span></strong>`
   return `<li value="${rank}"><button class="rank-item ${rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}" ${inks(c)}>
     <span class="rank-num">#${rank}</span>${head(c, rank <= 4)}
     <span class="who">${nameplate(c)}<small>${variant(c)}</small></span>
@@ -177,7 +182,7 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
       ? winNote(scene)
       : f.order === 'overall'
         ? 'Editorial order'
-        : metrics[f.order] + ' out of 10'
+        : metrics[f.order] + ' out of ' + (f.order === 'total' ? axes.length * 10 : 10)
   if (ranking) syncRules(el, scene, f.order === 'wins')
   el.querySelector('.roster-meta').innerHTML =
     `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}</span><span>${info}</span>`

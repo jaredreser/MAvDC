@@ -4,8 +4,6 @@ import { isTeam } from './teams.js'
 // All icon paths and illustrated labels are authored here. Search strings and
 // pasted URLs never become HTML, and the SVG controls have text alternatives.
 const paths = {
-  shuffle:
-    '<path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3.3M14.5 9C16 7 17 6 18 6h3m-3-3 3 3-3 3"/>',
   sliders:
     '<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>',
@@ -22,6 +20,9 @@ const paths = {
 export const icon = (key) =>
   `<svg viewBox="0 0 24 24" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
 export const sticker = (key) => `<img src="/art/icons/${key}.webp" alt="" class="sticker">`
+export const attributeTotal = (c) => c.stats.reduce((sum, grade) => sum + grade, 0)
+export const attributeFooter = (c) =>
+  `<span class="attribute-total"><span>Attribute total</span><b>${attributeTotal(c)} / ${c.stats.length * 10}</b></span>`
 export const inks = (c) => `style="--plate:${c.palette[0]};--letter:${c.palette[1]};--accent:${c.palette[2]}"`
 export function head(c, eager = false) {
   if (isTeam(c))
@@ -43,8 +44,8 @@ export const badge = (c) => `<span class="badge ${c.publisher.toLowerCase()}">${
 export function title(first, last) {
   return `<h1 class="headline"><span>${first} <em>${last}</em></span></h1>`
 }
-export function modalTop(label, art) {
-  return `<header class="modal-top"><h2 id="dialog-title">${art ? sticker(art) : ''}${label}</h2><button type="button" data-action="close" class="close" aria-label="Close">${icon('close')}</button></header>`
+export function modalTop(label, art, tools = '') {
+  return `<header class="modal-top"><h2 id="dialog-title">${art ? sticker(art) : ''}${label}</h2>${tools}<button type="button" data-action="close" class="close" aria-label="Close">${icon('close')}</button></header>`
 }
 export function matchURL(a, b, scene) {
   const q = new URLSearchParams({ a: a.slug, b: b.slug })

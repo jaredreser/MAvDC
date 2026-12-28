@@ -3,14 +3,19 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { roster, lookup, axes, portrait } from '../public/characters.js'
 import { teams, teamWeights } from '../public/teams.js'
-import { featured, matchup, result, openingMatch } from '../public/arena.js'
+import { featured, matchup, result, openingMatch, morePicks, teamBattles } from '../public/arena.js'
 import { guide, originStory, script2015 } from '../public/guide.js'
+import { pages } from '../public/comic-pages.js'
 import { quizPromo } from '../public/quiz.js'
 import { counterparts } from '../public/counterparts.js'
-import { filters, fillBrowser, filterRoster, profile } from '../public/library.js'
+import { filters, fillBrowser, filterRoster, profile, rankings } from '../public/library.js'
 import { teamFile } from '../public/team-library.js'
-import { baseScene, teamBoard } from '../public/charts.js'
+import { baseScene, teamBoard, metricFrom, metricSlug } from '../public/charts.js'
+import { attributeTotal } from '../public/ui.js'
+import { forecast } from '../worker/predict.js'
 import { teamForecast } from '../worker/team-predict.js'
+
+const contests = (html) => [...html.matchAll(/aria-label="Vote on ([^"]+)"/g)].map((m) => m[1])
 
 test('the cover has its own counterpart picks and keeps the gallery order', () => {
   const [a, b] = openingMatch
@@ -34,19 +39,30 @@ test('the cover has its own counterpart picks and keeps the gallery order', () =
     top
   )
   const home = featured({ arena: 'ocean', prep: 'week' })
-  const pairs = [...home.matchAll(/aria-label="Vote on ([^"]+)"/g)].map((m) => m[1])
+  const pairs = contests(home)
   assert.deepEqual(
     pairs.slice(0, 3),
     [['Catwoman', 'Black Cat'], ...top.slice(1)].map((p) => p.join(' versus '))
   )
-  assert.ok(pairs.indexOf('Static versus Miles Morales') >= 3)
+  assert.deepEqual(pairs.slice(3), [
+    'Batman versus Captain America',
+    'Scarlet Witch versus Raven',
+    'Flash versus Silver Surfer',
+    'Justice League versus Avengers',
+    'X-Men versus Titans',
+    'Legion of Super-Heroes versus Annihilators',
+  ])
   assert.doesNotMatch(home, /quicksilver|poison-ivy|magneto/)
   assert.ok(home.indexOf('Comic counterparts') < home.indexOf('Featured matchups'))
   assert.ok(home.indexOf('Featured matchups') < home.indexOf('More matchups'))
+  assert.ok(home.indexOf('More matchups') < home.indexOf('Team battles'))
   for (const slug of [
     'catwoman&b=black-cat',
     'batman&b=wolverine',
-    'nightwing&b=spider-man',
+    'batman&b=captain-america',
+    'flash&b=silver-surfer',
+    'justice-league&b=avengers',
+    'x-men&b=titans',
     'wonder-woman&b=storm',
     'superman&b=thor',
   ])
@@ -62,6 +78,70 @@ test('the cover has its own counterpart picks and keeps the gallery order', () =
   for (let i = 24; i < shelf.length; i += 12) {
     const group = shelf.slice(i, i + 12)
     assert.ok(group.some((c) => c.id > 200) && group.some((c) => c.id <= 200))
+  }
+})
+
+test('more matchups rotates through distinct contests and never links to the active fight', () => {
+  const scene = { arena: 'ocean', prep: 'week' }
+  const first = morePicks(scene)
+  const pool = Array.from({ length: 6 }, (_, i) => morePicks(scene, null, i)).join('')
+  assert.equal(new Set(contests(pool)).size, 18)
+  assert.equal(pool.match(/&arena=ocean&prep=week/g).length, 18)
+  assert.equal(morePicks(scene, null, 6), first)
+  for (const [x, y] of [[11, 14], [14, 11]]) {
+    const pair = { a: lookup.get(x), b: lookup.get(y) }
+    for (let i = 0; i < 17; i++) {
+      const choices = contests(morePicks(scene, pair, i))
+      assert.equal(new Set(choices).size, 3)
+      assert.ok(!choices.includes('Batman versus Captain America'))
+    }
+  }
+  const shelf = contests(teamBattles(scene, { onRanking: true }))
+  assert.deepEqual(shelf, contests(featured(scene)).slice(-3))
+  const example = contests(featured(scene, true, { a: teams[1], b: teams[0] }))
+  assert.deepEqual(example, [...shelf.slice(1), 'Fantastic Four versus Doom Patrol'])
+})
+
+test('unweighted grades and sums stay expanded while ballots continue to protect the verdict', () => {
+  for (const [a, b, predict] of [[...openingMatch, forecast], [teams[0], teams[1], teamForecast]]) {
+    const pair = { a, b, scene: baseScene }
+    const before = matchup(pair)
+    const after = result(pair, { choice: a.id, ai: predict(a, b, baseScene), others: { [a.id]: 1, [b.id]: 1 } })
+    assert.doesNotMatch(before, /class="(prediction|fan-count|winner|my-pick|team-edges|reading)"/)
+    assert.match(after, /class="fan-count"/)
+    const chart = (html) => html.match(/<section class="stat-table"[^>]*>[\s\S]*?<\/section>/)?.[0]
+    assert.ok(chart(before))
+    assert.equal(chart(before), chart(after))
+    assert.doesNotMatch(chart(before), /<summary|<details| hidden/)
+    assert.equal(chart(before).match(/class="stat-row"/g).length, a.stats.length)
+    for (const c of [a, b])
+      assert.ok(chart(before).includes(c.name + ' </span>' + attributeTotal(c) + ' / ' + c.stats.length * 10))
+    for (const html of [before, after])
+      assert.match(html, /data-action="shuffle"><img src="\/art\/icons\/die.webp"/)
+  }
+})
+
+test('attribute totals are independent of scene and rank within each publisher only', () => {
+  assert.equal(metricSlug('total'), 'attribute-total')
+  assert.equal(metricFrom('attribute-total'), 'total')
+  assert.deepEqual(rankings('all', 'total'), [])
+  for (const publisher of ['Marvel', 'DC']) {
+    const rows = rankings(publisher, 'total')
+    assert.equal(rows.length, 128)
+    assert.deepEqual(rows, rankings(publisher, 'total', { arena: 'city', prep: 'year' }))
+    let prev = Infinity
+    for (const { c, rank } of rows) {
+      const total = c.stats.reduce((s, v) => s + v, 0)
+      assert.equal(attributeTotal(c), total)
+      assert.ok(total <= prev)
+      assert.equal(c.publisher, publisher)
+      assert.equal(rank, 1 + rows.filter((r) => attributeTotal(r.c) > total).length)
+      prev = total
+    }
+  }
+  for (const team of teams) {
+    const sum = team.stats.reduce((s, v) => s + v, 0)
+    assert.ok(teamFile(team).includes('Attribute total</span><b>' + sum + ' / 60</b>'))
   }
 })
 
@@ -84,6 +164,7 @@ test('all gallery entries show seven labeled ratings with consistent colors and 
     assert.ok(row.includes(portrait(c)))
     for (const html of [row, profile(c)]) {
       assert.equal(html.match(/class="rating"/g).length, axes.length)
+      assert.ok(html.includes('Attribute total</span><b>' + attributeTotal(c) + ' / 70</b>'))
       for (const [i, axis] of axes.entries()) {
         assert.ok(html.includes('>' + axis + '</span>'))
         assert.ok(
@@ -128,7 +209,8 @@ test('team files compare prep times, with fight-specific edges disclosed on the 
     assert.match(file, /Narrow wins/)
     assert.match(file, /Reading list/)
     const pair = { a, b, scene }
-    assert.doesNotMatch(matchup(pair), /team-edges|Bonus|Total|Teamwork/)
+    assert.doesNotMatch(matchup(pair), /team-edges|Bonus|<th scope="col">Total/)
+    assert.match(matchup(pair), /Teamwork/)
     const ai = teamForecast(a, b, scene)
     const shown = result(pair, { choice: b.id, others: { [a.id]: 1, [b.id]: 2 }, ai })
     assert.match(shown, /How the model scored this fight/)
@@ -157,9 +239,8 @@ test('the illustrated guide and the complete 2015 unfilmed pilot are both availa
     'Warner Bros.',
     '2015',
     'unfilmed',
-    '/art/guide/bridge.avif',
+    '/art/comic/cover.avif',
     '5,000 battles',
-    '500 different battles',
     '332 different universes',
   ])
     assert.ok(pilot.includes(value))
@@ -169,5 +250,22 @@ test('the illustrated guide and the complete 2015 unfilmed pilot are both availa
   assert.equal(lines.length, 19)
   assert.equal(lines.join('\n'), script2015)
   assert.equal(lines[0], 'J: Hey Guys, I’m Jared')
+  assert.match(lines.at(-2), /50 matchups, taken from 5,000 battles, in 332 different universes\./)
   assert.equal(lines.at(-1), 'J: nodding.')
+  assert.doesNotMatch(pilot, /continuity|500 different battles/i)
+  assert.equal(pages.length, 8)
+  assert.ok(pages.every((p) => p.panels.length === 4))
+  assert.equal(pilot.match(/class="balloon"/g).length, 31)
+  assert.equal(pilot.match(/class="end-tag"/g).length, 1)
+  assert.match(pilot, /name="comic-page"/)
+  for (let i = 0; i < pages.length; i++) {
+    assert.ok(pilot.includes('id="page-' + (i + 1) + '"'))
+    assert.ok(pilot.includes('value="page-' + (i + 1) + '"'))
+  }
+  const art = [...pilot.matchAll(/src="(\/art\/comic\/[^"]+.avif)"/g)].map((m) => m[1])
+  assert.equal(new Set(art).size, 33)
+  for (const file of art) assert.ok((await readFile('public' + file)).length > 1024)
+  const pdf = 'editions/Versus-Lab-Issue-1.pdf'
+  assert.ok(pilot.includes('/main/' + pdf))
+  assert.equal((await readFile(pdf)).subarray(0, 5).toString(), '%PDF-')
 })

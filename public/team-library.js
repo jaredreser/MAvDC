@@ -14,6 +14,7 @@ import {
   selectBox,
   searchBar,
   matchURL,
+  attributeFooter,
 } from './ui.js'
 
 const searches = new Map(
@@ -147,7 +148,8 @@ function teamGrades(t, scene, score) {
       </div>`
       )
       .join('')}</dl>
-    <div class="team-total"><span>Base <b>${score - location}</b></span><span>${arenas[scene.arena].label} <b>${location > 0 ? '+' : ''}${location}</b></span><span>Power <b>${score}</b></span></div>
+    ${attributeFooter(t)}
+    <div class="team-total"><span>Weighted base <b>${score - location}</b></span><span>${arenas[scene.arena].label} <b>${location > 0 ? '+' : ''}${location}</b></span><span>Power <b>${score}</b></span></div>
   </div>`
 }
 export function teamFile(t, scene = baseScene) {
