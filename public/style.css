@@ -239,7 +239,7 @@ footer button {
   align-items: center;
   justify-content: center;
   position: relative;
-  font: 700 clamp(4.1rem, 9svh, 6.4rem) / 0.99 var(--narrow);
+  font: 700 clamp(4.1rem, min(9svh, 8vw), 6.4rem) / 0.99 var(--narrow);
   letter-spacing: 0.025em;
   isolation: isolate;
   gap: 0.25em;
@@ -275,7 +275,7 @@ footer button {
   letter-spacing: -0.018em;
   color: #293a51;
   padding: 0 14px;
-  max-width: min(88%, 45rem);
+  max-width: min(56%, 42rem);
   text-wrap: balance;
 }
 .versus-row {
@@ -610,7 +610,7 @@ footer button {
 }
 .revealed .headline,
 .library .headline {
-  font-size: clamp(3.6rem, 7vw, 5.2rem);
+  font-size: min(7vw, 5.2rem);
 }
 .result-match {
   display: flex;
@@ -929,9 +929,11 @@ details[open] summary:after {
 .library:after {
   content: '';
   position: absolute;
-  inset: 230px 0 0;
-  background: linear-gradient(transparent, var(--paper) 285px);
+  inset: 0 0 auto;
+  height: min(100%, 520px);
+  background: linear-gradient(transparent 48px, var(--paper) 264px);
   z-index: -1;
+  pointer-events: none;
 }
 .library .browser {
   width: min(92%, 74rem);
@@ -1668,13 +1670,17 @@ legend {
     background-size: 100% 440px;
   }
   .headline,
-  .revealed .headline,
-  .library .headline {
+  .revealed .headline {
     font-size: clamp(2.6rem, 10.8vw, 4.2rem);
     gap: 0.21em;
   }
+  .library .headline {
+    font-size: min(9.6vw, 3.8rem);
+    gap: 0.2em;
+  }
   .subheading {
     font-size: 1.1rem;
+    max-width: 78%;
   }
   .versus-row {
     margin-top: 24px;
@@ -2075,8 +2081,7 @@ legend {
     display: none;
   }
   .headline,
-  .revealed .headline,
-  .library .headline {
+  .revealed .headline {
     font-size: 11.45vw;
   }
   .subheading {
@@ -2285,18 +2290,11 @@ legend {
   align-items: center;
   padding: 6px 12px;
   font: 700 1.12rem/1.1 var(--narrow);
+  min-height: 44px;
+}
+.method summary span {
   text-decoration: underline;
   text-underline-offset: 0.21em;
-}
-.method summary::-webkit-details-marker {
-  display: none;
-}
-.method summary::before {
-  content: '+';
-  text-decoration: none;
-}
-.method[open] summary::before {
-  content: '−';
 }
 .method[open] {
   background: var(--paper);
@@ -2396,9 +2394,6 @@ legend {
 .tags span {
   overflow-wrap: anywhere;
   max-width: 100%;
-}
-.method summary {
-  min-height: 44px;
 }
 @media (max-width: 419px) {
   .chart-jump h3 {

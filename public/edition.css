@@ -815,7 +815,7 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   pointer-events: none;
 }
 .editor-line {
-  width: min(100%, 43rem);
+  width: min(76vw, 43rem);
   margin: 0 auto 1.12rem;
   font: 700 1.15rem/1.23 var(--narrow);
   text-wrap: balance;
@@ -933,9 +933,12 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
     gap: 14px;
   }
 }
-@media (max-width: 830px) {
+.library.pairs-page .headline {
+  font-size: min(6.7vw, 5.2rem);
+}
+@media (max-width: 700px) {
   .library.pairs-page .headline {
-    font-size: clamp(2rem, 8.4vw, 4rem);
+    font-size: min(8.4vw, 4rem);
   }
 }
 @media (max-width: 760px) {

@@ -133,7 +133,7 @@
   padding-block: 1.2cqw;
 }
 .card-bars .rating {
-  grid-template-columns: 4.38em minmax(0, 1fr) 1.05em;
+  grid-template-columns: 5em minmax(0, 1fr) 1.05em;
   gap: clamp(4px, 1.65cqw, 8px);
   text-align: left;
   font-size: clamp(0.9125rem, 4.65cqw, 1.09rem);
@@ -155,7 +155,7 @@
     margin: auto;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 744px) {
   .card-grid {
     max-width: 30rem;
     margin-inline: auto;

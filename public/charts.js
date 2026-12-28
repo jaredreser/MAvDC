@@ -62,7 +62,7 @@ export function winCell({ wins, possible, change }, scene) {
 }
 export function chartTools(forTeams = false) {
   return `<div class="method-tools"><details class="method">
-    <summary>How we rank</summary>
+    <summary><span>How we rank</span></summary>
     ${
       forTeams
         ? `<p>We picked four members for each team across comic eras. Only those four fight. Each lineup faces the other ${teams.length - 1} once. A narrow win counts just as much as a decisive one.</p>
