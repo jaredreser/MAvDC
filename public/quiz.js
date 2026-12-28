@@ -142,7 +142,7 @@ function scoreCard(round) {
         .map(({ c, choices, key }, i) => {
           const right = picks[i] === key
           return `<li><button data-action="profile" data-id="${c.id}" class="${right ? 'hit' : 'miss'}">
-          ${head(c)}
+          <img class="head" width="416" height="416" src="${faceURL(c)}" alt="">
           <span><strong>${choices[key]}</strong><small>${right ? 'You got it!' : 'You picked ' + choices[picks[i]]}</small></span>
           <span class="quiz-mark">${icon(right ? 'tick' : 'close')}<span class="sr-only">${right ? 'Correct' : 'Missed'}</span></span>
         </button></li>`

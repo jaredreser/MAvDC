@@ -163,7 +163,8 @@ main:has(.quiz-stage) {
 }
 .quiz-track {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  min-width: 0;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 5px;
   flex: auto;
 }
@@ -627,6 +628,9 @@ main:has(.quiz-stage) {
     font-size: 1.1rem;
     padding-inline: 0.35em;
   }
+  .quiz-counter .sticker {
+    display: none;
+  }
   .quiz-track {
     gap: 1.5px;
   }
@@ -647,6 +651,30 @@ main:has(.quiz-stage) {
   }
   .quiz-counter {
     gap: 6px;
+  }
+}
+/* Leave room for both rows of choices on a short phone. */
+@media (max-width: 700px) and (max-height: 690px) {
+  .quiz-stage:not(.quiz-finish) {
+    --square: clamp(150px, 27svh, 190px);
+    padding-top: 7px;
+    gap: 6px;
+  }
+  .quiz-stage:not(.quiz-finish) .headline {
+    font-size: clamp(1.95rem, 9.75vw, 2.35rem);
+  }
+  .quiz-board {
+    gap: 10px;
+  }
+  .quiz-choices {
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .quiz-answer {
+    min-height: 51px;
+  }
+  .quiz-note {
+    min-height: 4rem;
   }
 }
 @media (forced-colors: active) {

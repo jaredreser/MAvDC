@@ -113,6 +113,9 @@ test('a face stays anonymous until the first guess, then locks and identifies th
   assert.equal((end.match(/data-action="profile"/g) || []).length, 10)
   assert.equal((end.match(/You picked/g) || []).length, 5)
   assert.match(end, /Play again/)
+  // The summary uses the same cached URL for all ten pictures.
+  assert.doesNotMatch(end, /\/portraits\//)
+  for (const { c } of round.cards) assert.ok(end.includes(`src="/faces/${c.id}.avif"`))
   assert.doesNotMatch(end, /quiz-guess|undefined/)
   const next = followingRound(round)
   assert.equal(next.code, 'jjebsm-2')

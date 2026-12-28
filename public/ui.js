@@ -55,7 +55,7 @@ export const variant = (c) =>
   isTeam(c)
     ? 'Four-person lineup'
     : c.id === 86
-      ? 'Adult · future timeline'
+      ? 'Ranked as an adult'
       : c.identity === c.name
         ? c.version
         : c.identity
