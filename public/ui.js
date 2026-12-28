@@ -1,4 +1,5 @@
 import { portrait } from './characters.js'
+import { isTeam, teamMembers } from './teams.js'
 
 // All icon paths and illustrated labels are authored here. Search strings and
 // pasted URLs never become HTML, and the SVG controls have text alternatives.
@@ -17,8 +18,24 @@ const paths = {
 export const icon = (key) =>
   `<svg viewBox="0 0 24 24" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">${paths[key]}</svg>`
 export const sticker = (key) => `<img src="/art/icons/${key}.webp" alt="" class="sticker">`
-export const head = (c, eager = false) =>
-  `<img class="head" width="416" height="416" src="${portrait(c)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+export const inks = (c) => `style="--plate:${c.palette[0]};--letter:${c.palette[1]};--accent:${c.palette[2]}"`
+export function head(c, eager = false) {
+  if (isTeam(c))
+    return `<span class="head team-head">${teamMembers(c)
+      .map((m) => head(m, eager))
+      .join('')}</span>`
+  return `<img class="head" width="416" height="416" src="${portrait(c)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+}
+export const nameplate = (c) => `<strong class="nameplate ${sizeName(c)}" ${inks(c)}>${c.name}</strong>`
+export const searchBar = (placeholder, label) =>
+  `<label class="search">${icon('search')}<input name="search" aria-label="${label}" type="search" placeholder="${placeholder}" spellcheck="false" autocomplete="off"></label>`
+export const noMatches = (text = 'No matches with these filters.') =>
+  `<div class="no-results"><p>${text}</p><button data-action="reset-search" class="small-button">Clear filters</button></div>`
+export const clean = (value) =>
+  value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]/g, '')
 export const badge = (c) => `<span class="badge ${c.publisher.toLowerCase()}">${c.publisher}</span>`
 export function title(first, last) {
   return `<h1 class="headline"><span>${first} <em>${last}</em></span></h1>`
@@ -33,7 +50,8 @@ export function matchURL(a, b, scene) {
   return '/?' + q
 }
 export const countWord = (n, word = 'vote') => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
-export const variant = (c) => (c.identity === c.name ? c.version : c.identity)
+export const variant = (c) =>
+  isTeam(c) ? 'Four-person lineup' : c.identity === c.name ? c.version : c.identity
 export const sizeName = (c) => (c.name.length > 14 ? 'wide-name' : c.name.length > 10 ? 'long-name' : '')
 export const action = (
   id,
@@ -43,8 +61,8 @@ export const action = (
 ) => `<button class="vl-button ${color}" type="button" data-action="${id}">
   <span class="vl-ink"><span class="vl-plate"></span>${sticker(art)}<span class="vl-letter">${label}</span></span>
 </button>`
-export const selectBox = (label, name, options, selection) => `<label class="select-box">
-  <span class="sr-only">${label}</span>
+export const selectBox = (label, name, options, selection, caption = 'sr-only') => `<label class="select-box">
+  <span class="${caption}">${label}</span>
   <select name="${name}">${Object.entries(options)
     .map(([val, text]) => `<option value="${val}" ${val === selection ? 'selected' : ''}>${text}</option>`)
     .join('')}</select>${icon('down')}

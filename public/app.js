@@ -1,8 +1,12 @@
-import { bySlug, lookup, roster } from './characters.js'
+import { teams, findSlug, findContender, teamLookup, isTeam } from './teams.js'
+import { metricFrom, metricSlug } from './charts.js'
+import { pairList, pairFilter, fillPairs } from './counterparts.js'
+import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-library.js'
+import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
 import { matchup, featured, result, settings, guide } from './arena.js'
-import { library, filters, fillBrowser, picker, profile } from './library.js'
+import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 
 const main = document.querySelector('main')
 const dialog = document.querySelector('dialog')
@@ -31,21 +35,33 @@ const browserKey = (() => {
   }
   return fresh
 })()
-const queries = { characters: filters(), rankings: filters('Marvel') }
-
+const queries = {
+  characters: filters(),
+  rankings: filters('Marvel'),
+  teams: teamFilters(),
+  counterparts: pairFilter(),
+}
+let lastSolo = [lookup.get(225), lookup.get(201)]
+let lastTeams = teams.slice(0, 2)
 function fromLocation() {
   const params = new URLSearchParams(location.search)
-  const a = bySlug.get(params.get('a')) || lookup.get(1)
-  const other = bySlug.get(params.get('b'))
-  const b = other && other !== a ? other : lookup.get(a.id === 2 ? 1 : 2)
+  const left = findSlug(params.get('a')),
+    right = findSlug(params.get('b'))
+  const defaults = isTeam(left || right) ? teams : [lookup.get(225), lookup.get(201)]
+  const a = left || defaults.find((c) => c !== right)
+  const b = right && right !== a && isTeam(right) === isTeam(a) ? right : defaults.find((c) => c !== a)
   const arena = params.get('arena'),
     prep = params.get('prep')
-  const scene = {
-    arena: hasOption(arenas, arena) ? arena : 'neutral',
-    prep: hasOption(prepTimes, prep) ? prep : 'none',
+  return {
+    a,
+    b,
+    scene: {
+      arena: hasOption(arenas, arena) ? arena : 'neutral',
+      prep: hasOption(prepTimes, prep) ? prep : 'none',
+    },
   }
-  return { a, b, scene }
 }
+
 function announce(message) {
   clearTimeout(messageTimeout)
   status.textContent = message
@@ -81,6 +97,43 @@ function moveTop() {
   main.focus({ preventScroll: true })
   window.scrollTo(0, 0)
 }
+const isChart = () => page === 'rankings' || page === 'teams'
+function viewURL(target, publisher, order) {
+  const { a, b, scene } = match
+  const [left, right] = target === 'matchups' ? lastSolo : [a, b]
+  const url = new URL(matchURL(left, right, scene), location.href)
+  if (target !== 'matchups') url.searchParams.set('view', target)
+  if (target === 'rankings') {
+    url.searchParams.set('publisher', publisher.toLowerCase())
+    if (order && order !== 'wins') url.searchParams.set('by', metricSlug(order))
+  }
+  return url.pathname + url.search
+}
+function navLinks() {
+  const active = page === 'matchups' && isTeam(match.a) ? 'teams' : page
+  for (const link of document.querySelectorAll('[data-page]')) {
+    const p = link.dataset.page,
+      imprint = link.dataset.publisher
+    const metric = page === 'rankings' ? queries.rankings.order : 'wins'
+    link.href =
+      link.classList.contains('home') || link.classList.contains('seal') ? '/' : viewURL(p, imprint, metric)
+    if (p === active && (!imprint || imprint === queries.rankings.publisher))
+      link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+}
+function fillMain() {
+  const query = queries[page]
+  if (page === 'counterparts') fillPairs(main, query, match.scene)
+  else if (page === 'teams') fillTeams(main, query, match.scene, { featured: lastTeams })
+  else fillBrowser(main, query, { ranking: page === 'rankings', scene: match.scene })
+}
+function refreshViewURL() {
+  const { publisher, order } = queries[page]
+  const target = viewURL(page, publisher, order)
+  history.replaceState(history.state, '', target)
+  navLinks()
+}
 function showPage(scroll = true) {
   closeDialog()
   controller?.abort()
@@ -88,48 +141,57 @@ function showPage(scroll = true) {
   pending = null
   currentResult = null
   match = fromLocation()
+  if (isTeam(match.a)) lastTeams = [match.a, match.b]
+  else lastSolo = [match.a, match.b]
   const params = new URLSearchParams(location.search)
   const view = params.get('view')
-  page = ['characters', 'rankings'].includes(view) ? view : 'matchups'
+  page = Object.hasOwn(queries, view) ? view : 'matchups'
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
-  if (page === 'rankings' && publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
-  const activeURL = matchURL(match.a, match.b, match.scene)
-  for (const link of document.querySelectorAll('[data-page]')) {
-    const p = link.dataset.page
-    link.href = activeURL + (p === 'matchups' ? '' : '&view=' + p)
-    const imprint = link.dataset.publisher
-    if (imprint) link.href += '&publisher=' + imprint.toLowerCase()
-    if (p === page && (!imprint || imprint === publisher)) link.setAttribute('aria-current', 'page')
-    else link.removeAttribute('aria-current')
+  if (page === 'rankings') {
+    if (publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
+    queries.rankings.order = metricFrom(params.get('by'))
   }
-  document.title =
-    (page === 'matchups'
-      ? match.a.name + ' vs ' + match.b.name
-      : page === 'rankings'
-        ? publisher + ' Top 100 power rankings'
-        : 'Characters') + ' · Versus Lab'
+  navLinks()
+  const labels = {
+    matchups: match.a.name + ' vs ' + match.b.name,
+    rankings: publisher + ' rankings',
+    characters: 'Characters',
+    teams: 'Team rankings',
+    counterparts: 'Comic counterparts',
+  }
+  document.title = labels[page] + ' · Versus Lab'
   if (page === 'matchups') {
-    main.innerHTML = matchup(match) + featured(match.scene)
+    main.innerHTML = matchup(match) + featured(match.scene, isTeam(match.a))
     readPoll()
   } else {
-    const query = queries[page]
-    main.innerHTML = library(page === 'rankings', query)
-    main.querySelector('input[name="search"]').value = query.search
-    fillBrowser(main, query, { ranking: page === 'rankings' })
+    const q = queries[page]
+    main.innerHTML =
+      page === 'counterparts'
+        ? pairList(q)
+        : page === 'teams'
+          ? teamPage(q, match.scene)
+          : library(page === 'rankings', q, match.scene)
+    main.querySelector('input[name="search"]').value = q.search
+    fillMain()
   }
   if (scroll) moveTop()
 }
 function navigate(url) {
   const next = new URL(url, location.href)
-  if (next.href !== location.href) history.pushState(null, '', next)
+  if (next.origin !== location.origin) return
+  if (next.href !== location.href) {
+    history.replaceState({ y: window.scrollY }, '', location.href)
+    history.pushState(null, '', next)
+  }
   showPage()
 }
 function setMatch(a, b, scene = match.scene) {
-  if (!a || !b || a.id === b.id) return
+  if (!a || !b || a.id === b.id || isTeam(a) !== isTeam(b)) return
   navigate(matchURL(a, b, scene))
 }
 function randomPair() {
-  const draw = () => roster[Math.floor(Math.random() * roster.length)]
+  const pool = page === 'teams' || (page === 'matchups' && isTeam(match.a)) ? teams : roster
+  const draw = () => pool[Math.floor(Math.random() * pool.length)]
   let a, b
   do {
     a = draw()
@@ -207,7 +269,7 @@ async function readPoll(choice) {
           : 'Couldn’t reach the ballot box. Check your connection and try again.'
     if (choice)
       main.querySelector('[data-action="vote"][data-id="' + choice + '"] span').textContent =
-        'Vote ' + lookup.get(choice).name
+        'Vote ' + findContender(choice).name
     info.innerHTML = `<span role="alert">${msg}</span> <button class="text-tool" data-action="retry">Try again</button>`
     setPending(refreshing ? null : 'blocked')
   } finally {
@@ -216,14 +278,32 @@ async function readPoll(choice) {
   }
 }
 
-function openPicker(side, first = null) {
+function renderChoices() {
+  const { group, query, skip } = picking
+  const options = { choosing: true, skip }
+  if (group) fillTeams(dialog, query, match.scene, options)
+  else fillBrowser(dialog, query, options)
+}
+function openPicker(side, first = null, teamMode = false) {
   const against = first || (side === 'a' ? match.b : side === 'b' ? match.a : null)
+  const group = teamMode || isTeam(against)
   const heading =
-    side === 'first' ? 'Pick a character' : side === 'second' ? 'Choose opponent' : 'Change character'
+    side === 'first'
+      ? group
+        ? 'Pick a team'
+        : 'Pick a character'
+      : side === 'second'
+        ? 'Choose opponent'
+        : group
+          ? 'Change team'
+          : 'Change character'
   const skip = side === 'first' ? [] : side === 'second' ? [first.id] : [match.a.id, match.b.id]
-  picking = { side, first, query: filters(), skip }
-  openDialog('chooser', picker(heading, picking.query, against))
-  fillBrowser(dialog, picking.query, { choosing: true, skip })
+  picking = { side, first, group, query: group ? teamFilters() : filters(), skip }
+  openDialog(
+    group ? 'chooser team-chooser' : 'chooser',
+    (group ? teamPicker : picker)(heading, picking.query, against)
+  )
+  renderChoices()
   if (matchMedia('(min-width: 720px) and (pointer: fine)').matches)
     dialog.querySelector('input[name=search]').focus({ preventScroll: true })
 }
@@ -236,46 +316,73 @@ function choose(c) {
   else setMatch(match.a, c)
 }
 function updateFilters(target, reset = false) {
-  const root = dialog.contains(target) ? dialog : main
-  const query = root === dialog ? picking.query : queries[page]
+  const inDialog = dialog.contains(target)
+  const root = inDialog ? dialog : main
+  const query = inDialog ? picking.query : queries[page]
   if (reset) {
-    Object.assign(query, filters(root === main && page === 'rankings' ? query.publisher : 'all'))
-    for (const input of root.querySelectorAll('.filters input,.filters select')) {
-      if (input.type === 'checkbox') input.checked = false
-      else input.value = query[input.name]
-    }
+    const fresh = inDialog
+      ? picking.group
+        ? teamFilters()
+        : filters()
+      : page === 'teams'
+        ? teamFilters()
+        : page === 'counterparts'
+          ? pairFilter()
+          : filters(page === 'rankings' ? query.publisher : 'all')
+    if (page === 'rankings' && !inDialog) fresh.order = query.order
+    Object.assign(query, fresh)
+    for (const input of root.querySelectorAll('.filters input,.filters select'))
+      input.value = query[input.name]
     root.querySelector('input[name=search]').focus({ preventScroll: true })
-  } else {
-    query[target.name] = target.type === 'checkbox' ? target.checked : target.value
+  } else query[target.name] = target.value
+  if (inDialog) renderChoices()
+  else {
+    fillMain()
+    if (target.name === 'order') refreshViewURL()
   }
-  fillBrowser(
-    root,
-    query,
-    root === dialog ? { choosing: true, skip: picking.skip } : { ranking: page === 'rankings' }
-  )
+}
+function updateConditions(scene) {
+  if (page === 'matchups') setMatch(match.a, match.b, scene)
+  else {
+    closeDialog()
+    match.scene = scene
+    refreshViewURL()
+    fillMain()
+  }
 }
 document.addEventListener('input', (event) => {
-  if (event.target.closest('.filters')) updateFilters(event.target)
+  const target = event.target
+  if (target.closest('.filters')) updateFilters(target)
+  if (target.closest('.chart-rules') && target.name === 'arena' && hasOption(arenas, target.value)) {
+    updateConditions({ ...match.scene, arena: target.value })
+  }
 })
 dialog.addEventListener('submit', (event) => {
   if (event.target.id !== 'settings') return
   event.preventDefault()
   const { arena, prep } = Object.fromEntries(new FormData(event.target))
   if (arena === match.scene.arena && prep === match.scene.prep) closeDialog()
-  else setMatch(match.a, match.b, { arena, prep })
+  else updateConditions({ arena, prep })
 })
-
 async function share() {
   const { a, b, scene } = match
-  const chart = page === 'rankings'
-  const publisher = queries.rankings.publisher
-  const url = new URL(
-    chart ? '/?view=rankings&publisher=' + publisher.toLowerCase() : matchURL(a, b, scene),
-    location.href
-  ).href
-  const title = (chart ? publisher + ' Top 100' : a.name + ' vs ' + b.name) + ' · Versus Lab'
+  const chart = isChart()
+  const q = queries[page]
+  const path = new URL(matchURL(a, b, scene), location.href)
+  const subject = page === 'teams' ? 'Team' : queries.rankings.publisher
+  if (chart) {
+    path.searchParams.delete('a')
+    path.searchParams.delete('b')
+    path.searchParams.set('view', page)
+    if (page === 'rankings') {
+      path.searchParams.set('publisher', q.publisher.toLowerCase())
+      if (q.order !== 'wins') path.searchParams.set('by', metricSlug(q.order))
+    }
+  }
+  const url = path.href
+  const title = (chart ? subject + ' rankings' : a.name + ' vs ' + b.name) + ' · Versus Lab'
   const text = chart
-    ? 'Who tops your ' + publisher + ' list?'
+    ? 'Explore the ' + (page === 'teams' ? 'team' : subject) + ' rankings in Versus Lab.'
     : 'Who would win? ' + a.name + ' or ' + b.name + '?'
   if (navigator.share) {
     try {
@@ -287,13 +394,13 @@ async function share() {
   }
   try {
     await navigator.clipboard.writeText(url)
-    announce(chart ? publisher + ' Top 100 link copied.' : 'Matchup link copied.')
+    announce(chart ? subject + ' rankings link copied.' : 'Matchup link copied.')
   } catch {
     openDialog(
       'share-dialog',
-      modalTop(chart ? 'Share Top 100' : 'Share matchup') +
+      modalTop(chart ? 'Share rankings' : 'Share matchup') +
         '<div><p>Copy the link to ' +
-        (chart ? 'the full ' + publisher + ' Top 100.' : 'this matchup and its rules.') +
+        (chart ? 'the full rankings under these rules.' : 'this matchup and its rules.') +
         '</p><input aria-label="Share link" readonly></div>'
     )
     const input = dialog.querySelector('input')
@@ -318,7 +425,7 @@ document.addEventListener('click', (event) => {
   }
   if (pending === 'vote') return
   const action = target.dataset.action
-  const c = lookup.get(Number(target.dataset.id))
+  const c = findContender(Number(target.dataset.id))
   switch (action) {
     case 'close':
       closeDialog()
@@ -326,11 +433,24 @@ document.addEventListener('click', (event) => {
     case 'guide':
       openDialog('guide', guide())
       break
+    case 'pick-teams':
+      openPicker('first', null, true)
+      break
     case 'start':
-      openPicker('first')
+      openPicker('first', null, page === 'teams' || (page === 'matchups' && isTeam(match.a)))
       break
     case 'profile':
-      openDialog('file', profile(c))
+      openDialog(
+        'file',
+        isTeam(c) ? teamFile(c) : profile(c, match.scene, teamLookup.get(Number(target.dataset.team)))
+      )
+      break
+    case 'pair-info':
+      openDialog('file', bothFiles(c, lookup.get(Number(target.dataset.vs)), match.scene))
+      break
+    case 'prep':
+      if (isChart() && hasOption(prepTimes, target.dataset.prep))
+        updateConditions({ ...match.scene, prep: target.dataset.prep })
       break
     case 'change':
       openPicker(target.dataset.side)
@@ -345,7 +465,7 @@ document.addEventListener('click', (event) => {
       randomPair()
       break
     case 'scene':
-      openDialog('scene', settings(match.scene))
+      openDialog('scene', settings(match.scene, isTeam(match.a) && page === 'matchups' ? 'teams' : 'solo'))
       break
     case 'reset-rules':
       event.preventDefault()
@@ -367,7 +487,10 @@ document.addEventListener('click', (event) => {
       break
   }
 })
-window.addEventListener('popstate', () => showPage())
+window.addEventListener('popstate', (event) => {
+  showPage(false)
+  if (Number.isFinite(event.state?.y)) window.scrollTo(0, event.state.y)
+})
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) showPage(false)
 })

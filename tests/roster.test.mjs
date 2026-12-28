@@ -12,8 +12,8 @@ import { filterRoster, filters, rankings, profile, library } from '../public/lib
 import { matchURL } from '../public/ui.js'
 
 const normal = { arena: 'neutral', prep: 'none' }
-test('200 unique identities, slugs, files and complete profiles', async () => {
-  assert.equal(roster.length, 200)
+test('256 unique identities, slugs, files and complete profiles', async () => {
+  assert.equal(roster.length, 256)
   assert.equal(lookup.size, roster.length)
   assert.equal(bySlug.size, roster.length)
   const hashes = new Set()
@@ -51,26 +51,26 @@ test('200 unique identities, slugs, files and complete profiles', async () => {
     assert.ok(markup.includes('rel="noopener noreferrer"'))
     assert.doesNotMatch(markup, /NaN|undefined|<script/)
   }
-  assert.equal(hashes.size, 200)
+  assert.equal(hashes.size, 256)
 })
-test('each Top 100 chart and every ability ranking stays within its own publisher', async () => {
+test('each 128-character chart and every ability ranking stays within its own publisher', async () => {
   const index = await readFile('public/index.html', 'utf8')
   for (const p of ['Marvel', 'DC']) {
     assert.ok(index.includes('publisher=' + p.toLowerCase()))
     const series = roster.filter((c) => c.publisher === p)
     const sorted = rankings(p)
-    assert.equal(sorted.length, 100)
+    assert.equal(sorted.length, 128)
     assert.equal(sorted.filter(({ c }) => c.original).length, 18)
     assert.deepEqual(
       sorted.map(({ rank }) => rank),
-      Array.from({ length: 100 }, (_, i) => i + 1)
+      Array.from({ length: 128 }, (_, i) => i + 1)
     )
     assert.ok(sorted.every(({ c, rank }) => c.publisher === p && c.rank === rank))
     const page = library(true, filters(p))
     assert.doesNotMatch(page, /All publishers|value="original"|value="all">All publishers/)
     for (const i in axes) {
       const entries = rankings(p, 'stat-' + i)
-      assert.equal(entries.length, 100)
+      assert.equal(entries.length, 128)
       for (const { c, rank } of entries) {
         assert.equal(c.publisher, p)
         assert.equal(rank, series.filter((x) => x.stats[i] > c.stats[i]).length + 1)
@@ -93,9 +93,9 @@ test('the unranked gallery covers both Carol Danvers eras and the original 36', 
   assert.deepEqual(search('Jonn Jonzz'), [37])
   assert.ok(search('Mjolnir').includes(2))
   assert.equal(filterRoster({ ...filters(), original: true }).length, 36)
-  assert.equal(filterRoster(filters(), [1, 2]).length, 198)
+  assert.equal(filterRoster(filters(), [1, 2]).length, 254)
 })
-test('179,100 pair and rules combinations are complete and order-independent', () => {
+test('293,760 pair and rules combinations are complete and order-independent', () => {
   let n = 0,
     changed = 0
   for (const a of roster)
@@ -116,7 +116,7 @@ test('179,100 pair and rules combinations are complete and order-independent', (
         }
       if (winners.size > 1) changed++
     }
-  assert.equal(n, 179100)
+  assert.equal(n, 293760)
   assert.ok(changed > 100)
 })
 test('specific counters and preparation can reverse a pick', () => {

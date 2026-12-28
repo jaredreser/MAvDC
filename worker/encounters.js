@@ -3,6 +3,16 @@
 const score = 'https://www.dc.com/blog/2024/11/04/dc-vs-marvel-the-score'
 const crossover = 'https://www.dc.com/graphic-novels/jla/avengers-2003/jla/avengers'
 export const encounters = {
+  '15-188': [
+    'DC vs. Marvel (1996)',
+    'Aquaman beat Namor in one of the scripted bouts. A rematch in open water asks a different question from the scene on the page.',
+    score,
+  ],
+  '13-252': [
+    'DC vs. Marvel (1996)',
+    'Wally West beat Pietro Maximoff. The creative team decided this one, while five other fights went to a fan vote.',
+    score,
+  ],
   '60-86': [
     'Fantastic Four #604 (2012)',
     'Future Franklin and Galactus fought the Mad Celestials together. Franklin drew on a reserve his younger self had saved for that moment. This matchup gives him neither help nor the extra charge.',

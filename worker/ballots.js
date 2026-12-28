@@ -1,4 +1,5 @@
-import { lookup } from '../public/characters.js'
+import { findContender, isTeam } from '../public/teams.js'
+import { teamForecast } from './team-predict.js'
 import { arenas, prepTimes, hasOption } from '../public/scenes.js'
 import { forecast } from './predict.js'
 
@@ -13,7 +14,9 @@ const match = 'first_id = ? AND second_id = ? AND arena = ? AND prep = ?'
 function normalize(input, voting) {
   if (!input || typeof input !== 'object') return null
   const { a, b, arena, prep, choice } = input
-  if (!lookup.has(a) || !lookup.has(b) || a === b) return null
+  const first = findContender(a),
+    second = findContender(b)
+  if (!first || !second || a === b || isTeam(first) !== isTeam(second)) return null
   if (!hasOption(arenas, arena) || !hasOption(prepTimes, prep)) return null
   if (voting && choice !== a && choice !== b) return null
   return [Math.min(a, b), Math.max(a, b), arena, prep]
@@ -111,7 +114,8 @@ export async function handlePoll(request, db) {
     for (const row of totals.results) counts[row.choice] = row.votes
     // Readers see everyone else's opinion separately from their own vote.
     counts[mine.choice] = Math.max(0, counts[mine.choice] - 1)
-    const ai = forecast(lookup.get(left), lookup.get(right), { arena, prep })
+    const predict = isTeam(findContender(left)) ? teamForecast : forecast
+    const ai = predict(findContender(left), findContender(right), { arena, prep })
     return json({ voted: true, choice: mine.choice, others: counts, ai }, 200, headers)
   } catch {
     return bad('The ballot box could not be reached. Please try again.', 503)

@@ -1,5 +1,6 @@
 import { strengths } from './strengths.js'
 import { encounters } from './encounters.js'
+import { tactics } from './tactics.js'
 
 const has = (c, tag) => c.tags.includes(tag)
 const plans = { none: 0, week: 0.68, year: 1 }
@@ -9,15 +10,16 @@ function factors(c, opp, { arena, prep }) {
   const own = (t) => has(c, t),
     other = (t) => has(opp, t)
   const notes = []
+  let situational = false
   function add(value, detail) {
-    notes.push({ value, detail })
+    notes.push({ value, detail, situational })
   }
   const time = plans[prep]
   const who = c.name,
     them = opp.name
   if (own('magnet') && other('metal') && !other('cosmic'))
     add(
-      2.2,
+      c.id === 225 ? 0.98 : 2.2,
       who + ' can immobilize the metal in ' + them + '’s body or armor without having to break through it.'
     )
   if (own('spell') && other('magicRisk'))
@@ -110,6 +112,35 @@ function factors(c, opp, { arena, prep }) {
     )
   if (own('force') && opp.stats[2] <= 5 && !other('phase') && !other('dodge'))
     add(0.28, who + ' needs only one clean impact to overwhelm ' + them + '’s physical defenses.')
+  // Keeping one's balance or changing direction in a tight space can matter
+  // even against someone who can move faster in a straight line.
+  if (
+    c.stats[6] >= 9 &&
+    c.stats[6] - opp.stats[6] >= 2 &&
+    (other('blade') || other('brawler')) &&
+    !other('cosmic') &&
+    !other('warp') &&
+    c.stats[1] + 2 >= opp.stats[1]
+  )
+    add(0.16, who + ' can change direction at close range and make ' + them + ' overcommit to a strike.')
+  if (c.id === 235 && (other('brawler') || other('force')) && !other('energy'))
+    add(0.48, 'Rocket’s belt can redirect the energy of a hard hit into a stronger shield.')
+  if (c.id === 201 && other('machine'))
+    add(0.25, 'Miles can deliver a bioelectric shock on contact and disrupt a mechanical opponent.')
+  if (c.id === 218 && !other('portals') && !other('warp') && !other('cosmic') && !other('speedster'))
+    add(0.37, 'Manifold can send a rival off the field by bringing a distant location within arm’s reach.')
+  if (c.id === 230 && other('fighter') && !other('machine') && !other('speedster'))
+    add(0.26, 'Cassandra reads changes in posture as a fighter commits to an attack.')
+  if (c.id === 250 && (other('tech') || other('weapon') || other('ranged')) && !other('cosmic'))
+    add(
+      0.19,
+      'Felicia can nudge the odds toward a jammed weapon or a malfunction at the worst possible moment.'
+    )
+  if (c.id === 256 && !other('machine') && !other('cosmic') && other('brawler'))
+    add(0.2, 'Panic at close range can turn Man-Thing’s touch into a burn.')
+  situational = time > 0
+  if (time && c.id === 214 && !other('cosmic'))
+    add(0.66 * time, 'Forge can design a device for this specific fight and test it before the encounter.')
   if (own('tactician') && time) {
     const gear = own('tech') || own('spell') || own('scholar')
     add(
@@ -149,6 +180,7 @@ function factors(c, opp, { arena, prep }) {
       0.74 * time,
       'With time to map Ultron’s network, Brainiac can isolate one body and cut off its replacements.'
     )
+  situational = false
   if (!time && own('fast') && other('tactician'))
     add(0.28, 'No warning gives ' + who + ' the first move before ' + them + ' can prepare a countermeasure.')
   if (c.id === 89 && !other('cosmic') && (other('fighter') || other('brawler')))
@@ -169,7 +201,13 @@ function factors(c, opp, { arena, prep }) {
     add(-1.23, 'Proteus risks losing his host if he comes into contact with metal.')
   if (c.id === 91 && other('absorb') && other('energy'))
     add(-0.45, 'A feedback loop could overload the quantum field and throw Captain Atom out of the fight.')
+  situational = true
   if (arena === 'ocean') {
+    if (c.id === 15 && opp.id === 188)
+      add(
+        0.96,
+        'Arthur can track Namor through the life in the surrounding water and time a trident strike as he dives.'
+      )
     if (own('aquatic'))
       add(2.1, 'The open ocean lets ' + who + ' maneuver and attack from below, using the water as cover.')
     if (own('storm'))
@@ -188,8 +226,8 @@ function factors(c, opp, { arena, prep }) {
     if (own('sneak')) add(0.4, who + ' can use alleys and rooftops to hide the angle of the next attack.')
     if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')
-    if (c.id === 12)
-      add(0.73, 'Buildings give Spider-Man anchors to redirect his swing and attack from unexpected angles.')
+    if ([12, 201, 221].includes(c.id))
+      add(0.73, 'Buildings give ' + who + ' anchors to redirect a swing and attack from unexpected angles.')
   }
   return notes
 }
@@ -197,6 +235,41 @@ function factors(c, opp, { arena, prep }) {
 // Close or unusually asymmetric pairings get specific editorial reasoning.
 // The third entry is the strength adjustment for the named side.
 const cases = {
+  '38-181': [
+    38,
+    0.16,
+    'Vision can turn intangible to slip through the vortex, then increase his density before Red Tornado can redirect the wind.',
+  ],
+  '15-188': [
+    188,
+    0.06,
+    'Namor can climb out of trident range and dive back at Arthur from above. On dry ground, Aquaman has fewer ways to close that gap.',
+  ],
+  '12-225': [
+    225,
+    0.08,
+    'Virgil can charge the surfaces Peter needs for a landing. Spider-sense can warn of the shock, but it cannot create a safe foothold.',
+  ],
+  '17-18': [
+    17,
+    0.07,
+    'Oliver can cut off a line of fire with a net arrow. Clint needs to change his angle before Oliver reaches for a second shaft.',
+  ],
+  '1-190': [
+    1,
+    0.13,
+    'Clark can change direction in flight between bursts of atomic vision. Marcus needs to catch him in a straight contest of strength.',
+  ],
+  '11-16': [
+    16,
+    0.11,
+    'Vibranium takes the sting out of Bruce’s opening strikes. T’Challa can close the distance before Batman chooses the right tool.',
+  ],
+  '210-236': [
+    210,
+    0.09,
+    'Riri can challenge the systems that guide the hammer. John needs to cut the distance before she can interfere with his armor.',
+  ],
   '62-77': [
     62,
     0.18,
@@ -426,9 +499,9 @@ const fallback = [
   (n, m) => n + ' has a wider range of powers to bring to bear before ' + m + ' can respond.',
   (n, m) => n + ' has the combat training to punish a mistake in ' + m + '’s timing.',
   (n, m) => n + ' can adapt the plan as soon as ' + m + ' reveals a weakness.',
+  (n, m) => n + ' can pivot out of reach and attack while ' + m + ' is still turning.',
 ]
-export function forecast(first, second, scene) {
-  const [a, b] = first.id < second.id ? [first, second] : [second, first]
+function evaluate(a, b, scene) {
   const key = a.id + '-' + b.id
   const featuresA = factors(a, b, scene)
   const featuresB = factors(b, a, scene)
@@ -439,6 +512,18 @@ export function forecast(first, second, scene) {
   }
   const score = (c, items) => strengths[c.id] + items.reduce((s, x) => s + x.value, 0)
   const delta = score(a, featuresA) - score(b, featuresB)
+  return { key, featuresA, featuresB, delta }
+}
+// Sign is relative to the first argument. Teams use the same signed margin
+// as the solo verdict without disclosing individual forecasts to the client.
+export function matchupScore(first, second, scene) {
+  return first.id < second.id ? evaluate(first, second, scene).delta : -evaluate(second, first, scene).delta
+}
+export const marginLabel = (level) =>
+  level < 0.35 ? 'Narrow edge' : level < 1.65 ? 'Favored' : 'Strong favorite'
+export function forecast(first, second, scene) {
+  const [a, b] = first.id < second.id ? [first, second] : [second, first]
+  const { key, featuresA, featuresB, delta } = evaluate(a, b, scene)
   const [winner, loser, our, their] = delta >= 0 ? [a, b, featuresA, featuresB] : [b, a, featuresB, featuresA]
   const top = (mods) => mods.filter((m) => m.value > 0).sort((a, b) => b.value - a.value)[0]
   const custom = our.find((n) => n.custom)
@@ -453,12 +538,16 @@ export function forecast(first, second, scene) {
     explanation ||
     (Math.max(...edge) > 0 ? fallback[best](winner.name, loser.name) + ' ' + winner.edge : winner.edge)
   const counter = top(their.filter((n) => !n.custom))?.detail || loser.edge
+  const path = tactics.get(winner.id + '-' + loser.id)
+  const reply = tactics.get(loser.id + '-' + winner.id)
+  const condition = path && top(our.filter((entry) => entry.situational))
+  const reason = path ? path + (condition ? ' ' + condition.detail : '') : why
   const level = Math.abs(delta)
   return {
     winner: winner.id,
-    margin: level < 0.35 ? 'Narrow edge' : level < 1.65 ? 'Favored' : 'Strong favorite',
-    reason: why,
-    counter,
+    margin: marginLabel(level),
+    reason,
+    counter: reply || counter,
     encounter: encounters[key] || null,
   }
 }

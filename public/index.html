@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#fff8e3" />
     <meta
       name="description"
-      content="Who would win? Vote on 200 comic book characters, compare the fan vote with the AI pick and explore separate Marvel and DC Top 100 rankings. No sign-in needed."
+      content="Who would win? Pick from 256 comic book profiles or 20 teams. Vote on matchups, explore counterparts and rank Marvel and DC characters by ability or predicted wins. No sign-in needed."
     />
     <meta property="og:title" content="Versus Lab · Who would win?" />
     <meta
       property="og:description"
-      content="Pick a winner, then see the fan vote and AI verdict. Browse the Marvel Top 100 and DC Top 100."
+      content="Pick a winner, then see the fan vote and AI verdict. Compare comic counterparts, four-person teams and Marvel and DC rankings with or without prep."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/art/masthead-with-question.webp" />
@@ -24,9 +24,13 @@
     <link rel="preload" href="/art/phone.webp" as="image" media="(max-width: 700px)" />
     <link rel="stylesheet" href="/buttons.css" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/edition.css" />
     <link rel="modulepreload" href="/characters.js" />
     <link rel="modulepreload" href="/arena.js" />
     <link rel="modulepreload" href="/library.js" />
+    <link rel="modulepreload" href="/teams.js" />
+    <link rel="modulepreload" href="/charts.js" />
+    <link rel="modulepreload" href="/counterparts.js" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -41,22 +45,24 @@
           <a href="/?view=characters" data-page="characters"
             ><img src="/art/icons/cards.webp" alt="" />Characters</a
           >
+          <a href="/?view=teams" data-page="teams">Teams</a>
           <a
             class="chart-link"
             href="/?view=rankings&amp;publisher=marvel"
             data-page="rankings"
             data-publisher="Marvel"
-            aria-label="Marvel Top 100 power rankings"
-            ><span>Marvel</span> Top 100</a
+            aria-label="Marvel rankings"
+            ><span>Marvel</span> ranks</a
           >
           <a
             class="chart-link"
             href="/?view=rankings&amp;publisher=dc"
             data-page="rankings"
             data-publisher="DC"
-            aria-label="DC Top 100 power rankings"
-            ><span>DC</span> Top 100</a
+            aria-label="DC rankings"
+            ><span>DC</span> ranks</a
           >
+          <a href="/?view=counterparts" data-page="counterparts">Counterparts</a>
         </nav>
         <button type="button" data-action="guide" class="how">
           <img src="/art/icons/help.webp" alt="" />How it works

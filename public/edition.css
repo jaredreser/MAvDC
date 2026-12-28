@@ -1,0 +1,879 @@
+/* Six tabs keep both publisher lists a single tap from the cover. */
+.top-inner {
+  gap: 1rem;
+}
+nav {
+  gap: clamp(8px, 1.05vw, 16px);
+}
+nav a,
+.how {
+  font-size: clamp(1.15rem, 1.65vw, 1.43rem);
+}
+nav a {
+  padding-inline: 7px;
+}
+nav img,
+.how img {
+  width: 32px;
+  height: 32px;
+}
+nav a:first-child img {
+  width: 38px;
+}
+@media (min-width: 1041px) {
+  .home {
+    width: clamp(174px, 16.8vw, 240px);
+  }
+}
+@media (max-width: 1160px) {
+  nav img {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  .top-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    width: 94%;
+    padding-block: 5px 9px;
+  }
+  .how {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .home {
+    width: min(43vw, 180px);
+  }
+  nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  nav a,
+  nav a.chart-link {
+    padding-inline: 6px;
+    min-height: 42px;
+    font-size: clamp(1.08rem, 2.64vw, 1.35rem);
+  }
+  nav a[aria-current]:before {
+    border-width: 2px;
+    box-shadow: 2px 2px var(--ink);
+  }
+}
+@media (max-width: 650px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 7px;
+  }
+  nav a,
+  nav a.chart-link {
+    min-height: 40px;
+    font-size: clamp(1rem, 4.55vw, 1.27rem);
+    padding-inline: 0;
+    letter-spacing: 0.02em;
+  }
+  nav a.chart-link {
+    flex-direction: row;
+    gap: 0.22em;
+  }
+  nav a.chart-link:not([aria-current]):before {
+    inset: auto 7% 2px;
+  }
+  nav a.chart-link[aria-current]:before,
+  nav a[aria-current]:before {
+    inset: 2px 0;
+  }
+  .top-inner {
+    gap: 1px;
+  }
+  .how {
+    font-size: 1.04rem;
+  }
+}
+
+/* Lettering, card ground and edge stripe use each subject's three inks. */
+.nameplate {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.105em 0.32em 0.205em;
+  color: var(--letter);
+  background-color: var(--plate);
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 -0.12em 0 var(--accent);
+  font: 400 1.5rem/1.04 var(--display);
+  letter-spacing: 0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.caption {
+  background: var(--plate);
+  color: var(--letter);
+  box-shadow: inset 0 -5px var(--accent);
+  border: var(--line);
+  border-top: 0;
+  border-bottom: 0;
+  padding: 2.5cqw 2.4cqw calc(3cqw + 4px);
+}
+.fighter .print-card {
+  padding-bottom: 7px;
+}
+.fighter .caption {
+  border-bottom: var(--line);
+}
+.fighter-name small {
+  color: inherit;
+  letter-spacing: 0.01em;
+}
+.fighter-name span {
+  font-size: 10.9cqw;
+}
+.fighter.long-name .fighter-name span {
+  font-size: 8.55cqw;
+}
+.fighter.wide-name .fighter-name span {
+  font-size: 7.1cqw;
+}
+.fighter-name:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+.caption .change {
+  color: var(--ink);
+}
+.thumbnail .nameplate {
+  margin: 6px 0 0;
+  width: 100%;
+  min-height: 1.55em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.14em 0.12em 0.22em;
+}
+.who .nameplate {
+  font-size: 1.45rem;
+}
+.who small {
+  margin-top: 0.22rem;
+}
+.id-card h3.nameplate {
+  padding: 0.09em 0.28em 0.18em;
+}
+.id-card strong {
+  margin-top: 0.35em;
+}
+.rating {
+  grid-template-columns: 5.5em minmax(0, 1fr) 1.25em;
+}
+.stat-row {
+  grid-template-columns: 34px 1fr 5.5em 1fr 34px;
+}
+.result-match .nameplate {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.fan-entry .fan-count strong,
+.winner strong {
+  width: fit-content;
+  padding: 0.11em 0.29em 0.21em;
+  background: var(--plate);
+  color: var(--letter);
+  box-shadow: inset 0 -0.115em var(--accent);
+  border: var(--hair);
+}
+.fan-entry .fan-count strong {
+  font-size: 1.21rem;
+}
+.winner strong {
+  font-size: clamp(1.42rem, 2.3vw, 1.84rem);
+}
+.fan-entry .tally .fill {
+  background: var(--plate);
+  box-shadow: inset 0 -4px var(--accent);
+}
+@media (max-width: 700px) {
+  .fighter .print-card {
+    padding-bottom: 4px;
+  }
+  .fighter .caption {
+    border-width: 2px;
+    padding: 2.5cqw 1.25cqw calc(3.5cqw + 4px);
+  }
+  .fighter-name span {
+    font-size: 15cqw;
+  }
+  .fighter.long-name .fighter-name span {
+    font-size: 11.8cqw;
+  }
+  .fighter.wide-name .fighter-name span {
+    font-size: 10.45cqw;
+  }
+  .who .nameplate {
+    font-size: 1.24rem;
+  }
+  .fan-entry .fan-count strong {
+    font-size: 1.13rem;
+  }
+  .result-match .nameplate {
+    padding-inline: 0.19em;
+  }
+  .stat-row {
+    grid-template-columns: 27px 1fr 5.25em 1fr 27px;
+  }
+}
+@media (max-width: 420px) {
+  .who .nameplate {
+    font-size: 1.14rem;
+    border-width: 1px;
+  }
+  .result-match button {
+    gap: 4px;
+  }
+}
+
+/* Prep is a scenario, never a change to the ability ratings. */
+.rank-by {
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+.filters .select-box:has(.rank-by) {
+  gap: 0;
+}
+.filters .rank-by + select {
+  width: auto;
+  flex: auto;
+  padding-left: 0.38rem;
+}
+.choose-teams {
+  font-size: 1.05rem;
+  margin: 1.05rem auto 0.35rem;
+  min-height: 43px;
+  background: var(--gold);
+}
+.chart-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11.5rem, 29%);
+  gap: 10px;
+  margin-top: 12px;
+  font: 700 1.12rem/1.1 var(--narrow);
+}
+.chart-rules[hidden] {
+  display: none;
+}
+.chart-rules .select-box,
+.prep-options {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: var(--paper);
+  border: var(--hair);
+  box-shadow: 2px 3px var(--ink);
+}
+.ranking .chart-rules .select-box:last-child,
+.teams-page .filters .select-box:last-child {
+  background: var(--paper);
+}
+.prep-options button {
+  flex: 1;
+  align-self: stretch;
+  min-height: 44px;
+  position: relative;
+  text-align: center;
+  font: 400 1.4rem/1.1 var(--display);
+  letter-spacing: 0.038em;
+}
+.prep-options button + button {
+  border-left: var(--hair);
+}
+.prep-options button[aria-pressed='true'] {
+  color: var(--gold);
+  background: var(--ink);
+}
+.prep-options button:focus-visible {
+  z-index: 1;
+}
+.record {
+  flex-shrink: 0;
+  text-align: right;
+}
+.win-total {
+  display: block;
+  font: 400 1.75rem/1 var(--display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.win-total small {
+  font: 700 1.04rem/1 var(--narrow);
+  color: #4d4153;
+}
+.win-label {
+  display: block;
+  font: 700 1rem/1.1 var(--narrow);
+  margin-top: 3px;
+  color: #453040;
+}
+.win-label.up {
+  color: #08603b;
+}
+.win-label.down {
+  color: #b51620;
+}
+.win-label.up:before {
+  content: '↑ ';
+}
+.win-label.down:before {
+  content: '↓ ';
+}
+.rank-item .record {
+  margin-left: auto;
+}
+.rank-list .nameplate {
+  margin-top: 1px;
+}
+.roster-meta span:first-child {
+  flex-shrink: 0;
+}
+@media (max-width: 570px) {
+  .filters .rank-by {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+  }
+  .filters .rank-by + select {
+    width: 100%;
+    padding-left: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .chart-rules {
+    grid-template-columns: 1fr;
+  }
+  .chart-rules .select-box select {
+    min-height: 42px;
+  }
+  .prep-options button {
+    font-size: 1.21rem;
+  }
+  .rank-item .record {
+    max-width: 4.45rem;
+  }
+  .win-total {
+    font-size: 1.48rem;
+  }
+  .win-total small,
+  .win-label {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 370px) {
+  .rank-item {
+    gap: 4px;
+  }
+  .win-total {
+    font-size: 1.3rem;
+  }
+  .win-total small,
+  .win-label {
+    font-size: 0.85rem;
+  }
+  .roster-meta {
+    font-size: 0.93rem;
+    gap: 0.25rem;
+  }
+}
+
+/* Each team portrait is the four actual members on that ballot. */
+.head.team-head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ink);
+  flex: none;
+  overflow: hidden;
+  align-self: center;
+}
+.head.team-head > img.head,
+.result-match button:last-child .team-head > img.head {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  border: 0;
+  align-self: center;
+}
+.winner > .team-head {
+  margin-top: 0;
+  border: var(--hair);
+}
+.teams-page {
+  --series: #553178;
+}
+.teams-page .headline em {
+  color: #b786ff;
+}
+.team-spotlight {
+  margin: 1.15rem auto 0;
+  width: min(92%, 47rem);
+}
+.feature-duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 6px 14px 6px 6px;
+  background: var(--paper);
+  border: var(--line);
+  box-shadow: var(--shadow);
+}
+.feature-duel > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.feature-duel > span b {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font: 400 1.62rem/1 var(--display);
+  letter-spacing: 0.035em;
+}
+.feature-duel .team-head {
+  border: var(--hair);
+  width: 66px;
+}
+.feature-duel .small-button,
+.pair-bottom .small-button {
+  background: var(--gold);
+  font-size: 1.1rem;
+}
+.feature-duel:hover .small-button,
+.pair-bottom .small-button:hover {
+  background: var(--sky);
+}
+.feature-duel > img {
+  width: 100%;
+  height: auto;
+  transform: rotate(-6deg);
+}
+.squad-card .fighter-name small {
+  font-size: clamp(0.93rem, 5.35cqw, 1.13rem);
+}
+.squad .team-head {
+  width: 80px;
+}
+.squad .who small {
+  line-height: 1.21;
+}
+.team-stamp {
+  font: 700 1rem/1 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: white;
+  padding: 0.29em 0.6em;
+  border: var(--hair);
+  transform: skew(-6deg);
+  text-align: center;
+}
+.squad-file > h3 .nameplate {
+  font-size: clamp(2rem, 6vw, 2.7rem);
+}
+.squad-sub {
+  margin: 0.3rem auto 1rem;
+  font: 700 1.13rem/1.2 var(--narrow);
+}
+.members {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.members button,
+.two-files article > button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: var(--hair);
+  box-shadow: 2px 3px 0 var(--ink);
+  text-align: center;
+}
+.members .nameplate,
+.two-files .nameplate {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  font-size: 1.25rem;
+  padding: 0.24em 0.18em 0.32em;
+  border: 0;
+  border-top: var(--hair);
+}
+.profile .connections {
+  display: flex;
+  gap: 0.6em 1em;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: var(--hair);
+  padding-bottom: 0.83rem;
+  margin-bottom: 1rem;
+}
+.connections h3 {
+  font: 400 1.35rem/1 var(--display);
+  letter-spacing: 0.04em;
+}
+.connections a {
+  color: #143c80;
+}
+.connections .head {
+  border: var(--hair);
+  width: 42px;
+}
+.two-files article {
+  display: grid;
+  grid-template-columns: minmax(106px, 24%) 1fr;
+  gap: 18px;
+  align-items: center;
+  border-bottom: var(--hair);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.two-files .text-tool {
+  margin-top: 0.4em;
+  color: #143c80;
+}
+@media (max-width: 830px) {
+  .teams-page .browser .filters,
+  .team-chooser .browser .filters,
+  .pairs-page .browser .filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .teams-page .browser .filters > *,
+  .team-chooser .browser .filters > *,
+  .pairs-page .browser .filters > * {
+    grid-column: auto;
+  }
+  .squad .team-head {
+    width: 66px;
+  }
+  .feature-duel {
+    gap: 0.45rem;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) auto;
+  }
+  .feature-duel > span b {
+    font-size: 1.34rem;
+  }
+  .feature-duel .team-head {
+    width: 56px;
+  }
+}
+@media (max-width: 700px) {
+  .squad-card .fighter-name small {
+    font-size: 0.89rem;
+  }
+  .team-stamp {
+    font-size: 0.87rem;
+    padding: 0.24em 0.36em;
+  }
+  .teams-page .squad .team-stamp {
+    display: none;
+  }
+  .feature-duel {
+    grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr) auto;
+  }
+  .feature-duel .team-head {
+    display: none;
+  }
+  .feature-duel .small-button {
+    font-size: 1rem;
+    min-height: 39px;
+  }
+  .feature-duel .small-button .icon {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  .squad .team-head {
+    width: 55px;
+  }
+  .members {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .team-spotlight {
+    margin-top: 0.89rem;
+  }
+  .teams-page .browser .filters,
+  .team-chooser .browser .filters,
+  .pairs-page .browser .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .squad .who small {
+    font-size: 0.87rem;
+  }
+  .feature-duel > span b {
+    font-size: 1.18rem;
+  }
+  .feature-duel {
+    padding-right: 9px;
+    gap: 0.26rem;
+    grid-template-columns: minmax(0, 1fr) 39px minmax(0, 1fr) auto;
+  }
+  .members .nameplate,
+  .two-files .nameplate {
+    font-size: 1.16rem;
+  }
+  .two-files article {
+    gap: 10px;
+    font-size: 0.95rem;
+  }
+  .result-match button .head {
+    width: 39px;
+  }
+}
+@media (max-width: 370px) {
+  .squad .team-head {
+    width: 44px;
+  }
+  .two-files article {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+  .two-files article p {
+    overflow-wrap: anywhere;
+  }
+  .team-stamp {
+    display: none;
+  }
+}
+
+/* Facing portraits on the cover and in the counterpart index. */
+.new-spread {
+  padding-bottom: 0;
+  text-align: center;
+}
+.trio,
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px 22px;
+}
+.trio {
+  margin: 23px auto 14px;
+}
+.new-spread > .text-tool {
+  font-size: 1.25rem;
+  min-height: 44px;
+  color: #143c80;
+}
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  background: var(--ink);
+  border: var(--line);
+  color: var(--ink);
+}
+.trio .duo {
+  box-shadow: var(--shadow);
+  outline-offset: 6px;
+}
+.duo-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.duo .nameplate {
+  display: grid;
+  text-align: center;
+  place-items: center;
+  width: 100%;
+  flex: 1;
+  font-size: clamp(1.16rem, 7.35cqw, 1.83rem);
+  padding: 0.21em 0.17em 0.31em;
+  border: 0;
+  border-top: var(--line);
+  letter-spacing: 0.028em;
+}
+.duo .long-name {
+  font-size: clamp(1.08rem, 6.25cqw, 1.5rem);
+}
+.duo .wide-name {
+  font-size: clamp(1.02rem, 5.8cqw, 1.4rem);
+}
+.duo-vs {
+  position: absolute;
+  width: 26%;
+  top: 30cqw;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  filter: drop-shadow(1px 2px 0 var(--ink));
+  pointer-events: none;
+}
+.editor-line {
+  width: min(100%, 43rem);
+  margin: 0 auto 1.12rem;
+  font: 700 1.15rem/1.23 var(--narrow);
+  text-wrap: balance;
+}
+.editor-line b {
+  color: #4b1b71;
+}
+.editor-line b + b {
+  color: #0c4477;
+}
+.pairs-page .roster-meta {
+  margin-top: 0.75rem;
+}
+.pairs-page .roster-meta .text-tool {
+  min-height: 42px;
+}
+.pair-card {
+  background: var(--paper);
+  border: var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.pair-card header {
+  padding: 0.68rem 0.87rem 0.72rem;
+  background: var(--dots), var(--sky);
+  text-align: center;
+}
+.pair-card.inspiration header {
+  background: var(--dots), var(--gold);
+}
+.pair-card header span {
+  display: inline-block;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.14em 0.56em 0.19em;
+  font: 700 0.96rem/1.1 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  transform: skew(-6deg);
+}
+.pair-card h2 {
+  margin-top: 6px;
+  font: 400 clamp(1.5rem, 2.3vw, 1.95rem) / 1.1 var(--display);
+  letter-spacing: 0.036em;
+  text-wrap: balance;
+}
+.pair-card .duo {
+  border-inline: 0;
+}
+.pair-card > p {
+  padding: 1rem 1rem 0.7rem;
+  font-size: 1.01rem;
+  line-height: 1.36;
+}
+.pair-bottom {
+  margin: auto 1rem 0;
+  padding: 0.68rem 0 0.86rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+  border-top: 2px dashed #100d1355;
+}
+.inline-source {
+  display: inline-block;
+  padding-block: 0.14rem;
+  color: #143c80;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font: 700 1.05rem/1.2 var(--narrow);
+}
+.inline-source::after {
+  content: ' ↗';
+}
+.citation {
+  font: 700 1.06rem/1.15 var(--narrow);
+  color: #143c80;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.pair-bottom .small-button {
+  min-height: 41px;
+  font-size: 1rem;
+}
+@media (hover: hover) {
+  .duo:hover .duo-vs {
+    transform: translate(-50%, -50%) rotate(1deg) scale(1.1);
+  }
+  .prep-options button[aria-pressed='false']:hover {
+    background: var(--cream);
+  }
+  .two-files article > button:hover,
+  .members button:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow);
+  }
+  .citation:hover,
+  .new-spread > .text-tool:hover,
+  .connections a:hover {
+    color: #b11023;
+  }
+}
+@media (max-width: 1020px) {
+  .pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trio {
+    gap: 14px;
+  }
+}
+@media (max-width: 830px) {
+  .library.pairs-page .headline {
+    font-size: clamp(2rem, 8.4vw, 4rem);
+  }
+}
+@media (max-width: 760px) {
+  .trio {
+    grid-template-columns: 1fr;
+    width: min(100%, 27rem);
+    gap: 22px;
+  }
+  .new-spread .ruled {
+    gap: 0.4em;
+    font-size: clamp(1.52rem, 6.9vw, 2rem);
+  }
+}
+@media (max-width: 670px) {
+  .pair-grid {
+    grid-template-columns: 1fr;
+    max-width: 27rem;
+    margin: auto;
+  }
+  .editor-line {
+    font-size: 1.06rem;
+  }
+  .pair-card h2 {
+    font-size: 1.68rem;
+  }
+  .pairs-page .roster-meta .text-tool {
+    font-size: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .prep-options button[aria-pressed='true'] {
+    outline: 3px solid SelectedItem;
+    outline-offset: -5px;
+  }
+  .nameplate {
+    border: 2px solid ButtonText;
+  }
+}

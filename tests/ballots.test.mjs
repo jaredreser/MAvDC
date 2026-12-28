@@ -115,6 +115,32 @@ test('anonymous voters including cookie-blocked mobile browsers see only their o
   assert.ok(!JSON.stringify(first.data).includes(alice.guest))
   assert.deepEqual((await post(null, { ...bob, arena: 'city' })).data, { voted: false })
 })
+test('team matchups use the guest vote gate independently of member polls', async (t) => {
+  const { post, db } = harness(t)
+  const duel = { a: 1001, b: 1002, arena: 'city', prep: 'week' }
+  const alice = crypto.randomUUID(),
+    bob = crypto.randomUUID()
+  const empty = { voted: false }
+  assert.deepEqual((await post(null, { ...duel, guest: alice })).data, empty)
+  const first = (await post(null, { ...duel, guest: alice, choice: 1001 })).data
+  assert.equal(first.choice, 1001)
+  assert.ok([1001, 1002].includes(first.ai.winner))
+  assert.deepEqual(first.others, { 1001: 0, 1002: 0 })
+  const other = { ...duel, guest: bob, a: 1002, b: 1001 }
+  assert.deepEqual((await post(null, other)).data, empty)
+  const second = (await post(null, { ...other, choice: 1002 })).data
+  assert.deepEqual(second.others, { 1001: 1, 1002: 0 })
+  assert.deepEqual(second.ai, first.ai)
+  const repeated = (await post(null, { ...other, guest: alice, choice: 1002 })).data
+  assert.equal(repeated.choice, 1001)
+  assert.deepEqual(repeated.others, { 1001: 0, 1002: 1 })
+  assert.deepEqual((await post(null, { ...other, prep: 'none' })).data, empty)
+  assert.deepEqual((await post(null, { ...other, a: 1, b: 2 })).data, empty)
+  assert.equal((await post(null, { ...other, choice: 1 })).status, 400)
+  assert.equal((await post(null, { ...other, a: 1, choice: 1 })).status, 400)
+  assert.equal((await post(null, { ...other, b: 1021 })).status, 400)
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ballots').bind().first().n, 2)
+})
 test('only valid ballots under same-origin conditions reach storage', async (t) => {
   const { db, post } = harness(t)
   for (const extra of [
@@ -122,7 +148,10 @@ test('only valid ballots under same-origin conditions reach storage', async (t) 
     { choice: 5 },
     { choice: '1' },
     { b: -1 },
-    { a: 201 },
+    { a: 257 },
+    { a: 1001 },
+    { b: 1003 },
+    { a: 1001, b: 1001 },
     { b: '2' },
     { arena: 'constructor' },
     { prep: '__proto__' },

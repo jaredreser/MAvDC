@@ -1,18 +1,39 @@
-import { axes, roster } from './characters.js'
-import { badge, head, icon, modalTop, selectBox, sizeName, sticker, title, variant } from './ui.js'
+import { axes, roster, lookup } from './characters.js'
+import {
+  badge,
+  head,
+  icon,
+  modalTop,
+  selectBox,
+  sizeName,
+  sticker,
+  title,
+  variant,
+  inks,
+  nameplate,
+  clean,
+  searchBar,
+  noMatches,
+  matchURL,
+} from './ui.js'
+import {
+  baseScene,
+  metrics,
+  leagueTable,
+  winCell,
+  winNote,
+  chartTools,
+  rankingRules,
+  syncRules,
+} from './charts.js'
+import { related } from './counterparts.js'
 
-const clean = (value) =>
-  value
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]/g, '')
 const searchIndex = new Map(
   roster.map((c) => [
     c.id,
     clean([c.name, c.identity, c.version, ...(c.aliases || []), ...c.abilities].join(' ')),
   ])
 )
-const orders = { overall: 'Overall power', ...Object.fromEntries(axes.map((s, i) => ['stat-' + i, s])) }
 const publishers = { all: 'All publishers', DC: 'DC', Marvel: 'Marvel' }
 const roles = {
   all: 'All roles',
@@ -21,28 +42,36 @@ const roles = {
   Antihero: 'Antiheroes',
   Cosmic: 'Cosmic beings',
 }
+const editions = { all: 'Full roster', recent: 'New arrivals', original: 'Original 36' }
+// This is a shelf of featured faces, independent of the rankings.
+const featuredIds = [201, 225, 4, 206, 234, 202, 1, 2, 230, 205, 227, 16, 3, 209, 210, 237]
+const catalog = [
+  ...featuredIds.map((id) => lookup.get(id)),
+  ...roster.filter((c) => !featuredIds.includes(c.id)),
+]
 
 export function filters(publisher = 'all') {
-  return { search: '', publisher, role: 'all', order: 'overall', original: false }
+  return { search: '', publisher, role: 'all', order: 'wins', edition: 'all' }
 }
 export function filterRoster(query, skip = []) {
   const find = clean(query.search)
-  return roster.filter(
+  return catalog.filter(
     (c) =>
       !skip.includes(c.id) &&
       (query.publisher === 'all' || query.publisher === c.publisher) &&
       (query.role === 'all' || query.role === c.role) &&
-      (!query.original || c.original) &&
+      (!(query.original || query.edition === 'original') || c.original) &&
+      (query.edition !== 'recent' || c.id > 200) &&
       (!find || searchIndex.get(c.id).includes(find))
   )
 }
-// Filter by publisher BEFORE sorting or assigning ranks. The gallery may show
-// both publishers together. A chart never can, even for a malformed link.
-export function rankings(publisher, order = 'overall') {
+// Filter by publisher before sorting or assigning ranks. No mixed chart.
+export function rankings(publisher, order = 'overall', scene = baseScene) {
   if (publisher !== 'Marvel' && publisher !== 'DC') return []
   const series = roster.filter((c) => c.publisher === publisher)
   if (order === 'overall') return series.sort((a, b) => a.rank - b.rank).map((c) => ({ c, rank: c.rank }))
-  if (!Object.hasOwn(orders, order)) return []
+  if (order === 'wins') return leagueTable(series, scene)
+  if (!Object.hasOwn(metrics, order)) return []
   const i = Number(order.slice(5))
   series.sort((a, b) => b.stats[i] - a.stats[i] || a.name.localeCompare(b.name, 'en'))
   let rank = 0
@@ -51,93 +80,110 @@ export function rankings(publisher, order = 'overall') {
     return { c, rank }
   })
 }
-
-function tools(f, ranking) {
+function tools(f, ranking, scene) {
   return `<div class="filters">
-    <label class="search">${icon('search')}<input name="search" aria-label="Search characters" type="search" placeholder="Name, identity or power" spellcheck="false" autocomplete="off"></label>
+    ${searchBar('Name, identity or power', 'Search characters')}
     ${ranking ? '' : selectBox('Publisher', 'publisher', publishers, f.publisher)}
     ${selectBox('Role', 'role', roles, f.role)}
-    ${
-      ranking
-        ? selectBox('Rank by', 'order', orders, f.order)
-        : `<label class="original"><input type="checkbox" name="original" ${f.original ? 'checked' : ''}> Original 36</label>`
-    }
-  </div><div class="roster-meta"></div><div class="browse-results"></div>`
+    ${ranking ? selectBox('Rank by', 'order', metrics, f.order, 'rank-by') : selectBox('Edition', 'edition', editions, f.edition)}
+  </div>
+  ${ranking ? rankingRules(scene, f.order === 'wins') : ''}
+  <div class="roster-meta"></div><div class="browse-results"></div>`
 }
-export function library(ranking, f) {
+export function library(ranking, f, scene = baseScene) {
   const publisher = f.publisher === 'DC' ? 'DC' : 'Marvel'
   return `<section class="library ${ranking ? 'ranking ' + publisher.toLowerCase() + '-chart' : ''}">
-      ${ranking ? title(publisher, 'Top 100') : title('Character', 'roster')}
-      <p class="subheading">${ranking ? 'Power rankings for a one-on-one fight on neutral ground.' : 'Explore all 200 profiles. Tap a portrait for the story, powers and a comic to read.'}</p>
-      ${
-        ranking
-          ? `<div class="method-tools"><details class="method">
-        <summary>How we rank</summary>
-        <p>We ask who could beat the widest range of opponents in a surprise encounter. Each character gets the version and standard gear on their card, with no prep, outside help or home advantage.</p>
-        <p>Published feats, limits, speed and ways to bypass a defense all matter. A win can mean a knockout, surrender or removal from the fight. A telepath can beat a stronger foe without throwing a punch.</p>
-        <p>These are Versus Lab’s editorial picks. Fan votes stay separate. Choose an ability to see just that skill, or open any profile for the version and reading notes.</p>
-      </details>
-        <button type="button" class="text-tool share-chart" data-action="share" aria-label="Share ${publisher} Top 100">${icon('share')} Share Top 100</button></div>`
-          : ''
-      }
-      <div class="browser">${tools(f, ranking)}</div>
-    </section>`
+    ${ranking ? title(publisher, 'rankings') : title('Character', 'roster')}
+    <p class="subheading">${
+      ranking
+        ? 'Choose match wins, an ability or editorial order.'
+        : 'Explore all ' +
+          roster.length +
+          ' profiles. Tap a portrait for powers, a biography and a comic to read.'
+    }</p>
+    ${ranking ? chartTools() : ''}
+    <div class="browser">${tools(f, ranking, scene)}</div>
+  </section>`
 }
 export function picker(heading, f, against) {
   return `${modalTop(heading, 'cards')}<div class="browser">
-      ${against ? `<p class="opponent">${head(against, true)}<span>Facing <strong>${against.name}</strong></span></p>` : ''}
-      ${tools(f, false)}</div>`
+    ${against ? `<p class="opponent">${head(against, true)}<span>Facing <strong>${against.name}</strong></span></p>` : ''}
+    ${tools(f, false)}</div>`
 }
-
 function item(c, choosing) {
-  return `<button class="thumbnail ${sizeName(c)}" data-id="${c.id}" data-action="${choosing ? 'choose' : 'profile'}">
+  return `<button class="thumbnail ${sizeName(c)}" data-id="${c.id}" data-action="${choosing ? 'choose' : 'profile'}" ${inks(c)}>
     <span>${head(c)}${badge(c)}</span>
-    <strong>${c.name}</strong><small>${variant(c)}</small>
+    ${nameplate(c)}<small>${variant(c)}</small>
   </button>`
 }
-function row({ c, rank }, order) {
-  const score = order === 'overall' ? null : c.stats[Number(order.slice(5))]
-  return `<li value="${rank}"><button class="rank-item ${rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}">
-    <span class="rank-num">#${rank}</span>${head(c, rank <= 4)}
-    <span class="who"><strong>${c.name}</strong><small>${variant(c)}</small></span>
-    ${
-      score === null
+function row(entry, order, scene) {
+  const { c, rank } = entry
+  const score = c.stats[Number(order.slice(5))]
+  const data =
+    order === 'wins'
+      ? winCell(entry, scene)
+      : order === 'overall'
         ? `<span class="signature">${c.abilities[0]}</span><span class="role">${c.role}</span>`
         : `<span class="meter"><span style="width:${score * 10}%"></span></span><strong class="score">${score}<span>/10</span></strong>`
-    }
+  return `<li value="${rank}"><button class="rank-item ${rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}" ${inks(c)}>
+    <span class="rank-num">#${rank}</span>${head(c, rank <= 4)}
+    <span class="who">${nameplate(c)}<small>${variant(c)}</small></span>
+    ${data}
   </button></li>`
 }
-
-export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [] } = {}) {
+export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [], scene = baseScene } = {}) {
   const show = filterRoster(f, skip)
-  const matches = ranking ? rankings(f.publisher, f.order).filter(({ c }) => show.includes(c)) : show
+  const matches = ranking ? rankings(f.publisher, f.order, scene).filter(({ c }) => show.includes(c)) : show
   const n = matches.length
-  const meta = el.querySelector('.roster-meta')
-  const info = ranking
-    ? f.order === 'overall'
-      ? f.publisher + ' · Overall power'
-      : 'Rated out of 10 · Ties share a rank'
-    : ''
-  meta.innerHTML = `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}</span><span>${info}</span>`
+  const info = !ranking
+    ? ''
+    : f.order === 'wins'
+      ? winNote(scene)
+      : f.order === 'overall'
+        ? 'Editorial order'
+        : metrics[f.order] + ' out of 10'
+  if (ranking) syncRules(el, scene, f.order === 'wins')
+  el.querySelector('.roster-meta').innerHTML =
+    `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}</span><span>${info}</span>`
   const results = el.querySelector('.browse-results')
-  if (!n) {
-    results.innerHTML = `<div class="no-results"><p>No matches with these filters.</p><button data-action="reset-search" class="small-button">Clear filters</button></div>`
-  } else if (ranking) {
-    results.innerHTML = `<ol class="rank-list" aria-label="${f.publisher} · ${orders[f.order]}">${matches.map((obj) => row(obj, f.order)).join('')}</ol>`
-  } else {
-    results.innerHTML = `<div class="thumb-grid">${matches.map((c) => item(c, choosing)).join('')}</div>`
-  }
+  if (!n) results.innerHTML = noMatches()
+  else if (ranking)
+    results.innerHTML = `<ol class="rank-list" aria-label="${f.publisher} · ${metrics[f.order]}">${matches.map((obj) => row(obj, f.order, scene)).join('')}</ol>`
+  else results.innerHTML = `<div class="thumb-grid">${matches.map((c) => item(c, choosing)).join('')}</div>`
 }
 
+function connections(c, scene) {
+  const options = related(c)
+  if (!options.length) return ''
+  return `<div class="connections">
+    <h3>Comic counterparts</h3>
+    ${options.map((m) => `<a class="text-tool" data-duel href="${matchURL(c, m, scene)}">${head(m)}<span>Face ${m.name}</span></a>`).join('')}
+  </div>`
+}
+
+export function bothFiles(a, b, scene) {
+  return `${modalTop('Meet the pair', 'cards')}<div class="profile two-files">
+    ${[a, b]
+      .map(
+        (
+          c
+        ) => `<article><button data-action="profile" data-id="${c.id}">${head(c, true)}${nameplate(c)}</button>
+      <div><p>${c.powers}</p><button class="text-tool" data-action="profile" data-id="${c.id}">Open profile</button></div>
+    </article>`
+      )
+      .join('')}
+    <div class="dialog-actions"><button data-action="close" class="text-tool">Close</button><a class="big-button" data-duel href="${matchURL(a, b, scene)}">Open matchup</a></div>
+  </div>`
+}
 const escapeRef = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-export function profile(c) {
+export function profile(c, scene = baseScene, back) {
   return `${modalTop('Character file', 'cards')}
-  <div class="profile">
+  <div class="profile" ${inks(c)}>
     <div class="id-card">
       <div class="id-head">${head(c, true)}${badge(c)}</div>
       <div>
-        <h3>${c.name}</h3>
+        <h3 class="nameplate">${c.name}</h3>
         <strong>${c.identity}</strong>
         <p>${c.role} · ${c.version}</p>
         <div class="tags">${c.abilities.map((a) => `<span>${a}</span>`).join('')}</div>
@@ -158,9 +204,10 @@ export function profile(c) {
         <h3>Weak spot</h3><p>${c.limit}</p>
       </div>
     </div>
+    ${connections(c, scene)}
     <div class="issue">${sticker('book')}<div><span>Suggested reading</span><strong>${c.reading}</strong>
         <a class="source" target="_blank" rel="noopener noreferrer" href="${escapeRef(c.sourceURL)}">${escapeRef(c.sourceTitle)}</a></div></div>
-    <div class="dialog-actions"><button data-action="close" class="text-tool">Close file</button>
+    <div class="dialog-actions">${back ? `<button data-action="profile" data-id="${back.id}" class="text-tool">Back to lineup</button>` : '<button data-action="close" class="text-tool">Close file</button>'}
       <button data-action="opponent" class="big-button" data-id="${c.id}">Choose opponent</button>
     </div>
   </div>`

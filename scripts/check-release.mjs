@@ -41,6 +41,8 @@ for (const path of [
   '/api/rankings',
   '/.openai/hosting.json',
   '/worker/predict.js',
+  '/worker/tactics.js',
+  '/worker/team-predict.js',
   '/worker/strengths.js',
   '/.sites-runtime/development.sqlite',
   '/drizzle/0000_ballots.sql',
@@ -73,13 +75,13 @@ assert.deepEqual((await play('two', 1)).others, { 1: 0, 2: 1 })
 assert.deepEqual((await play('one')).others, { 1: 1, 2: 0 })
 // Exercise the actual bundled guest path with no account or cookies. These
 // checks use the isolated database, never a ballot on the public site.
-async function guestBallot(guest, choice) {
+async function guestBallot(guest, choice, a = 200, b = 196) {
   const path = choice ? '/api/vote' : '/api/match'
   const response = await app.fetch(
     new Request(url + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: url },
-      body: JSON.stringify({ a: 200, b: 196, arena: 'city', prep: 'week', guest, choice }),
+      body: JSON.stringify({ a, b, arena: 'city', prep: 'week', guest, choice }),
     }),
     { DB }
   )
@@ -97,6 +99,24 @@ const again = await guestBallot(left, 196)
 assert.deepEqual(again.others, { 196: 1, 200: 0 })
 assert.equal(again.choice, 200)
 assert.ok(again.ai.reason && !('revised' in again.ai))
+for (const [a, b] of [
+  [1001, 1002],
+  [181, 38],
+  [188, 15],
+  [256, 165],
+  [225, 201],
+]) {
+  assert.deepEqual(await guestBallot(left, undefined, a, b), { voted: false })
+  const receipt = await guestBallot(left, a, a, b)
+  assert.equal(receipt.choice, a)
+  assert.deepEqual(receipt.others, { [a]: 0, [b]: 0 })
+  assert.ok([a, b].includes(receipt.ai.winner))
+  assert.ok(receipt.ai.reason && receipt.ai.counter)
+  assert.deepEqual(await guestBallot(right, undefined, b, a), { voted: false })
+  const opposite = await guestBallot(right, b, b, a)
+  assert.deepEqual(opposite.ai, receipt.ai)
+  assert.deepEqual(opposite.others, { [a]: 1, [b]: 0 })
+}
 DB.close()
 console.log(
   'Verified ' +
