@@ -255,6 +255,8 @@ export function guide() {
           <p>A random ID in this browser remembers your ballot. We store a one-way code with your pick. Clearing site data or changing browsers can give you a new ballot.</p>
           <h4>${sticker('trophy')}Power rankings</h4>
           <p>Open Marvel or DC rankings to see predicted wins with no prep, a week or a year. Rank by any of seven abilities, or choose Editorial order to see our starting assessment.</p>
+          <h4>Face quiz</h4>
+          <p>Identify ten portraits. Each has three real choices and one made-up name. Share a round to give a friend the same ten questions. Your guesses stay in your tab.</p>
           <h4>Team battles</h4>
           <p>Teams have four fixed members. We weigh all 16 individual pairings, how the sides could match up and which teammates can cover each other. With prep, coordinated tactics count for more.</p>
           <h4>${sticker('book')}In the comics</h4>

@@ -1,3 +1,4 @@
+import { lookup, portrait } from '../public/characters.js'
 import { handlePoll } from './ballots.js'
 
 const headers = {
@@ -11,7 +12,11 @@ export async function serve(request, env, readAsset) {
   const { pathname } = new URL(request.url)
   if (pathname.startsWith('/api/')) return handlePoll(request, env.DB)
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405 })
-  const key = pathname === '/' ? '/index.html' : pathname
+  // The name is absent from the quiz image URL, including the phone's
+  // long-press menu. Resolve only existing public portrait IDs.
+  const face = /^\/faces\/([1-9]\d{0,3})\.avif$/.exec(pathname)
+  const character = face && lookup.get(Number(face[1]))
+  const key = character ? portrait(character) : pathname === '/' ? '/index.html' : pathname
   const resource = await readAsset(key)
   if (!resource) return new Response('Not found', { status: 404 })
   const shared = resource.type.startsWith('image/') || resource.type.startsWith('font/')

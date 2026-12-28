@@ -30,6 +30,15 @@ This runs the tests, produces a self-contained ES module and validates its publi
 | `npm run build`       | Package the Worker, D1 migration and embedded assets under `dist/`                    |
 | `npm run check:build` | Validate the built module and compare every asset to the source bytes                 |
 
+## Face quiz
+
+Open `/?view=quiz` or select **Face quiz** in the masthead. Each round deals ten portraits with five from each publisher. A question offers one correct answer, two related roster names and a name invented for this quiz. Pick with the mouse, tap or focus a choice and press A through D. The first guess locks the question. The recap links to the ten profile pages.
+
+- The link from **Share round** carries a six-character series ID and a round number. These determine the faces, distractors and answer order. Guesses stay in tab-scoped session storage when it is available. Playing and scoring require no account, database access or ballot requests.
+- **Play again** advances through the series. The first 25 rounds show 250 different portraits. Round 26 includes the remaining six. The two eras of Carol Danvers are identified by her name and appear in different rounds.
+- Public portrait IDs map to `/faces/{id}.avif` in the quiz. This keeps the answer out of image filenames in the interface. Descriptions for screen readers cover only visible details. The answer logic runs in the browser and is intended for casual play.
+- The quiz tests cover roster reach, name collisions, deterministic sharing, answer locking, persistence and scoring. The release check compares all 256 numbered portrait responses to the original files.
+
 ## Browse profiles and rankings
 
 The separate publisher charts live at `/?view=rankings&publisher=marvel` and `/?view=rankings&publisher=dc`. Each entry faces the other 127 in its own field. Rank is one plus the number of competitors with more predicted wins. A tie shares a place. The movement column compares a prepared entry to its rank with no preparation at the same location. Filtering by name or role leaves the denominator and the rank unchanged.
@@ -56,7 +65,7 @@ Both endpoints accept same-origin JSON POSTs. The IDs must represent two distinc
 
 On Sites, the server uses the trusted, site-scoped account header when available. Visitors can vote without signing in. Guests receive a random first-party HTTP-only cookie. If cookies are blocked, the client uses a local random browser key sent only in the JSON field `guest`. If both stores are unavailable, the key lasts for this tab’s current session. A digest of the site identity or random identifier is kept in the database alongside the choice. No names, email addresses or IP addresses are saved by the app. Anonymous votes are browser-based. Clearing site data or using another browser can create another anonymous identity, so the poll is intended for recreation.
 
-The share URL contains only the two public slugs and conditions. The API withholds the model result and crowd data on an unvoted request. The underlying model code is inspectable in the repository.
+The matchup share URL contains only the two public slugs and conditions. The API withholds the model result and crowd data on an unvoted request. The underlying model code is inspectable in the repository.
 
 ## Architecture
 

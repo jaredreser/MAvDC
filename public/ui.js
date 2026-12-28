@@ -24,7 +24,8 @@ export function head(c, eager = false) {
     return `<span class="head team-head">${teamMembers(c)
       .map((m) => head(m, eager))
       .join('')}</span>`
-  return `<img class="head" width="416" height="416" src="${portrait(c)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+  const url = portrait(c) + ([86, 125, 128, 140].includes(c.id) ? '?v=4' : '')
+  return `<img class="head" width="416" height="416" src="${url}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
 }
 export const nameplate = (c) => `<strong class="nameplate ${sizeName(c)}" ${inks(c)}>${c.name}</strong>`
 export const searchBar = (placeholder, label) =>
@@ -51,7 +52,13 @@ export function matchURL(a, b, scene) {
 }
 export const countWord = (n, word = 'vote') => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
 export const variant = (c) =>
-  isTeam(c) ? 'Four-person lineup' : c.identity === c.name ? c.version : c.identity
+  isTeam(c)
+    ? 'Four-person lineup'
+    : c.id === 86
+      ? 'Adult · future timeline'
+      : c.identity === c.name
+        ? c.version
+        : c.identity
 export const sizeName = (c) => (c.name.length > 14 ? 'wide-name' : c.name.length > 10 ? 'long-name' : '')
 export const action = (
   id,

@@ -1,16 +1,19 @@
 /* Six tabs keep both publisher lists a single tap from the cover. */
 .top-inner {
-  gap: 1rem;
+  width: min(96%, 88rem);
+  gap: clamp(9px, 1vw, 16px);
 }
 nav {
-  gap: clamp(8px, 1.05vw, 16px);
+  gap: clamp(8px, 1vw, 16px);
 }
 nav a,
-.how {
-  font-size: clamp(1.15rem, 1.65vw, 1.43rem);
+.how,
+.quiz-tab {
+  font-size: clamp(1.1rem, 1.55vw, 1.42rem);
 }
-nav a {
-  padding-inline: 7px;
+nav a,
+nav a.chart-link {
+  padding-inline: 6px;
 }
 nav img,
 .how img {
@@ -20,26 +23,31 @@ nav img,
 nav a:first-child img {
   width: 38px;
 }
-@media (min-width: 1041px) {
+@media (min-width: 1111px) {
   .home {
-    width: clamp(174px, 16.8vw, 240px);
+    width: clamp(166px, 15.1vw, 224px);
   }
 }
-@media (max-width: 1160px) {
+@media (max-width: 1280px) {
   nav img {
     display: none;
   }
 }
-@media (max-width: 1040px) {
+@media (max-width: 1110px) {
   .top-inner {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px 16px;
     width: 94%;
     padding-block: 5px 9px;
   }
-  .how {
+  .quiz-tab {
     grid-column: 2;
+    grid-row: 1;
+    font-size: 1.22rem;
+  }
+  .how {
+    grid-column: 3;
     grid-row: 1;
     justify-self: end;
   }
@@ -88,13 +96,24 @@ nav a:first-child img {
     inset: 2px 0;
   }
   .top-inner {
-    gap: 1px;
+    gap: 1px 7px;
+  }
+  .quiz-tab {
+    font-size: 1.15rem;
   }
   .how {
     font-size: 1.04rem;
   }
 }
 
+@media (max-width: 510px) {
+  .how {
+    width: 44px;
+  }
+  .how span {
+    display: none;
+  }
+}
 /* Lettering, card ground and edge stripe use each subject's three inks. */
 .nameplate {
   display: inline-block;

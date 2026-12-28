@@ -1,6 +1,6 @@
 {
   "name": "versus-lab",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "description": "Scenario-aware pairwise inference using Bradley–Terry modeling, directional feature interactions, transactional voting and conditional result disclosure.",

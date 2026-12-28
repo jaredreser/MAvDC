@@ -17,7 +17,14 @@ assert.deepEqual(
 )
 assert.deepEqual(await readFile('dist/drizzle/0000_ballots.sql'), await readFile('drizzle/0000_ballots.sql'))
 assert.equal((await get('/?a=storm&b=thor')).status, 200)
-for (const c of roster) assert.ok(Object.hasOwn(manifest, portrait(c)))
+for (const c of roster) {
+  const file = manifest[portrait(c)]
+  assert.ok(file)
+  const r = await get(`/faces/${c.id}.avif`)
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('content-type'), 'image/avif')
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(await readFile(file)), 'Wrong quiz face ' + c.id)
+}
 for (const [key, path] of Object.entries(manifest)) {
   const r = await get(key)
   assert.equal(r.status, 200, key)
@@ -38,6 +45,11 @@ for (const [key, path] of Object.entries(manifest)) {
 for (const path of [
   '/private/master.json',
   '/master.csv',
+  '/faces/0.avif',
+  '/faces/257.avif',
+  '/faces/001.avif',
+  '/faces/constructor.avif',
+  '/faces/1.js',
   '/api/rankings',
   '/.openai/hosting.json',
   '/worker/predict.js',

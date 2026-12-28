@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#fff8e3" />
     <meta
       name="description"
-      content="Who would win? Pick from 256 comic book profiles or 20 teams. Vote on matchups, explore counterparts and rank Marvel and DC characters by ability or predicted wins. No sign-in needed."
+      content="Who would win? Pick from 256 comic book profiles or 20 teams. Play the face quiz, vote on matchups and rank Marvel and DC characters by ability or predicted wins. No sign-in needed."
     />
     <meta property="og:title" content="Versus Lab · Who would win?" />
     <meta
       property="og:description"
-      content="Pick a winner, then see the fan vote and AI verdict. Compare comic counterparts, four-person teams and Marvel and DC rankings with or without prep."
+      content="Pick a winner, then see the fan vote and AI verdict. Try the face quiz, compare teams and explore the Marvel and DC rankings."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/art/masthead-with-question.webp" />
@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="/buttons.css" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/edition.css" />
+    <link rel="stylesheet" href="/quiz.css" />
     <link rel="modulepreload" href="/characters.js" />
     <link rel="modulepreload" href="/arena.js" />
     <link rel="modulepreload" href="/library.js" />
@@ -64,14 +65,17 @@
           >
           <a href="/?view=counterparts" data-page="counterparts">Counterparts</a>
         </nav>
-        <button type="button" data-action="guide" class="how">
-          <img src="/art/icons/help.webp" alt="" />How it works
+        <a class="quiz-tab" data-page="quiz" href="/?view=quiz">Face quiz</a>
+        <button type="button" data-action="guide" class="how" aria-label="How it works">
+          <img src="/art/icons/help.webp" alt="" /><span>How it works</span>
         </button>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <noscript
-        ><p class="notice">Turn on JavaScript to browse the roster and vote on a matchup.</p></noscript
+        ><p class="notice">
+          Turn on JavaScript to play the face quiz, browse the roster and vote on a matchup.
+        </p></noscript
       >
     </main>
     <footer>

@@ -7,11 +7,26 @@ import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
 import { matchup, featured, result, settings, guide } from './arena.js'
 import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
+import {
+  advance,
+  faceURL,
+  followingRound,
+  freshRound,
+  guess,
+  quizGuide,
+  quizMarkup,
+  quizPromo,
+  quizURL,
+  readRound,
+  rememberRound,
+} from './quiz.js'
+import { parseDeal } from './quiz-deck.js'
 
 const main = document.querySelector('main')
 const dialog = document.querySelector('dialog')
 const status = document.querySelector('#status')
 let match,
+  round,
   page,
   currentResult,
   requestId = 0,
@@ -99,6 +114,7 @@ function moveTop() {
 }
 const isChart = () => page === 'rankings' || page === 'teams'
 function viewURL(target, publisher, order) {
+  if (target === 'quiz') return quizURL(round?.code)
   const { a, b, scene } = match
   const [left, right] = target === 'matchups' ? lastSolo : [a, b]
   const url = new URL(matchURL(left, right, scene), location.href)
@@ -140,12 +156,14 @@ function showPage(scroll = true) {
   requestId++
   pending = null
   currentResult = null
-  match = fromLocation()
-  if (isTeam(match.a)) lastTeams = [match.a, match.b]
-  else lastSolo = [match.a, match.b]
   const params = new URLSearchParams(location.search)
   const view = params.get('view')
-  page = Object.hasOwn(queries, view) ? view : 'matchups'
+  page = view === 'quiz' || Object.hasOwn(queries, view) ? view : 'matchups'
+  if (page !== 'quiz' || !match) {
+    match = fromLocation()
+    if (isTeam(match.a)) lastTeams = [match.a, match.b]
+    else lastSolo = [match.a, match.b]
+  }
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
   if (page === 'rankings') {
     if (publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
@@ -158,10 +176,15 @@ function showPage(scroll = true) {
     characters: 'Characters',
     teams: 'Team rankings',
     counterparts: 'Comic counterparts',
+    quiz: 'Name That Face!',
   }
   document.title = labels[page] + ' · Versus Lab'
-  if (page === 'matchups') {
-    main.innerHTML = matchup(match) + featured(match.scene, isTeam(match.a))
+  if (page === 'quiz') {
+    const requested = params.get('round')
+    if (!round || (parseDeal(requested) && round.code !== requested)) round = readRound(requested)
+    drawQuiz()
+  } else if (page === 'matchups') {
+    main.innerHTML = matchup(match) + quizPromo() + featured(match.scene, isTeam(match.a))
     readPoll()
   } else {
     const q = queries[page]
@@ -364,7 +387,93 @@ dialog.addEventListener('submit', (event) => {
   if (arena === match.scene.arena && prep === match.scene.prep) closeDialog()
   else updateConditions({ arena, prep })
 })
+// Keep the current deal in the address bar. A shared link contains only
+// the challenge code. Progress and scoring are local to the player’s tab.
+function drawQuiz() {
+  const previous = main.querySelector('.quiz-face')
+  const url = quizURL(round.code)
+  if (location.pathname + location.search !== url) {
+    history.replaceState(history.state, '', url)
+    navLinks()
+  }
+  rememberRound(round)
+  main.innerHTML = quizMarkup(round)
+  const img = main.querySelector('.quiz-face')
+  if (img && img.src === previous?.src) img.replaceWith(previous)
+  if (round.picks.length > round.at) {
+    const next = round.cards[round.at + 1]
+    if (next) new window.Image().src = faceURL(next.c)
+    const button = main.querySelector('[data-action="quiz-next"]')
+    button.focus({ preventScroll: true })
+    main.querySelector('.quiz-note').scrollIntoView?.({ block: 'nearest' })
+  }
+}
+// Letter shortcuts only apply when focus is in the game, never in a dialog.
+main.addEventListener('keydown', (event) => {
+  if (
+    page !== 'quiz' ||
+    dialog.open ||
+    event.repeat ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return
+  if (event.target !== main && !event.target.matches('.quiz-answer')) return
+  if (!/^[abcd]$/i.test(event.key)) return
+  const choice = main.querySelector(`.quiz-answer[aria-keyshortcuts="${event.key.toUpperCase()}"]:enabled`)
+  if (choice) {
+    event.preventDefault()
+    choice.click()
+  }
+})
+main.addEventListener(
+  'error',
+  (event) => {
+    if (!event.target.matches?.('.quiz-face')) return
+    const retry = main.querySelector('.quiz-retry')
+    retry.hidden = false
+    for (const button of main.querySelectorAll('.quiz-answer')) button.disabled = true
+  },
+  true
+)
+function playQuiz(action, target) {
+  if (page !== 'quiz') return
+  switch (action) {
+    case 'quiz-guess':
+      if (!target.disabled && guess(round, Number(target.dataset.choice))) drawQuiz()
+      return
+    case 'quiz-next':
+      if (!advance(round)) return
+      break
+    case 'quiz-new':
+      round = followingRound(round)
+      break
+    case 'quiz-replay':
+      round = freshRound(round.code)
+      break
+    case 'quiz-retry':
+      main.querySelector('.quiz-face')?.remove()
+      drawQuiz()
+      return
+    default:
+      return
+  }
+  drawQuiz()
+  moveTop()
+}
 async function share() {
+  if (page === 'quiz') {
+    return shareLink({
+      url: new URL(quizURL(round.code), location.href).href,
+      title: 'Name That Face! · Versus Lab',
+      text: 'Can you name all ten faces?',
+      copied: 'Round link copied.',
+      heading: 'Share round',
+      detail: 'these ten faces and the same four choices for each. Your answers stay private.',
+    })
+  }
   const { a, b, scene } = match
   const chart = isChart()
   const q = queries[page]
@@ -384,6 +493,16 @@ async function share() {
   const text = chart
     ? 'Explore the ' + (page === 'teams' ? 'team' : subject) + ' rankings in Versus Lab.'
     : 'Who would win? ' + a.name + ' or ' + b.name + '?'
+  return shareLink({
+    url,
+    title,
+    text,
+    copied: chart ? subject + ' rankings link copied.' : 'Matchup link copied.',
+    heading: chart ? 'Share rankings' : 'Share matchup',
+    detail: chart ? 'the full rankings under these rules.' : 'this matchup and its rules.',
+  })
+}
+async function shareLink({ url, title, text, copied, heading, detail }) {
   if (navigator.share) {
     try {
       await navigator.share({ title, text, url })
@@ -394,13 +513,13 @@ async function share() {
   }
   try {
     await navigator.clipboard.writeText(url)
-    announce(chart ? subject + ' rankings link copied.' : 'Matchup link copied.')
+    announce(copied)
   } catch {
     openDialog(
       'share-dialog',
-      modalTop(chart ? 'Share rankings' : 'Share matchup') +
+      modalTop(heading) +
         '<div><p>Copy the link to ' +
-        (chart ? 'the full rankings under these rules.' : 'this matchup and its rules.') +
+        detail +
         '</p><input aria-label="Share link" readonly></div>'
     )
     const input = dialog.querySelector('input')
@@ -425,13 +544,14 @@ document.addEventListener('click', (event) => {
   }
   if (pending === 'vote') return
   const action = target.dataset.action
+  if (action.startsWith('quiz-')) return playQuiz(action, target)
   const c = findContender(Number(target.dataset.id))
   switch (action) {
     case 'close':
       closeDialog()
       break
     case 'guide':
-      openDialog('guide', guide())
+      openDialog('guide', page === 'quiz' ? quizGuide() : guide())
       break
     case 'pick-teams':
       openPicker('first', null, true)

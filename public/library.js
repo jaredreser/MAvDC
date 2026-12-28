@@ -185,7 +185,7 @@ export function profile(c, scene = baseScene, back) {
       <div>
         <h3 class="nameplate">${c.name}</h3>
         <strong>${c.identity}</strong>
-        <p>${c.role} · ${c.version}</p>
+        <p>${c.role} · ${c.id === 86 ? 'Pictured as a child. Ranked as his future adult self.' : c.version}</p>
         <div class="tags">${c.abilities.map((a) => `<span>${a}</span>`).join('')}</div>
       </div>
     </div>
