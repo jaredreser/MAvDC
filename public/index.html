@@ -6,10 +6,13 @@
     <meta name="theme-color" content="#fff8e3" />
     <meta
       name="description"
-      content="Who would win? Choose two comic book characters, set the conditions and vote. Compare your pick with other fans and the Versus Lab model."
+      content="Who would win? Vote on 200 comic book characters, compare the fan vote with the AI pick and explore separate Marvel and DC Top 100 rankings. No sign-in needed."
     />
     <meta property="og:title" content="Versus Lab · Who would win?" />
-    <meta property="og:description" content="Make your pick, then see the fan vote and the AI verdict." />
+    <meta
+      property="og:description"
+      content="Pick a winner, then see the fan vote and AI verdict. Browse the Marvel Top 100 and DC Top 100."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/art/masthead-with-question.webp" />
     <title>Who would win? · Versus Lab</title>
@@ -38,8 +41,21 @@
           <a href="/?view=characters" data-page="characters"
             ><img src="/art/icons/cards.webp" alt="" />Characters</a
           >
-          <a href="/?view=rankings" data-page="rankings"
-            ><img src="/art/icons/trophy.webp" alt="" />Rankings</a
+          <a
+            class="chart-link"
+            href="/?view=rankings&amp;publisher=marvel"
+            data-page="rankings"
+            data-publisher="Marvel"
+            aria-label="Marvel Top 100 power rankings"
+            ><span>Marvel</span> Top 100</a
+          >
+          <a
+            class="chart-link"
+            href="/?view=rankings&amp;publisher=dc"
+            data-page="rankings"
+            data-publisher="DC"
+            aria-label="DC Top 100 power rankings"
+            ><span>DC</span> Top 100</a
           >
         </nav>
         <button type="button" data-action="guide" class="how">

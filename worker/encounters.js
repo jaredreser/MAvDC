@@ -3,6 +3,36 @@
 const score = 'https://www.dc.com/blog/2024/11/04/dc-vs-marvel-the-score'
 const crossover = 'https://www.dc.com/graphic-novels/jla/avengers-2003/jla/avengers'
 export const encounters = {
+  '60-86': [
+    'Fantastic Four #604 (2012)',
+    'Future Franklin and Galactus fought the Mad Celestials together. Franklin drew on a reserve his younger self had saved for that moment. This matchup gives him neither help nor the extra charge.',
+    'https://www.nickperon.com/fantastic-four-2010s/fantastic-four-604',
+  ],
+  '1-109': [
+    'Justice League #25 (2019)',
+    'Superman flew through a series of suns on his way to the World Forge. His punch interrupted the Forger’s plan. Here he starts on neutral ground with his usual solar charge.',
+    'https://www.dc.com/comics/justice-league-2018/justice-league-25',
+  ],
+  '62-80': [
+    'Secret Wars II #9 (1986)',
+    'Owen struck while the Beyonder was trying to become mortal. Redirecting the released power was an extraordinary feat, under circumstances that are hard to repeat.',
+    'https://uncannyxmen.net/comics/issue/secret-wars-ii-9',
+  ],
+  '1-87': [
+    'Infinite Crisis #7 (2006)',
+    'Two Supermen took Prime through a red sun. That cost all three their powers. Neither help nor a red sun is available at the start of this encounter.',
+    'https://www.dc.com/blog/2026-05-27/a-super-primer-on-superboy-prime',
+  ],
+  '83-198': [
+    'Dark Nights: Death Metal #6 (2020)',
+    'The Darkest Knight fought his former ally Perpetua for control of the Multiverse. Their access to Crisis energy shaped what each could bring to the fight.',
+    'https://www.dc.com/comics/dark-nights-death-metal-2020/dark-nights-death-metal-6',
+  ],
+  '77-79': [
+    'Lucifer #13 (2001)',
+    'The brothers’ powers complement each other. Michael supplied the energy of creation and Lucifer shaped it into a new universe. The story gives no simple solo verdict.',
+    'https://www.dc.com/characters/lucifer',
+  ],
   '1-2': [
     'Avengers/JLA #2 (2003)',
     'Superman barely puts Thor down. The team battle carries on, leaving Clark little time to recover.',

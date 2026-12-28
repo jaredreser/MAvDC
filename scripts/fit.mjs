@@ -1,53 +1,52 @@
-// Fit a Bradley-Terry model to AI-authored pairwise judgments. These
-// preferences are editorial priors, not measured win rates or fan ballots.
-// Within a tier, an adjacent ordering is deliberately weak evidence.
-// Numbers identify entries in the roster. See README for the fit and limits.
+// Within-publisher editorial ranks and broad capability bands are the
+// only chart inputs. No joint ordering, voter data or historical tallies.
 import { writeFileSync } from 'node:fs'
 import { roster } from '../public/characters.js'
 
-const tiers = [
-  [62, 59, 57, 36],
-  [61, 63, 60, 65],
-  [69, 64, 55, 67, 71, 56],
-  [30, 58, 66, 13, 1, 2, 37, 53, 49, 28],
-  [40, 7, 3, 39, 70, 73, 72, 27, 50, 44, 31],
-  [54, 76, 29, 6, 52, 51, 68, 32, 38, 74, 75, 15, 35, 34, 4, 26, 25, 43, 10],
-  [33, 8, 48, 12, 47, 16, 42, 9],
-  [11, 14, 5, 41, 46, 19, 24, 20, 22, 21, 17, 18, 45, 23],
-]
-const order = tiers.flat()
-if (order.length !== roster.length || roster.some((c) => order.filter((n) => c.id === n).length !== 1))
-  throw Error('Invalid roster')
-const tier = (id) => tiers.findIndex((band) => band.includes(id))
+// Inclusive cut points for each broad band, in publisher rank units.
+// Opponents in the same band across different publishers start even.
+const ends = {
+  Marvel: [2, 8, 14, 25, 36, 47, 63, 87, 94, 100],
+  DC: [5, 11, 19, 26, 31, 49, 65, 84, 92, 100],
+}
+const band = (c) => ends[c.publisher].findIndex((end) => c.rank <= end)
 const comparisons = []
-for (const [i, a] of order.entries()) {
-  for (const [j, b] of order.entries()) {
-    if (i >= j) continue
-    const gap = tier(b) - tier(a)
-    const target =
-      gap === 0
-        ? 0.54 + (0.15 * (j - i)) / tiers[tier(a)].length
-        : gap === 1
-          ? 0.74
-          : gap === 2
-            ? 0.92
-            : gap === 3
-              ? 0.974
-              : 0.995
-    comparisons.push({ a, b, target })
+const ids = new Set(roster.map((c) => c.id))
+if (ids.size !== roster.length || Math.max(...ids) !== ids.size) throw Error('Invalid roster IDs')
+for (const [publisher, cuts] of Object.entries(ends)) {
+  const list = roster.filter((c) => c.publisher === publisher).sort((a, b) => a.rank - b.rank)
+  if (list.length !== cuts.at(-1) || list.some((c, i) => c.rank !== i + 1))
+    throw Error('Invalid ranks for ' + publisher)
+}
+for (const x of roster) {
+  for (const y of roster) {
+    if (x.id >= y.id) continue
+    const gap = band(y) - band(x)
+    let target = 0.5
+    if (gap) {
+      const p = [0, 0.74, 0.92, 0.974][Math.abs(gap)] ?? 0.995
+      target = gap > 0 ? p : 1 - p
+    } else if (x.publisher === y.publisher) {
+      const cuts = ends[x.publisher]
+      const size = cuts[band(x)] - (cuts[band(x) - 1] || 0)
+      target += Math.sign(y.rank - x.rank) * 0.04 + (0.15 * (y.rank - x.rank)) / size
+    }
+    comparisons.push({ a: x.id, b: y.id, target })
   }
 }
-// Scores are log strengths. A small L2 penalty keeps the scale finite.
+// Regularized Bradley-Terry log strengths. Scale the learning rate with
+// the number of competitors so the fit stays stable as the field grows.
 const skill = Array(roster.length + 1).fill(0)
-for (let step = 0; step < 210; step++) {
+for (let step = 0; step < 350; step++) {
   const grad = skill.map((x) => -0.04 * x)
   for (const { a, b, target } of comparisons) {
     const diff = target - 1 / (1 + Math.exp(skill[b] - skill[a]))
     grad[a] += diff
     grad[b] -= diff
   }
-  for (const id of order) skill[id] += 0.065 * grad[id]
+  for (const id of ids) skill[id] += (4.5 * grad[id]) / roster.length
 }
+if (!skill.every(Number.isFinite)) throw Error('Unstable fit')
 const learned = Object.fromEntries(roster.map((c) => [c.id, Number(skill[c.id].toFixed(5))]))
 const file = new URL('../worker/strengths.js', import.meta.url)
 writeFileSync(

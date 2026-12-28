@@ -20,9 +20,12 @@ function normalize(input, voting) {
 }
 
 // Sites supplies the account ID, never a value submitted in the request body.
-// Anonymous readers receive a random first-party cookie. Nothing in it encodes
-// a selection. Only a site-specific digest is written to D1.
-async function reader(request, voting) {
+// A signed-in account takes priority, then a first-party cookie, then a
+// random browser key for readers whose browser blocks cookies. Only the
+// site-specific digest is written to D1, never the original identifier.
+const validGuest = (value) =>
+  typeof value === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)
+async function reader(request, voting, guest) {
   const account = request.headers.get('oai-authenticated-user-id')
   let key,
     headers = {}
@@ -36,9 +39,9 @@ async function reader(request, voting) {
       .map((v) => v.trim())
       .find((x) => x.startsWith(name + '='))
       ?.slice(name.length + 1)
-    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || '')) {
-      if (voting) return null
-      id = crypto.randomUUID()
+    if (!validGuest(id)) {
+      if (voting && !validGuest(guest)) return null
+      id = validGuest(guest) ? guest.toLowerCase() : crypto.randomUUID()
       headers['Set-Cookie'] =
         name + '=' + id + '; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '')
     }
@@ -71,8 +74,8 @@ export async function handlePoll(request, db) {
   }
   const params = normalize(data, voting)
   if (!params) return bad('Choose two different characters and valid conditions.')
-  const visitor = await reader(request, voting)
-  if (!visitor) return bad('Enable cookies and reopen the matchup to vote.', 403)
+  const visitor = await reader(request, voting, data.guest)
+  if (!visitor) return bad('Open the matchup before casting a vote.', 403)
   const { token, headers } = visitor
   if (!db) return bad('The ballot box is offline. Try again shortly.', 503)
   try {

@@ -15,10 +15,7 @@ assert.deepEqual(
   JSON.parse(await readFile('dist/.openai/hosting.json', 'utf8')),
   JSON.parse(await readFile('.openai/hosting.json', 'utf8'))
 )
-assert.deepEqual(
-  await readFile('dist/drizzle/0000_ballots.sql'),
-  await readFile('drizzle/0000_ballots.sql')
-)
+assert.deepEqual(await readFile('dist/drizzle/0000_ballots.sql'), await readFile('drizzle/0000_ballots.sql'))
 assert.equal((await get('/?a=storm&b=thor')).status, 200)
 for (const c of roster) assert.ok(Object.hasOwn(manifest, portrait(c)))
 for (const [key, path] of Object.entries(manifest)) {
@@ -31,7 +28,7 @@ for (const [key, path] of Object.entries(manifest)) {
     const text = original.toString()
     assert.doesNotMatch(text, /const strengths|function forecast|revisedOrder|INSERT INTO ballots/)
     for (const m of text.matchAll(
-      /(?:src="|href="|from ')([./][a-z0-9_\-./]+\.(?:js|css|woff2|webp|png))["']/gi
+      /(?:src="|href="|from ')([./][a-z0-9_\-./]+\.(?:js|css|woff2|webp|avif|png))["']/gi
     )) {
       const file = new URL(m[1], url).pathname
       assert.ok(Object.hasOwn(manifest, file), file + ' is missing')
@@ -39,6 +36,9 @@ for (const [key, path] of Object.entries(manifest)) {
   }
 }
 for (const path of [
+  '/private/master.json',
+  '/master.csv',
+  '/api/rankings',
   '/.openai/hosting.json',
   '/worker/predict.js',
   '/worker/strengths.js',
@@ -50,7 +50,7 @@ for (const path of [
   '/constructor',
   '/__proto__',
 ]) {
-  assert.equal((await get(path)).status, 404, path)
+  assert.equal((await get(path)).status, path.startsWith('/api/') ? 405 : 404, path)
 }
 async function play(id, choice) {
   const request = new Request(url + (choice ? '/api/vote' : '/api/match'), {
@@ -71,9 +71,35 @@ assert.ok(mine.ai.reason)
 assert.deepEqual(await play('two'), { voted: false })
 assert.deepEqual((await play('two', 1)).others, { 1: 0, 2: 1 })
 assert.deepEqual((await play('one')).others, { 1: 1, 2: 0 })
+// Exercise the actual bundled guest path with no account or cookies. These
+// checks use the isolated database, never a ballot on the public site.
+async function guestBallot(guest, choice) {
+  const path = choice ? '/api/vote' : '/api/match'
+  const response = await app.fetch(
+    new Request(url + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: url },
+      body: JSON.stringify({ a: 200, b: 196, arena: 'city', prep: 'week', guest, choice }),
+    }),
+    { DB }
+  )
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('cache-control'), /no-store/)
+  return response.json()
+}
+const left = crypto.randomUUID()
+const right = crypto.randomUUID()
+assert.deepEqual(await guestBallot(left), { voted: false })
+assert.equal((await guestBallot(left, 200)).choice, 200)
+assert.deepEqual(await guestBallot(right), { voted: false })
+assert.deepEqual((await guestBallot(right, 196)).others, { 196: 0, 200: 1 })
+const again = await guestBallot(left, 196)
+assert.deepEqual(again.others, { 196: 1, 200: 0 })
+assert.equal(again.choice, 200)
+assert.ok(again.ai.reason && !('revised' in again.ai))
 DB.close()
 console.log(
   'Verified ' +
     Object.keys(manifest).length +
-    ' files byte for byte, private routes, migration and two readers.'
+    ' files byte for byte, private routes, migration, two guests and two signed-in readers.'
 )

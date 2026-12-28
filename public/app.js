@@ -15,7 +15,23 @@ let match,
   controller,
   picking,
   messageTimeout
-const queries = { characters: filters(), rankings: filters() }
+// The first-party cookie normally identifies an anonymous ballot. Some in-app
+// readers block cookies, so keep a random browser key as a fallback. It never
+// travels in a shared URL and contains no vote or profile information.
+const browserKey = (() => {
+  const storageKey = 'versus-lab/ballot-id'
+  const fresh = globalThis.crypto?.randomUUID?.()
+  if (!fresh) return undefined
+  try {
+    const saved = localStorage.getItem(storageKey)
+    if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(saved)) return saved
+    localStorage.setItem(storageKey, fresh)
+  } catch {
+    /* This tab can still take part with storage turned off. */
+  }
+  return fresh
+})()
+const queries = { characters: filters(), rankings: filters('Marvel') }
 
 function fromLocation() {
   const params = new URLSearchParams(location.search)
@@ -72,20 +88,25 @@ function showPage(scroll = true) {
   pending = null
   currentResult = null
   match = fromLocation()
-  const view = new URLSearchParams(location.search).get('view')
+  const params = new URLSearchParams(location.search)
+  const view = params.get('view')
   page = ['characters', 'rankings'].includes(view) ? view : 'matchups'
+  const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
+  if (page === 'rankings' && publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
   const activeURL = matchURL(match.a, match.b, match.scene)
   for (const link of document.querySelectorAll('[data-page]')) {
     const p = link.dataset.page
     link.href = activeURL + (p === 'matchups' ? '' : '&view=' + p)
-    if (p === page) link.setAttribute('aria-current', 'page')
+    const imprint = link.dataset.publisher
+    if (imprint) link.href += '&publisher=' + imprint.toLowerCase()
+    if (p === page && (!imprint || imprint === publisher)) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
   document.title =
     (page === 'matchups'
       ? match.a.name + ' vs ' + match.b.name
       : page === 'rankings'
-        ? 'Power rankings'
+        ? publisher + ' Top 100 power rankings'
         : 'Characters') + ' · Versus Lab'
   if (page === 'matchups') {
     main.innerHTML = matchup(match) + featured(match.scene)
@@ -149,7 +170,7 @@ async function readPoll(choice) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
-      body: JSON.stringify({ a: a.id, b: b.id, ...scene, choice }),
+      body: JSON.stringify({ a: a.id, b: b.id, ...scene, choice, guest: browserKey }),
       signal: controller.signal,
     })
     if (id !== requestId) return
@@ -180,7 +201,7 @@ async function readPoll(choice) {
     if (id !== requestId) return
     const msg =
       err.message === '403'
-        ? 'Reopen the matchup with cookies enabled.'
+        ? 'Open the original matchup link in your browser and try again.'
         : choice
           ? 'We couldn’t confirm your vote. Check the ballot before voting again.'
           : 'Couldn’t reach the ballot box. Check your connection and try again.'
@@ -218,7 +239,7 @@ function updateFilters(target, reset = false) {
   const root = dialog.contains(target) ? dialog : main
   const query = root === dialog ? picking.query : queries[page]
   if (reset) {
-    Object.assign(query, filters())
+    Object.assign(query, filters(root === main && page === 'rankings' ? query.publisher : 'all'))
     for (const input of root.querySelectorAll('.filters input,.filters select')) {
       if (input.type === 'checkbox') input.checked = false
       else input.value = query[input.name]
@@ -246,11 +267,19 @@ dialog.addEventListener('submit', (event) => {
 
 async function share() {
   const { a, b, scene } = match
-  const url = new URL(matchURL(a, b, scene), location.href).href
-  const title = a.name + ' vs ' + b.name + ' · Versus Lab'
+  const chart = page === 'rankings'
+  const publisher = queries.rankings.publisher
+  const url = new URL(
+    chart ? '/?view=rankings&publisher=' + publisher.toLowerCase() : matchURL(a, b, scene),
+    location.href
+  ).href
+  const title = (chart ? publisher + ' Top 100' : a.name + ' vs ' + b.name) + ' · Versus Lab'
+  const text = chart
+    ? 'Who tops your ' + publisher + ' list?'
+    : 'Who would win? ' + a.name + ' or ' + b.name + '?'
   if (navigator.share) {
     try {
-      await navigator.share({ title, text: 'Who would win? ' + a.name + ' or ' + b.name + '?', url })
+      await navigator.share({ title, text, url })
       return
     } catch (err) {
       if (err.name === 'AbortError') return
@@ -258,12 +287,14 @@ async function share() {
   }
   try {
     await navigator.clipboard.writeText(url)
-    announce('Matchup link copied.')
+    announce(chart ? publisher + ' Top 100 link copied.' : 'Matchup link copied.')
   } catch {
     openDialog(
       'share-dialog',
-      modalTop('Share matchup') +
-        '<div><p>Copy the link to this matchup and its rules.</p><input aria-label="Matchup link" readonly></div>'
+      modalTop(chart ? 'Share Top 100' : 'Share matchup') +
+        '<div><p>Copy the link to ' +
+        (chart ? 'the full ' + publisher + ' Top 100.' : 'this matchup and its rules.') +
+        '</p><input aria-label="Share link" readonly></div>'
     )
     const input = dialog.querySelector('input')
     input.value = url
@@ -278,7 +309,11 @@ document.addEventListener('click', (event) => {
   if (target.tagName === 'A') {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
-    if (pending !== 'vote') navigate(target.href)
+    if (pending !== 'vote') {
+      if (target.dataset.page === 'rankings' || target.closest('.chart-jump'))
+        queries.rankings = filters(target.dataset.publisher || 'Marvel')
+      navigate(target.href)
+    }
     return
   }
   if (pending === 'vote') return

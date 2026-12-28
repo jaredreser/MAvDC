@@ -11,10 +11,9 @@ function harness(t) {
   async function post(key, body = pair, path = body.choice ? '/api/vote' : '/api/match', extras = {}) {
     const headers = { 'content-type': 'application/json', origin: root, ...extras }
     if (key) headers['oai-authenticated-user-id'] = key
-    const r = await serve(
-      new Request(root + path, { method: 'POST', headers, body: JSON.stringify(body) }),
-      { DB: db }
-    )
+    const r = await serve(new Request(root + path, { method: 'POST', headers, body: JSON.stringify(body) }), {
+      DB: db,
+    })
     return { status: r.status, data: await r.json(), cookie: r.headers.get('set-cookie') }
   }
   return { db, post }
@@ -92,6 +91,30 @@ test('guests use private first-party cookies and cannot claim a choice in the bo
   })
   assert.deepEqual((await post('signed-in', pair, '/api/match', { cookie })).data, { voted: false })
 })
+test('anonymous voters including cookie-blocked mobile browsers see only their own results', async (t) => {
+  const { post, db } = harness(t)
+  const poll = { a: 199, b: 200, arena: 'ocean', prep: 'year' }
+  const alice = { ...poll, guest: crypto.randomUUID() }
+  const bob = { ...poll, guest: crypto.randomUUID() }
+  const empty = await post(null, alice)
+  assert.deepEqual(empty.data, { voted: false })
+  const first = await post(null, { ...alice, choice: 199 })
+  assert.deepEqual(first.data.others, { 199: 0, 200: 0 })
+  assert.ok(first.data.ai.reason)
+  assert.deepEqual((await post(null, bob)).data, { voted: false })
+  const second = await post(null, { ...bob, choice: 200 })
+  assert.deepEqual(second.data.others, { 199: 1, 200: 0 })
+  const revisit = await post(null, { ...alice, a: 200, b: 199, choice: 200 })
+  assert.deepEqual(revisit.data.others, { 199: 0, 200: 1 })
+  assert.equal(revisit.data.choice, 199)
+  const cookie = empty.cookie.split(';')[0]
+  assert.deepEqual((await post(null, bob, '/api/match', { cookie })).data, revisit.data)
+  assert.deepEqual((await post('signed', alice, '/api/match', { cookie })).data, { voted: false })
+  assert.equal((await post(null, { ...poll, guest: 'not-a-valid-id', choice: 200 })).status, 403)
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ballots').bind().first().n, 2)
+  assert.ok(!JSON.stringify(first.data).includes(alice.guest))
+  assert.deepEqual((await post(null, { ...bob, arena: 'city' })).data, { voted: false })
+})
 test('only valid ballots under same-origin conditions reach storage', async (t) => {
   const { db, post } = harness(t)
   for (const extra of [
@@ -99,7 +122,7 @@ test('only valid ballots under same-origin conditions reach storage', async (t) 
     { choice: 5 },
     { choice: '1' },
     { b: -1 },
-    { a: 77 },
+    { a: 201 },
     { b: '2' },
     { arena: 'constructor' },
     { prep: '__proto__' },

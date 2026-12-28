@@ -2450,32 +2450,332 @@ legend {
   }
 }
 
-.ranks table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-  font: 700 1.18rem/1.16 var(--narrow);
+/* Separate, directly addressable publisher charts */
+nav {
+  gap: clamp(12px, 1.5vw, 24px);
+  padding-right: 0;
 }
-.ranks :is(td, th) {
-  padding: 9px 8px;
-  text-align: center;
-  border: 2px solid var(--ink);
+nav a.chart-link {
+  --series: #bb1425;
+  color: var(--series);
+  gap: 0.24em;
+  padding: 0 7px;
 }
-.ranks tr th:first-child {
+nav a.chart-link[data-publisher='DC'] {
+  --series: #0749a1;
+}
+nav a.chart-link:not([aria-current])::before {
+  inset: 5px 0;
+  border-bottom: 3px solid var(--series);
+}
+nav a.chart-link[aria-current] {
+  color: var(--ink);
+}
+nav .chart-link:not([aria-current]):hover {
+  color: var(--ink);
+}
+.ranking {
+  --series: #bc1421;
+}
+.dc-chart {
+  --series: #0753b1;
+}
+.dc-chart .headline em {
+  color: #399ffe;
+}
+.method-tools {
+  display: flex;
+  gap: 0.25rem 0.8rem;
+  justify-content: center;
+  margin: 0.4rem auto 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.method-tools:has([open]) {
+  flex-direction: column;
+}
+.share-chart {
+  min-height: 44px;
+  font: 700 1.12rem/1 var(--narrow);
+}
+.method {
+  max-width: min(90%, 42rem);
+  font-size: 1.05rem;
+}
+.method summary {
+  list-style: none;
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  padding: 6px 12px;
+  font: 700 1.12rem/1.1 var(--narrow);
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+}
+.method summary::-webkit-details-marker {
+  display: none;
+}
+.method summary::before {
+  content: '+';
+  text-decoration: none;
+}
+.method[open] summary::before {
+  content: '−';
+}
+.method[open] {
+  background: var(--paper);
+  padding: 0.25rem 1rem 1rem;
+  border: var(--hair);
+  box-shadow: 3px 3px var(--ink);
+}
+.method p {
   text-align: left;
+  margin-top: 0.65rem;
 }
-.ranks thead {
-  background: var(--gold);
+.library.ranking .browser {
+  margin-top: 1rem;
 }
-.ranks td {
-  font: 400 1.36rem/1 var(--display);
+.rank-num {
+  flex-shrink: 0;
+  color: var(--series);
 }
-@media (max-width: 520px) {
-  .ranks table {
-    font-size: 1.02rem;
+.rank-item .head {
+  aspect-ratio: 1;
+  object-fit: cover;
+  height: auto;
+  flex: none;
+}
+.rank-item .role {
+  font-size: 1.04rem;
+  padding-left: 0.5em;
+  border-left: var(--hair);
+}
+.rank-item .signature {
+  font: italic 700 1rem/1.15 var(--speech);
+  color: #4b3544;
+  text-align: right;
+  max-width: 30%;
+}
+.rank-item .who {
+  overflow-wrap: anywhere;
+}
+.rank-item.podium {
+  border-width: 3px;
+}
+.rank-item.podium .rank-num {
+  color: var(--ink);
+  transform: rotate(-4deg);
+  background: var(--medal, #ffdc1b) var(--dots);
+  border: var(--hair);
+  padding: 0.25em 0.05em;
+  box-shadow: 2px 2px var(--ink);
+}
+.rank-item.pos-2 {
+  --medal: #dfe9fa;
+}
+.rank-item.pos-3 {
+  --medal: #ffb285;
+}
+.chart-jump {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 1rem;
+  border: var(--hair);
+  background: var(--paper);
+}
+.chart-jump h3,
+.story h3 {
+  font: 400 1.45rem/1.1 var(--display);
+  letter-spacing: 0.035em;
+}
+.chart-jump .text-tool {
+  color: #143c80;
+}
+.story {
+  margin-top: 1.2rem;
+}
+.story p {
+  margin-top: 0.3em;
+  line-height: 1.35;
+}
+.story p + h3 {
+  margin-top: 0.65em;
+}
+.issue a.source {
+  color: #003f86;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+  display: inline-block;
+  font: 700 1.08rem/1.2 var(--narrow);
+  margin-top: 0.5em;
+  overflow-wrap: anywhere;
+}
+.issue > div,
+.id-card > div {
+  min-width: 0;
+}
+.tags span {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.method summary {
+  min-height: 44px;
+}
+@media (max-width: 419px) {
+  .chart-jump h3 {
+    flex-basis: 100%;
   }
-  .ranks :is(td, th) {
-    padding: 8px 4px;
+  .method-tools {
+    column-gap: 2px;
+  }
+  .share-chart,
+  .method summary {
+    font-size: 1rem;
+    padding-inline: 7px;
+  }
+  .issue div {
+    overflow-wrap: anywhere;
+  }
+  .id-card h3 {
+    font-size: 1.62rem;
+  }
+}
+.thumbnail :is(strong, small),
+.fighter-name :is(span, small),
+.who,
+.vote span,
+.id-card h3,
+.id-card strong,
+.fan-count strong,
+.winner strong,
+.result-match span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.fighter {
+  display: flex;
+  flex-direction: column;
+}
+.print-card {
+  flex: auto;
+  display: flex;
+  flex-direction: column;
+}
+.caption {
+  flex: auto;
+}
+@media (max-width: 1120px) {
+  .top-inner {
+    gap: 0.65rem;
+  }
+  nav {
+    gap: 0.8rem;
+  }
+  nav a,
+  .how {
+    font-size: 1.19rem;
+  }
+  nav img,
+  .how img {
+    width: 32px;
+    height: 32px;
+  }
+  nav a:first-child img {
+    width: 36px;
+  }
+}
+@media (min-width: 831px) and (max-width: 965px) {
+  nav img {
+    display: none;
+  }
+  .home {
+    width: 168px;
+  }
+  nav a,
+  .how {
+    font-size: 1.13rem;
+  }
+  nav {
+    gap: 8px;
+  }
+}
+@media (max-width: 830px) {
+  .ranking .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ranking .filters .select-box:last-child {
+    grid-column: auto;
+  }
+  nav {
+    gap: clamp(6px, 3vw, 22px);
+  }
+  .rank-item .signature {
+    display: none;
+  }
+}
+@media (max-width: 610px) {
+  nav {
+    justify-content: space-between;
+    gap: 3px;
+    padding: 0;
+  }
+  nav img {
+    display: none;
+  }
+  nav a,
+  nav a.chart-link {
+    font-size: clamp(1rem, 4.25vw, 1.25rem);
+    padding-inline: 4px;
+    letter-spacing: 0.022em;
+  }
+  nav a.chart-link {
+    gap: 0;
+    flex-direction: column;
+    line-height: 0.98;
+    padding: 4px 7px;
+    min-height: 46px;
+  }
+  nav a.chart-link:not([aria-current])::before {
+    inset: 1px 1px 0;
+  }
+  nav a.chart-link[aria-current]::before {
+    inset: 0 -2px;
+  }
+  nav a.chart-link span {
+    font-size: 1.05em;
+  }
+  .rank-item .score {
+    white-space: nowrap;
+  }
+  .chart-jump {
+    gap: 12px;
+  }
+  .chart-jump h3 {
+    font-size: 1.25rem;
+  }
+  .issue {
+    gap: 0.6rem;
+  }
+  .issue .sticker {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 360px) {
+  nav a,
+  nav a.chart-link {
+    font-size: 0.96rem;
+    padding-inline: 3px;
+  }
+  .rank-item.podium .rank-num {
+    font-size: 1.1rem;
+  }
+  .select-box select {
+    padding-left: 7px;
   }
 }
 @media (max-width: 520px) {

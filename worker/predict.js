@@ -3,12 +3,6 @@ import { encounters } from './encounters.js'
 
 const has = (c, tag) => c.tags.includes(tag)
 const plans = { none: 0, week: 0.68, year: 1 }
-// The second editorial pass on the founding list, before matchup-specific
-// adjustments. Never send the full order or the picks to an unvoted client.
-const revisedOrder = [
-  62, 59, 57, 36, 61, 63, 60, 65, 69, 64, 55, 67, 71, 56, 58, 66, 13, 1, 2, 37, 53, 40, 7, 3, 39, 70, 73,
-  72, 54, 76, 52, 51, 68, 75, 74, 15,
-]
 // Directed interactions let A beat B and B beat C without assuming A beats C.
 // Each modifier is in the same log-strength units as the fitted base.
 function factors(c, opp, { arena, prep }) {
@@ -21,7 +15,7 @@ function factors(c, opp, { arena, prep }) {
   const time = plans[prep]
   const who = c.name,
     them = opp.name
-  if (own('magnet') && other('metal'))
+  if (own('magnet') && other('metal') && !other('cosmic'))
     add(
       2.2,
       who + ' can immobilize the metal in ' + them + '’s body or armor without having to break through it.'
@@ -31,7 +25,8 @@ function factors(c, opp, { arena, prep }) {
       0.34,
       who + ' has a magical route past the protection a Kryptonian normally enjoys against physical blows.'
     )
-  if (own('absorb') && other('energy'))
+  // Energy control cannot soak up a change to the timeline or laws of physics.
+  if (own('absorb') && other('energy') && !other('warp'))
     add(
       0.37,
       who +
@@ -57,7 +52,7 @@ function factors(c, opp, { arena, prep }) {
         ' needs a way to attack without making physical contact.'
     )
   if (other('fireRisk') && (own('fire') || (time && own('tactician'))))
-    add(0.82, who + ' can use fire to break the Martian’s concentration before a mental attack takes hold.')
+    add(0.82, who + ' can use fire to break ' + them + '’s concentration before an attack takes hold.')
   if (own('matter') && other('brawler') && !other('cosmic'))
     add(
       0.52,
@@ -66,17 +61,17 @@ function factors(c, opp, { arena, prep }) {
         them +
         ' to contain a charge. More muscle will not help if there is nowhere to plant a foot.'
     )
-  if (own('rage') && other('brawler'))
-    add(0.19, 'Hulk can turn a long exchange of heavy blows into a strength advantage as his anger grows.')
+  if (own('rage') && other('brawler') && c.id === 40)
+    add(
+      0.19,
+      who + ' can turn a long exchange of heavy blows into a strength advantage as the fight escalates.'
+    )
   if (own('ranged') && other('blade') && !other('fast'))
     add(0.36, who + ' can keep pressure on ' + them + ' while staying out of reach of the blades.')
   if (own('shield') && other('ranged'))
     add(
       0.36,
-      who +
-        ' can intercept incoming projectiles with a barrier. ' +
-        them +
-        ' needs a second angle of attack.'
+      who + ' can intercept incoming projectiles with a barrier. ' + them + ' needs a second angle of attack.'
     )
   if (own('mind') && !other('mind') && !other('machine') && !other('cosmic') && !other('spell'))
     add(
@@ -88,27 +83,20 @@ function factors(c, opp, { arena, prep }) {
   if (own('portals') && other('adapt') && !other('portals'))
     add(0.61, who + ' can remove ' + them + ' from the arena before adaptation becomes decisive.')
   if (own('speedster') && !other('time') && !other('warp') && !other('cosmic') && !other('mind'))
-    add(0.5, who + ' can steal speed before ' + them + ' completes an opening attack.')
+    add(0.5, who + ' can cross the gap before ' + them + ' completes an opening attack.')
   if (own('fast') && other('glass') && !time)
     add(0.48, who + ' can cross the distance before ' + them + ' establishes a defense.')
   if (own('sonic') && (other('radar') || other('voice')))
     add(1.13, who + '’s sonic attack can disrupt the concentration ' + them + ' depends on.')
-  if (own('adapt') && other('mutant'))
+  if (c.id === 68 && other('mutant'))
     add(0.43, who + ' can identify a repeated mutant attack and adjust defenses during the exchange.')
-  if (own('drain') && other('brawler'))
-    add(0.48, 'Closing in gives ' + who + ' a chance to absorb power through skin contact.')
+  if (own('drain') && other('brawler') && !other('machine') && !other('cosmic'))
+    add(0.48, 'A charge by ' + them + ' puts ' + who + ' within reach. ' + c.edge)
   if (own('hacker') && other('tech') && !other('hacker'))
     add(0.27, who + ' can attack the systems running ' + them + '’s equipment.')
   if (own('emp') && other('tech'))
     add(0.28, 'An electrical disruption gives ' + who + ' a chance to interrupt ' + them + '’s equipment.')
-  if (
-    own('fly') &&
-    !other('fly') &&
-    !other('energy') &&
-    !other('warp') &&
-    !other('mind') &&
-    opp.stats[1] < 7
-  )
+  if (own('fly') && !other('fly') && !other('energy') && !other('warp') && !other('mind') && opp.stats[1] < 7)
     add(0.23, who + ' can attack from above and make ' + them + ' fight for every opening.')
   if (own('radar') && other('sneak'))
     add(0.41, who + ' can track movement by sound, even if ' + them + ' drops out of sight.')
@@ -138,7 +126,7 @@ function factors(c, opp, { arena, prep }) {
       'Preparation gives ' + who + ' a chance to adapt existing technology to this particular opponent.'
     )
   }
-  if (time && own('adapt'))
+  if (time && own('adapt') && (own('tech') || own('machine')))
     add(0.38 * time, who + ' gets a head start on adapting to ' + them + '’s abilities.')
   if (time && other('kryptonian') && [11, 43, 44].includes(c.id))
     add(
@@ -150,10 +138,7 @@ function factors(c, opp, { arena, prep }) {
         ' in it is the hard part.'
     )
   if (time && c.id === 54 && opp.id === 2)
-    add(
-      1.42 * time,
-      'Apocalypse can reinforce his Celestial armor specifically against an Asgardian attack.'
-    )
+    add(1.42 * time, 'Apocalypse can reinforce his Celestial armor specifically against an Asgardian attack.')
   if (time && c.id === 26 && opp.id === 40)
     add(
       0.86 * time,
@@ -165,20 +150,30 @@ function factors(c, opp, { arena, prep }) {
       'With time to map Ultron’s network, Brainiac can isolate one body and cut off its replacements.'
     )
   if (!time && own('fast') && other('tactician'))
+    add(0.28, 'No warning gives ' + who + ' the first move before ' + them + ' can prepare a countermeasure.')
+  if (c.id === 89 && !other('cosmic') && (other('fighter') || other('brawler')))
     add(
-      0.28,
-      'No warning gives ' + who + ' the first move before ' + them + ' can prepare a countermeasure.'
+      0.45,
+      'Amazo can add ' +
+        them +
+        '’s physical gifts to a set of copied League powers. A contest of brute force only gives the android more options.'
     )
+  if (c.id === 131 && (other('fast') || other('speedster')) && !other('time'))
+    add(
+      0.47,
+      'Zoom speeds up his own timeline. Matching his running speed alone leaves ' +
+        them +
+        ' exposed to the next blow.'
+    )
+  if (c.id === 160 && other('metal') && !other('cosmic'))
+    add(-1.23, 'Proteus risks losing his host if he comes into contact with metal.')
+  if (c.id === 91 && other('absorb') && other('energy'))
+    add(-0.45, 'A feedback loop could overload the quantum field and throw Captain Atom out of the fight.')
   if (arena === 'ocean') {
     if (own('aquatic'))
-      add(
-        2.1,
-        'The open ocean lets ' +
-          who +
-          ' maneuver and attack from below with the full advantage of Atlantean senses.'
-      )
+      add(2.1, 'The open ocean lets ' + who + ' maneuver and attack from below, using the water as cover.')
     if (own('storm'))
-      add(0.48, who + ' can turn open water and a clear sky into a wide field of wind and lightning.')
+      add(0.48, who + ' can turn strong winds over the ocean into a weapon in the skies and on the surface.')
     if (
       !own('fly') &&
       !own('aquatic') &&
@@ -194,10 +189,7 @@ function factors(c, opp, { arena, prep }) {
     if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')
     if (c.id === 12)
-      add(
-        0.73,
-        'Buildings give Spider-Man anchors to redirect his swing and attack from unexpected angles.'
-      )
+      add(0.73, 'Buildings give Spider-Man anchors to redirect his swing and attack from unexpected angles.')
   }
   return notes
 }
@@ -205,6 +197,91 @@ function factors(c, opp, { arena, prep }) {
 // Close or unusually asymmetric pairings get specific editorial reasoning.
 // The third entry is the strength adjustment for the named side.
 const cases = {
+  '62-77': [
+    62,
+    0.18,
+    'Lucifer can give raw creation a new shape. The original Beyonder already operates beyond the universe they are fighting over, giving him a chance to change its terms first.',
+  ],
+  '78-82': [
+    78,
+    0.09,
+    'The Tribunal can intervene across universes. This Eternity speaks for one universe, which puts his whole domain inside the Tribunal’s jurisdiction.',
+  ],
+  '77-79': [
+    77,
+    0.11,
+    'Michael supplies the raw power of creation. Lucifer is better at choosing what that power becomes once Michael releases it.',
+  ],
+  '83-198': [
+    198,
+    0.15,
+    'At the end of Death Metal, the Darkest Knight can cut Perpetua off from the energy that sustains her. The longer she has to fight on her reserves, the more that matters.',
+  ],
+  '60-86': [
+    86,
+    0.17,
+    'Adult Franklin can move an opponent out of the fight by folding space. That gives him a way past Galactus’s ability to feed on a direct blast.',
+  ],
+  '1-87': [
+    87,
+    0.15,
+    'Prime can match Clark in flight and keep fighting after extraordinary punishment. Clark’s best escape is a change in sunlight, hard to arrange without warning.',
+  ],
+  '1-109': [
+    109,
+    0.1,
+    'Alpheus can strand Superman in another reality. Clark once reached the Forge after flying through a string of suns, a boost he lacks here.',
+  ],
+  '30-85': [
+    30,
+    0.08,
+    'Both sorcerers can build wards in a hurry. Strange has a second route through the astral plane if the Helmet of Fate shuts down his opening spell.',
+  ],
+  '13-129': [
+    13,
+    0.09,
+    'Wally can change the pace by lending or taking speed. Thawne’s connection to a different force makes that a dangerous opening gambit.',
+  ],
+  '13-131': [
+    13,
+    0.07,
+    'Hunter changes his personal clock. Wally’s best answer is to phase through the first strike and use the moment Hunter reappears to counter.',
+  ],
+  '13-137': [
+    13,
+    0.31,
+    'Wally can bleed off the momentum of a charge. Zod has to catch him with a wide sweep of heat vision before he reaches striking distance.',
+  ],
+  '6-166': [
+    6,
+    0.2,
+    'Magneto has trained against Xavier’s telepathy. Even a brief delay gives him a chance to knock Charles off balance with a magnetic pulse.',
+  ],
+  '40-192': [
+    40,
+    0.23,
+    'Ross heats up under pressure. If Bruce can force a long exchange, his growing strength matters just as the Red Hulk starts to overheat.',
+  ],
+  '2-136': [
+    2,
+    0.15,
+    'Jane can steer her hammer around a block. The Odinson has fought with Mjolnir for centuries and knows how to press the attack while it returns.',
+  ],
+  '7-117': [
+    7,
+    0.1,
+    'Sinestro attacks through fear. John can use several interlocking constructs to keep a second line of defense after the first breaks.',
+  ],
+  '1-199': [
+    1,
+    0.13,
+    'Icon can meet Clark in the air. Superman’s advantage is a quicker change of direction as Icon lines up an energy blast.',
+  ],
+  '80-86': [
+    80,
+    0.15,
+    'Owen can take an energy surge and send it somewhere else. Franklin has to isolate him before he can redirect the energy holding a new reality together.',
+  ],
   '1-2': [
     1,
     0.43,
@@ -362,8 +439,7 @@ export function forecast(first, second, scene) {
   }
   const score = (c, items) => strengths[c.id] + items.reduce((s, x) => s + x.value, 0)
   const delta = score(a, featuresA) - score(b, featuresB)
-  const [winner, loser, our, their] =
-    delta >= 0 ? [a, b, featuresA, featuresB] : [b, a, featuresB, featuresA]
+  const [winner, loser, our, their] = delta >= 0 ? [a, b, featuresA, featuresB] : [b, a, featuresB, featuresA]
   const top = (mods) => mods.filter((m) => m.value > 0).sort((a, b) => b.value - a.value)[0]
   const custom = our.find((n) => n.custom)
   const lead = top(our)
@@ -373,16 +449,14 @@ export function forecast(first, second, scene) {
   )?.detail
   const edge = winner.stats.map((v, i) => v - loser.stats[i])
   const best = edge.indexOf(Math.max(...edge))
-  const why = explanation || (Math.max(...edge) > 0 ? fallback[best](winner.name, loser.name) : winner.edge)
+  const why =
+    explanation ||
+    (Math.max(...edge) > 0 ? fallback[best](winner.name, loser.name) + ' ' + winner.edge : winner.edge)
   const counter = top(their.filter((n) => !n.custom))?.detail || loser.edge
   const level = Math.abs(delta)
   return {
     winner: winner.id,
     margin: level < 0.35 ? 'Narrow edge' : level < 1.65 ? 'Favored' : 'Strong favorite',
-    revised:
-      a.original && b.original
-        ? { [a.id]: revisedOrder.indexOf(a.id) + 1, [b.id]: revisedOrder.indexOf(b.id) + 1 }
-        : null,
     reason: why,
     counter,
     encounter: encounters[key] || null,

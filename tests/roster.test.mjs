@@ -8,65 +8,96 @@ import { forecast } from '../worker/predict.js'
 import { encounters } from '../worker/encounters.js'
 import { strengths } from '../worker/strengths.js'
 import { matchup, result } from '../public/arena.js'
-import { filterRoster, filters, rankings, profile } from '../public/library.js'
+import { filterRoster, filters, rankings, profile, library } from '../public/library.js'
 import { matchURL } from '../public/ui.js'
 
 const normal = { arena: 'neutral', prep: 'none' }
-const founding =
-  'Spectre|Beyonder|Phoenix|Anti-Monitor|Galactus|Mister Mxyzptlk|Parallax|Imperiex|Odin|Highfather|Sentry|Trigon|Eclipso|Darkseid|Thanos|Doomsday|Silver Surfer|Superman|Brainiac|Ultron|Nimrod|Apocalypse|Hulk|Shazam|Wonder Woman|Blue Marvel|Flash|Thor|Gladiator|Quasar|Martian Manhunter|Ronan|Ms. Marvel|Green Lantern|Aquaman|Nova'.split(
-    '|'
-  )
-test('76 unique identities, slugs, files and complete profiles', async () => {
-  assert.equal(roster.length, 76)
+test('200 unique identities, slugs, files and complete profiles', async () => {
+  assert.equal(roster.length, 200)
   assert.equal(lookup.size, roster.length)
   assert.equal(bySlug.size, roster.length)
   const hashes = new Set()
   for (const c of roster) {
     assert.ok(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.slug))
     assert.ok(c.id > 0 && Number.isInteger(c.id))
-    for (const field of ['name', 'identity', 'version', 'reading', 'edge', 'limit', 'role'])
+    for (const field of [
+      'name',
+      'identity',
+      'version',
+      'reading',
+      'edge',
+      'limit',
+      'role',
+      'bio',
+      'powers',
+      'sourceURL',
+      'sourceTitle',
+    ])
       assert.ok(c[field]?.length)
+    assert.ok(c.bio.length >= 60 && c.bio.length < 340, c.slug + ': biography')
+    assert.ok(c.powers.length >= 60 && c.powers.length < 340, c.slug + ': powers')
+    assert.equal(new URL(c.sourceURL).protocol, 'https:')
+    assert.equal(typeof c.original, 'boolean')
     assert.equal(c.stats.length, axes.length)
     assert.ok(c.stats.every((n) => Number.isInteger(n) && n >= 1 && n <= 10))
     assert.equal(c.abilities.length, 3)
     assert.ok(Number.isFinite(strengths[c.id]))
     const bytes = await readFile('public' + portrait(c))
-    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP')
+    assert.equal(bytes.subarray(8, 12).toString(), 'avif')
     hashes.add(createHash('sha256').update(bytes).digest('hex'))
     const markup = profile(c)
     assert.ok(markup.includes(c.identity) && markup.includes(c.reading) && markup.includes(portrait(c)))
+    assert.ok(markup.includes(c.bio) && markup.includes(c.powers))
+    assert.ok(markup.includes('rel="noopener noreferrer"'))
     assert.doesNotMatch(markup, /NaN|undefined|<script/)
   }
-  assert.equal(hashes.size, 76)
+  assert.equal(hashes.size, 200)
 })
-test('the photographed list, tied ability rankings and both Carol Danvers eras', () => {
-  const orig = rankings('original')
-  assert.deepEqual(
-    orig.map((row) => row.c.name),
-    founding
-  )
-  assert.deepEqual(
-    orig.map((row) => row.rank),
-    Array.from({ length: 36 }, (_, i) => i + 1)
-  )
-  assert.equal(orig.filter((row) => row.c.publisher === 'DC').length, 18)
-  for (const index in axes) {
-    const sorted = rankings(index)
-    for (const { c, rank } of sorted)
-      assert.equal(rank, roster.filter((x) => x.stats[index] > c.stats[index]).length + 1)
+test('each Top 100 chart and every ability ranking stays within its own publisher', async () => {
+  const index = await readFile('public/index.html', 'utf8')
+  for (const p of ['Marvel', 'DC']) {
+    assert.ok(index.includes('publisher=' + p.toLowerCase()))
+    const series = roster.filter((c) => c.publisher === p)
+    const sorted = rankings(p)
+    assert.equal(sorted.length, 100)
+    assert.equal(sorted.filter(({ c }) => c.original).length, 18)
+    assert.deepEqual(
+      sorted.map(({ rank }) => rank),
+      Array.from({ length: 100 }, (_, i) => i + 1)
+    )
+    assert.ok(sorted.every(({ c, rank }) => c.publisher === p && c.rank === rank))
+    const page = library(true, filters(p))
+    assert.doesNotMatch(page, /All publishers|value="original"|value="all">All publishers/)
+    for (const i in axes) {
+      const entries = rankings(p, 'stat-' + i)
+      assert.equal(entries.length, 100)
+      for (const { c, rank } of entries) {
+        assert.equal(c.publisher, p)
+        assert.equal(rank, series.filter((x) => x.stats[i] > c.stats[i]).length + 1)
+      }
+    }
   }
+  for (const p of ['all', 'original', '__proto__', 'toString', 'combined', '', null, undefined])
+    assert.deepEqual(rankings(p), [])
+  for (const key of ['original', 'combined', 'all', '__proto__', 'toString'])
+    assert.deepEqual(rankings('DC', key), [])
+})
+test('the unranked gallery covers both Carol Danvers eras and the original 36', () => {
   const search = (s) => filterRoster({ ...filters(), search: s }).map((c) => c.id)
   assert.deepEqual(search('Bruce Banner'), [40])
   assert.deepEqual(search('Carol Danvers'), [32, 75])
+  assert.ok(search('Max Eisenhardt').includes(6))
+  assert.ok(search('Specter').includes(57))
+  assert.ok(search('Kyle Rayner').includes(127))
+  assert.ok(search('Franklin').includes(86))
   assert.deepEqual(search('Jonn Jonzz'), [37])
   assert.ok(search('Mjolnir').includes(2))
   assert.equal(filterRoster({ ...filters(), original: true }).length, 36)
-  assert.equal(filterRoster(filters(), [1, 2]).length, 74)
+  assert.equal(filterRoster(filters(), [1, 2]).length, 198)
 })
-test('25,650 pair and rules combinations are complete and order-independent', () => {
+test('179,100 pair and rules combinations are complete and order-independent', () => {
   let n = 0,
     changed = 0
-  const revised = new Set()
   for (const a of roster)
     for (const b of roster) {
       if (a.id >= b.id) continue
@@ -78,21 +109,15 @@ test('25,650 pair and rules combinations are complete and order-independent', ()
           assert.deepEqual(p, forecast(b, a, scene))
           assert.ok(p.winner === a.id || p.winner === b.id)
           assert.ok(p.reason && p.counter && p.margin)
-          assert.doesNotMatch(p.reason + p.counter, /undefined|NaN|null/)
-          if (a.original && b.original) {
-            assert.ok(p.revised[a.id] > 0)
-            assert.ok(p.revised[b.id] > 0)
-            revised.add(p.revised[a.id])
-            revised.add(p.revised[b.id])
-          } else assert.equal(p.revised, null)
+          assert.doesNotMatch(p.reason + p.counter, /\b(?:undefined|NaN|null)\b/)
+          assert.ok(!('revised' in p || 'overall' in p || 'ranks' in p))
           winners.add(p.winner)
           n++
         }
       if (winners.size > 1) changed++
     }
-  assert.equal(n, 25650)
+  assert.equal(n, 179100)
   assert.ok(changed > 100)
-  assert.equal(revised.size, 36)
 })
 test('specific counters and preparation can reverse a pick', () => {
   const pick = (a, b, prep = 'none', arena = 'neutral') =>
@@ -104,7 +129,10 @@ test('specific counters and preparation can reverse a pick', () => {
   assert.equal(pick(6, 8).winner, 6)
   assert.match(pick(6, 8).reason, /adamantium/)
   assert.equal(pick(1, 2).winner, 1)
-  assert.deepEqual(pick(1, 2).revised, { 1: 18, 2: 19 })
+  assert.equal(pick(78, 82).winner, 78)
+  assert.equal(pick(13, 40).winner, 13)
+  assert.equal(pick(86, 60).winner, 86)
+  assert.ok(!('revised' in pick(1, 2)))
   assert.equal(pick(57, 62).winner, 62)
   assert.equal(pick(51, 52).winner, 52)
   assert.equal(pick(51, 52, 'year').winner, 51)

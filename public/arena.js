@@ -1,4 +1,4 @@
-import { foundingRanks } from './comparison.js'
+import { publisherLinks } from './comparison.js'
 import { axes, lookup } from './characters.js'
 import { arenas, prepTimes, rules } from './scenes.js'
 import {
@@ -48,7 +48,7 @@ function controls(scene, revealed = false) {
 export function matchup({ a, b, scene }) {
   return `<section class="arena">
     ${title('Who would', 'win?')}
-    <p class="subheading">Vote to reveal the fan results and the AI pick.</p>
+    <p class="subheading">Vote to see the fan results and AI pick. No sign-in needed.</p>
     <div class="versus-row">
       ${fighter(a, 'a')}${versus}${fighter(b, 'b')}
     </div>
@@ -121,7 +121,7 @@ function historyPanel(encounter) {
   return `<aside class="reading">
     ${sticker('book')}
     <div><h3>In the comics</h3><p><strong>${issue}</strong> · ${note}</p>
-      ${url ? `<a class="text-tool" target="_blank" rel="noopener noreferrer" href="${url}">Read more at DC</a>` : ''}
+      ${url ? `<a class="text-tool" target="_blank" rel="noopener noreferrer" href="${url}">Story reference</a>` : ''}
     </div>
   </aside>`
 }
@@ -154,7 +154,7 @@ export function result({ a, b, scene }, { choice, others, ai }) {
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene, true)}
-    <div class="afterword">${historyPanel(ai.encounter)}${statTable(a, b)}${foundingRanks(a, b, ai.revised)}</div>
+    <div class="afterword">${historyPanel(ai.encounter)}${statTable(a, b)}${publisherLinks(a, b, scene)}</div>
   </section>`
 }
 
@@ -192,7 +192,7 @@ export function guide() {
     [
       'vote',
       'Cast your vote',
-      'Pick your winner. Your first vote counts once for each pairing and set of conditions.',
+      'No account needed. Pick your winner once for each pairing and set of conditions.',
     ],
     [
       'compare',
@@ -215,10 +215,14 @@ export function guide() {
           <h3>Who makes the call?</h3>
           <p class="quote">Give Batman a year to plan. Still picking Superman?</p>
           <h4>${sticker('ballot')}Other fans</h4>
-          <p>The fan tally leaves out your own vote. We count one pick per account, or per browser for guests. Flipping the sides keeps the same poll.</p>
+          <p>The fan tally leaves out your own vote. We count one pick per account or guest browser. Reversing the matchup keeps the same poll.</p>
           <h4>${sticker('dial')}The AI pick</h4>
           <p>A statistical model starts with AI assessments of the roster. It weighs specific counters, terrain and prep time. A magnetic attack against metal can matter more than raw strength.</p>
           <p>The model runs on saved judgments, separate from fan votes. It gives a reasoned pick, with no live chatbot or official odds.</p>
+          <h4>Guest voting</h4>
+          <p>A random ID in this browser remembers your ballot. We store a one-way code with your pick. Clearing site data or changing browsers can give you a new ballot.</p>
+          <h4>${sticker('trophy')}Power rankings</h4>
+          <p>Open either Top 100 to see how the characters in that universe compare on neutral ground. A specific opponent or a change of rules can turn the order upside down.</p>
           <h4>${sticker('book')}In the comics</h4>
           <p>Selected matchups include a published encounter. Look for a different incarnation, an ally or a reader poll that changed the outcome.</p>
         </div>
