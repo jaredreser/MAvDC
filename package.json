@@ -1,0 +1,19 @@
+{
+  "name": "versus-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scenario-aware pairwise inference using Bradley–Terry modeling, directional feature interactions, transactional voting and conditional result disclosure.",
+  "engines": {
+    "node": ">=24.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "check:build": "node scripts/validate-artifact.mjs && node scripts/check-release.mjs",
+    "fit": "node scripts/fit.mjs",
+    "verify": "npm test && npm run build && npm run check:build"
+  }
+}

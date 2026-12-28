@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8e3" />
+    <meta
+      name="description"
+      content="Who would win? Choose two comic book characters, set the conditions and vote. Compare your pick with other fans and the Versus Lab model."
+    />
+    <meta property="og:title" content="Versus Lab · Who would win?" />
+    <meta property="og:description" content="Make your pick, then see the fan vote and the AI verdict." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/art/masthead-with-question.webp" />
+    <title>Who would win? · Versus Lab</title>
+    <link rel="icon" type="image/png" href="/art/favicon.png" />
+    <link rel="apple-touch-icon" href="/art/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/art/backdrop.webp" as="image" media="(min-width: 701px)" />
+    <link rel="preload" href="/art/phone.webp" as="image" media="(max-width: 700px)" />
+    <link rel="stylesheet" href="/buttons.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="modulepreload" href="/characters.js" />
+    <link rel="modulepreload" href="/arena.js" />
+    <link rel="modulepreload" href="/library.js" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="jump" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top-inner">
+        <a class="home" href="/" data-page="matchups" aria-label="Versus Lab home"
+          ><img src="/art/masthead.webp" alt="Versus Lab" fetchpriority="high"
+        /></a>
+        <nav aria-label="Main navigation">
+          <a href="/" data-page="matchups"><img src="/art/icons/fists.webp" alt="" />Matchups</a>
+          <a href="/?view=characters" data-page="characters"
+            ><img src="/art/icons/cards.webp" alt="" />Characters</a
+          >
+          <a href="/?view=rankings" data-page="rankings"
+            ><img src="/art/icons/trophy.webp" alt="" />Rankings</a
+          >
+        </nav>
+        <button type="button" data-action="guide" class="how">
+          <img src="/art/icons/help.webp" alt="" />How it works
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript
+        ><p class="notice">Turn on JavaScript to browse the roster and vote on a matchup.</p></noscript
+      >
+    </main>
+    <footer>
+      <div>
+        <a class="seal" href="/" data-page="matchups" aria-label="Versus Lab home"
+          ><img src="/art/vl.webp" alt="" />Versus Lab</a
+        >
+        <p>
+          Independent fan project. Unaffiliated with Marvel or DC. Characters belong to their respective
+          owners.
+        </p>
+        <button type="button" data-action="guide">How it works</button>
+      </div>
+    </footer>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="status" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

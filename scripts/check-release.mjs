@@ -1,0 +1,79 @@
+// Exercise the packaged Worker, with an isolated in-memory database.
+// The validator runs without an HTTP listener or an external service.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import app from '../dist/server/index.js'
+import { entries, typeOf } from './assets.mjs'
+import { openDatabase } from './sqlite.mjs'
+import { roster, portrait } from '../public/characters.js'
+
+const url = 'https://app.example'
+const DB = openDatabase()
+const manifest = await entries()
+const get = (path) => app.fetch(new Request(url + path), { DB })
+assert.deepEqual(
+  JSON.parse(await readFile('dist/.openai/hosting.json', 'utf8')),
+  JSON.parse(await readFile('.openai/hosting.json', 'utf8'))
+)
+assert.deepEqual(
+  await readFile('dist/drizzle/0000_ballots.sql'),
+  await readFile('drizzle/0000_ballots.sql')
+)
+assert.equal((await get('/?a=storm&b=thor')).status, 200)
+for (const c of roster) assert.ok(Object.hasOwn(manifest, portrait(c)))
+for (const [key, path] of Object.entries(manifest)) {
+  const r = await get(key)
+  assert.equal(r.status, 200, key)
+  assert.equal(r.headers.get('content-type'), typeOf(path))
+  const original = await readFile(path)
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(original), 'File mismatch ' + key)
+  if (path.endsWith('.js') || path.endsWith('.html')) {
+    const text = original.toString()
+    assert.doesNotMatch(text, /const strengths|function forecast|revisedOrder|INSERT INTO ballots/)
+    for (const m of text.matchAll(
+      /(?:src="|href="|from ')([./][a-z0-9_\-./]+\.(?:js|css|woff2|webp|png))["']/gi
+    )) {
+      const file = new URL(m[1], url).pathname
+      assert.ok(Object.hasOwn(manifest, file), file + ' is missing')
+    }
+  }
+}
+for (const path of [
+  '/.openai/hosting.json',
+  '/worker/predict.js',
+  '/worker/strengths.js',
+  '/.sites-runtime/development.sqlite',
+  '/drizzle/0000_ballots.sql',
+  '/server/index.js',
+  '/.git/config',
+  '/package.json',
+  '/constructor',
+  '/__proto__',
+]) {
+  assert.equal((await get(path)).status, 404, path)
+}
+async function play(id, choice) {
+  const request = new Request(url + (choice ? '/api/vote' : '/api/match'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'oai-authenticated-user-id': id, Origin: url },
+    body: JSON.stringify({ a: 1, b: 2, arena: 'neutral', prep: 'none', choice }),
+  })
+  const r = await app.fetch(request, { DB })
+  assert.equal(r.status, 200)
+  return r.json()
+}
+assert.deepEqual(await play('one'), { voted: false })
+const mine = await play('one', 2)
+assert.equal(mine.choice, 2)
+assert.deepEqual(mine.others, { 1: 0, 2: 0 })
+assert.equal(mine.ai.winner, 1)
+assert.ok(mine.ai.reason)
+assert.deepEqual(await play('two'), { voted: false })
+assert.deepEqual((await play('two', 1)).others, { 1: 0, 2: 1 })
+assert.deepEqual((await play('one')).others, { 1: 1, 2: 0 })
+DB.close()
+console.log(
+  'Verified ' +
+    Object.keys(manifest).length +
+    ' files byte for byte, private routes, migration and two readers.'
+)

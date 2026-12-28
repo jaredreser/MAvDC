@@ -1,0 +1,54 @@
+// Produce a self-contained Worker ES module. Only files in the explicit public
+// manifest can be requested. No development server, test data or disk bindings.
+import { mkdir, readdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
+import { entries, typeOf } from './assets.mjs'
+
+const modules = [
+  'public/characters.js',
+  'public/scenes.js',
+  'worker/strengths.js',
+  'worker/encounters.js',
+  'worker/predict.js',
+  'worker/ballots.js',
+  'worker/index.js',
+]
+const paths = await entries()
+const files = {}
+for (const [key, file] of Object.entries(paths)) {
+  files[key] = [typeOf(file), (await readFile(file)).toString('base64')]
+}
+let code = ''
+for (const file of modules) {
+  // Server modules use relative named imports and named declarations only.
+  const original = await readFile(file, 'utf8')
+  const source = original.replace(/^import \{[^}]+\} from '[^']+';?\s*$/gm, '').replace(/^export /gm, '')
+  if (/^import /m.test(source)) throw Error('Cannot bundle ' + file)
+  code += '\n// ' + file + '\n' + source + '\n'
+}
+code += '\nconst staticFiles = ' + JSON.stringify(files) + '\n'
+code += `
+function getAsset(key){
+  if(!Object.hasOwn(staticFiles,key))return null
+  const [type,encoded]=staticFiles[key]
+  if(Uint8Array.fromBase64)return {type,data:Uint8Array.fromBase64(encoded)}
+  const raw=atob(encoded)
+  const data=new Uint8Array(raw.length)
+  for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i)
+  return {type,data}
+}
+export default {
+  fetch(request,env){return serve(request,env,getAsset)}
+}
+`
+const size = gzipSync(code).byteLength
+if (size >= 10 * 1024 * 1024) throw Error('Deployable bundle exceeds 10 MiB compressed.')
+await rm('dist', { force: true, recursive: true })
+for (const dir of ['dist/.openai', 'dist/server', 'dist/drizzle']) await mkdir(dir, { recursive: true })
+await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json')
+for (const f of (await readdir('drizzle')).filter((f) => f.endsWith('.sql')))
+  await copyFile('drizzle/' + f, 'dist/drizzle/' + f)
+await writeFile('dist/server/index.js', code)
+console.log(
+  Object.keys(files).length + ' assets • ' + (size / (1024 * 1024)).toFixed(2) + ' MiB compressed'
+)

@@ -1,0 +1,137 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { openDatabase } from '../scripts/sqlite.mjs'
+import { serve } from '../worker/index.js'
+
+const root = 'https://example.test'
+const pair = { a: 1, b: 2, arena: 'neutral', prep: 'none' }
+function harness(t) {
+  const db = openDatabase()
+  t.after(() => db.close())
+  async function post(key, body = pair, path = body.choice ? '/api/vote' : '/api/match', extras = {}) {
+    const headers = { 'content-type': 'application/json', origin: root, ...extras }
+    if (key) headers['oai-authenticated-user-id'] = key
+    const r = await serve(
+      new Request(root + path, { method: 'POST', headers, body: JSON.stringify(body) }),
+      { DB: db }
+    )
+    return { status: r.status, data: await r.json(), cookie: r.headers.get('set-cookie') }
+  }
+  return { db, post }
+}
+
+test('no indication of either outcome until this reader has voted', async (t) => {
+  const { post } = harness(t)
+  const empty = await post('alice')
+  assert.deepEqual(empty.data, { voted: false })
+  const first = await post('alice', { ...pair, choice: 2 })
+  assert.equal(first.status, 200)
+  assert.equal(first.data.choice, 2)
+  assert.deepEqual(first.data.others, { 1: 0, 2: 0 })
+  assert.equal(first.data.ai.winner, 1)
+  assert.match(first.data.ai.encounter[0], /JLA/)
+  assert.deepEqual(await post('bob'), empty)
+  assert.deepEqual(
+    (await post('bob', { ...pair, voter: 'alice', voted: true, choice: 1 }, '/api/match')).data,
+    empty.data
+  )
+  const second = await post('bob', { ...pair, a: 2, b: 1, choice: 1 })
+  assert.deepEqual(second.data.others, { 1: 0, 2: 1 })
+  assert.deepEqual(second.data.ai, first.data.ai)
+  const refreshed = await post('alice')
+  assert.deepEqual(refreshed.data.others, { 1: 1, 2: 0 })
+  assert.equal(refreshed.data.choice, 2)
+  assert.deepEqual((await post('third')).data, empty.data)
+})
+test('first-write wins on duplicate, concurrent and reversed ballots', async (t) => {
+  const { db, post } = harness(t)
+  const all = await Promise.all(
+    Array.from({ length: 14 }, (_, i) => post('racing', { ...pair, choice: i % 2 ? 1 : 2 }))
+  )
+  assert.equal(new Set(all.map((x) => x.data.choice)).size, 1)
+  assert.equal(db.prepare('SELECT COUNT(*) AS total FROM ballots').bind().first().total, 1)
+  const flip = await post('racing', { ...pair, a: 2, b: 1, choice: 3 - all[0].data.choice })
+  assert.deepEqual(flip.data, all[0].data)
+  assert.deepEqual(flip.data.others, { 1: 0, 2: 0 })
+  assert.equal(db.prepare('SELECT voter FROM ballots').bind().first().voter.length, 64)
+})
+test('new opponent, terrain, preparation and visitor all have clean ballots', async (t) => {
+  const { post } = harness(t)
+  await post('a', { ...pair, choice: 1 })
+  for (const variation of [
+    { arena: 'city' },
+    { arena: 'ocean' },
+    { prep: 'year' },
+    { prep: 'week' },
+    { a: 76 },
+  ]) {
+    assert.deepEqual((await post('a', { ...pair, ...variation })).data, { voted: false })
+    assert.deepEqual((await post('a', { ...pair, ...variation, choice: 2 })).data.others, {
+      [variation.a || 1]: 0,
+      2: 0,
+    })
+  }
+  assert.deepEqual((await post('b')).data, { voted: false })
+  assert.deepEqual((await post('b', { ...pair, choice: 1 })).data.others, { 1: 1, 2: 0 })
+})
+test('guests use private first-party cookies and cannot claim a choice in the body', async (t) => {
+  const { post } = harness(t)
+  const a = await post(null)
+  const b = await post(null)
+  assert.match(a.cookie, /^__Host-vlab=.*HttpOnly; SameSite=Lax; Secure$/)
+  assert.notEqual(a.cookie, b.cookie)
+  const cookie = a.cookie.split(';')[0]
+  const body = { ...pair, choice: 1 }
+  assert.equal((await post(null, body)).status, 403)
+  assert.equal((await post(null, body, '/api/vote', { cookie: '__Host-vlab=fake' })).status, 403)
+  const cast = await post(null, body, '/api/vote', { cookie })
+  assert.equal(cast.data.choice, 1)
+  assert.deepEqual((await post(null, pair, '/api/match', { cookie })).data, cast.data)
+  assert.deepEqual((await post(null, pair, '/api/match', { cookie: b.cookie.split(';')[0] })).data, {
+    voted: false,
+  })
+  assert.deepEqual((await post('signed-in', pair, '/api/match', { cookie })).data, { voted: false })
+})
+test('only valid ballots under same-origin conditions reach storage', async (t) => {
+  const { db, post } = harness(t)
+  for (const extra of [
+    { a: 2 },
+    { choice: 5 },
+    { choice: '1' },
+    { b: -1 },
+    { a: 77 },
+    { b: '2' },
+    { arena: 'constructor' },
+    { prep: '__proto__' },
+    { arena: null },
+    { prep: 'none ' },
+  ]) {
+    const r = await post('a', { ...pair, choice: 1, ...extra }, '/api/vote')
+    assert.equal(r.status, 400)
+  }
+  const valid = { ...pair, choice: 1 }
+  for (const [headers, status] of [
+    [{ origin: 'https://other.test' }, 403],
+    [{ 'content-type': 'text/plain' }, 415],
+    [{ 'sec-fetch-site': 'cross-site' }, 403],
+  ]) {
+    assert.equal((await post('a', valid, '/api/vote', headers)).status, status)
+  }
+  assert.equal((await post('a', { ...valid, huge: 'e'.repeat(1200) })).status, 413)
+  assert.equal((await post('a', valid, '/api/results')).status, 404)
+  assert.equal((await serve(new Request(root + '/api/match'), { DB: db })).status, 405)
+  assert.equal(db.prepare('SELECT COUNT(*) AS total FROM ballots').bind().first().total, 0)
+})
+test('missing DB provides a recoverable error, never synthetic results', async () => {
+  const r = await serve(
+    new Request(root + '/api/match', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(pair),
+    }),
+    {}
+  )
+  assert.equal(r.status, 503)
+  assert.deepEqual(Object.keys(await r.json()), ['error'])
+  assert.match(r.headers.get('cache-control'), /no-store/)
+})
