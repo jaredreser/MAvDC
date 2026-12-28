@@ -158,7 +158,7 @@ export function teamFile(t, scene = baseScene) {
       <header class="squad-title">
         ${head(t, true)}<div><h3>${nameplate(t)}</h3>
         <p class="squad-sub">${t.publisher} · ${t.era}</p>
-        <p class="file-rank">#${rank} in team power · ${power} / 100</p></div>
+        <p class="file-rank">#${rank} in team power · <span>${power} / 100</span></p></div>
       </header>
       <div class="story">
         <h3>Who fights</h3><p>${t.scope}</p>

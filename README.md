@@ -93,6 +93,7 @@ The matchup share URL contains only the two public slugs and conditions. The API
 ## Architecture
 
 - `public/` contains the interface, 256 illustrated profiles, a three-color palette and seven ratings per profile and the responsive art. The original 36 are available as a gallery filter. Each portrayal has a short biography, powers, a suggested issue and a reference link.
+- The build assigns one revision to the browser modules. Relative imports use that revision throughout. A server with a different release refuses a mismatched script, and the startup page can reload once before showing a manual retry link. No ballot is retried by the loader.
 - `worker/` holds the API, the prediction logic, reading notes and fitted weights. Only the allowlisted public assets are served by the Worker.
 - `drizzle/` holds the schema migration. The hosted runtime expects a D1 binding named `DB`. Sites applies migrations on deployment. Other Worker hosts need to apply the migration before serving requests and provide the same binding. Only trust the identity header behind a platform that strips client-supplied copies.
 - `scripts/` contains the build, validation and local SQLite adapter. The local server strips all hosted identity headers.

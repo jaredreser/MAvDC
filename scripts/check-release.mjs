@@ -17,6 +17,13 @@ assert.deepEqual(
 )
 assert.deepEqual(await readFile('dist/drizzle/0000_ballots.sql'), await readFile('drizzle/0000_ballots.sql'))
 assert.equal((await get('/?a=storm&b=thor')).status, 200)
+const html = await (await get('/')).text()
+const revision = html.match(/href="\/client\/([0-9a-f]{16})\/app\.js" id="entry"/)?.[1]
+assert.ok(revision, 'The release is missing a versioned entry')
+const oldScript = await get('/client/stale/ui.js')
+assert.equal(oldScript.status, 409)
+assert.equal(oldScript.headers.get('cache-control'), 'no-store')
+assert.equal((await get('/client/' + revision + '/team-predict.js')).status, 404)
 for (const c of roster) {
   const file = manifest[portrait(c)]
   assert.ok(file)
@@ -30,14 +37,23 @@ for (const [key, path] of Object.entries(manifest)) {
   assert.equal(r.status, 200, key)
   assert.equal(r.headers.get('content-type'), typeOf(path))
   const original = await readFile(path)
-  assert.ok(Buffer.from(await r.arrayBuffer()).equals(original), 'File mismatch ' + key)
+  const expected = path.endsWith('.html')
+    ? Buffer.from(original.toString().replaceAll('/client/dev/', '/client/' + revision + '/'))
+    : original
+  if (path.endsWith('.js')) {
+    const module = await get('/client/' + revision + key)
+    assert.equal(module.status, 200)
+    assert.match(module.headers.get('cache-control'), /immutable/)
+    assert.ok(Buffer.from(await module.arrayBuffer()).equals(original), 'Versioned file mismatch ' + key)
+  }
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(expected), 'File mismatch ' + key)
   if (path.endsWith('.js') || path.endsWith('.html')) {
     const text = original.toString()
     assert.doesNotMatch(text, /const strengths|function forecast|revisedOrder|INSERT INTO ballots/)
     for (const m of text.matchAll(
       /(?:src="|href="|from ')([./][a-z0-9_\-./]+\.(?:js|css|woff2|webp|avif|png))["']/gi
     )) {
-      const file = new URL(m[1], url).pathname
+      const file = new URL(m[1], url).pathname.replace('/client/dev/', '/')
       assert.ok(Object.hasOwn(manifest, file), file + ' is missing')
     }
   }

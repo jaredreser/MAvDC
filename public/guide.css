@@ -6,6 +6,7 @@
   background: white;
 }
 .guide-index button {
+  text-align: center;
   display: block;
   padding: 0.64rem 0.35rem;
   min-height: 46px;

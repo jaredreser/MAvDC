@@ -28,13 +28,15 @@
     <link rel="stylesheet" href="/quiz.css" />
     <link rel="stylesheet" href="/lab.css" />
     <link rel="stylesheet" href="/guide.css" />
-    <link rel="modulepreload" href="/characters.js" />
-    <link rel="modulepreload" href="/arena.js" />
-    <link rel="modulepreload" href="/library.js" />
-    <link rel="modulepreload" href="/teams.js" />
-    <link rel="modulepreload" href="/charts.js" />
-    <link rel="modulepreload" href="/counterparts.js" />
-    <script type="module" src="/app.js"></script>
+    <link rel="modulepreload" href="/client/dev/app.js" id="entry" />
+    <link rel="modulepreload" href="/client/dev/team-data.js" />
+    <link rel="modulepreload" href="/client/dev/characters.js" />
+    <link rel="modulepreload" href="/client/dev/arena.js" />
+    <link rel="modulepreload" href="/client/dev/library.js" />
+    <link rel="modulepreload" href="/client/dev/teams.js" />
+    <link rel="modulepreload" href="/client/dev/charts.js" />
+    <link rel="modulepreload" href="/client/dev/counterparts.js" />
+    <script type="module" src="/boot.js"></script>
   </head>
   <body>
     <a class="jump" href="#main">Skip to content</a>
@@ -72,6 +74,11 @@
       </div>
     </header>
     <main id="main" tabindex="-1">
+      <section class="boot" id="boot" aria-live="polite">
+        <img src="/art/vs.webp?v=6" alt="" width="86" height="86" />
+        <h1>Loading Versus Lab…</h1>
+        <p>If the page stalls, <a href="">try again</a>.</p>
+      </section>
       <noscript
         ><p class="notice">
           Turn on JavaScript to play the face quiz, browse the roster and vote on a matchup.

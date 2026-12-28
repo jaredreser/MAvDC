@@ -2482,3 +2482,22 @@ legend {
     justify-items: center;
   }
 }
+
+/* Leave a usable retry link even if the initial module fails to arrive. */
+.boot {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: clamp(3rem, 12vh, 9rem) 1rem;
+}
+.boot h1 {
+  font: 400 clamp(1.8rem, 4vw, 3.1rem)/1.05 var(--display);
+  letter-spacing: 0.025em;
+}
+.boot a {color:#063d9a;text-decoration:underline;text-underline-offset:3px}
+.boot p {animation: reveal-retry .1s 3s both}
+@keyframes reveal-retry {
+  0% {opacity:0}
+  100% {opacity:1}
+}

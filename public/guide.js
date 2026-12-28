@@ -40,7 +40,7 @@ export function guide() {
     [
       'scene',
       'Set the scene',
-      'Use the dial to set the location and how much time each side has to prepare.',
+      'Tap the location below the cards to change the arena or give both sides time to plan.',
     ],
     [
       'vote',

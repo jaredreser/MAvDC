@@ -57,6 +57,7 @@ const queries = {
   teams: teamFilters(),
   counterparts: pairFilter(),
 }
+let pageTitle = document.title
 let lastSolo = openingMatch
 let lastTeams = teams.slice(0, 2)
 function fromLocation() {
@@ -85,7 +86,8 @@ function announce(message) {
     status.textContent = ''
   }, 3400)
 }
-function openDialog(kind, content) {
+function openDialog(kind, content, title) {
+  document.title = title ? title + ' · Versus Lab' : pageTitle
   dialog.className = kind
   dialog.innerHTML = content
   if (!dialog.open) dialog.showModal()
@@ -98,6 +100,7 @@ function closeDialog() {
 }
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
+    document.title = pageTitle
     const url = new URL(location.href)
     if (url.searchParams.get('view') === 'story') history.replaceState(history.state, '', '/')
     else if (page === 'teams' && url.searchParams.has('team')) {
@@ -187,7 +190,8 @@ function showPage(scroll = true) {
     counterparts: 'Comic counterparts',
     quiz: 'Name That Face!',
   }
-  document.title = labels[page] + ' · Versus Lab'
+  pageTitle = labels[page] + ' · Versus Lab'
+  document.title = pageTitle
   if (page === 'quiz') {
     const requested = params.get('round')
     if (!round || (parseDeal(requested) && round.code !== requested)) round = readRound(requested)
@@ -208,10 +212,10 @@ function showPage(scroll = true) {
   }
   if (scroll) moveTop()
   if (view === 'story') {
-    openDialog('guide', originStory())
+    openDialog('guide', originStory(), 'The Blackman-Reser Bridge')
   } else if (page === 'teams') {
     const team = findSlug(params.get('team'))
-    if (isTeam(team)) openDialog('file', teamFile(team, match.scene))
+    if (isTeam(team)) openDialog('file', teamFile(team, match.scene), team.name + ' · Team profile')
   }
 }
 function navigate(url) {
@@ -573,7 +577,7 @@ document.addEventListener('click', (event) => {
       openDialog('guide', guide())
       break
     case 'origin':
-      openDialog('guide', originStory())
+      openDialog('guide', originStory(), 'The Blackman-Reser Bridge')
       break
     case 'share-story':
       shareLink({
@@ -611,7 +615,8 @@ document.addEventListener('click', (event) => {
         'file',
         isTeam(c)
           ? teamFile(c, match.scene)
-          : profile(c, match.scene, teamLookup.get(Number(target.dataset.team)))
+          : profile(c, match.scene, teamLookup.get(Number(target.dataset.team))),
+        isTeam(c) ? c.name + ' · Team profile' : c.name
       )
       break
     case 'pair-info':

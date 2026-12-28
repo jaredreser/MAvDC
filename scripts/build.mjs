@@ -1,6 +1,7 @@
 // Produce a self-contained Worker ES module. Only files in the explicit public
 // manifest can be requested. No development server, test data or disk bindings.
 import { mkdir, readdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { entries, typeOf } from './assets.mjs'
 
@@ -22,6 +23,11 @@ const files = {}
 for (const [key, file] of Object.entries(paths)) {
   files[key] = [typeOf(file), (await readFile(file)).toString('base64')]
 }
+// One revision for the complete set of browser modules. No copied bundles.
+const clientRevision = createHash('sha256')
+  .update(JSON.stringify(Object.entries(files).filter(([key]) => key.endsWith('.js'))))
+  .digest('hex')
+  .slice(0, 16)
 let code = ''
 for (const file of modules) {
   // Server modules use relative named imports and named declarations only.
@@ -42,7 +48,7 @@ function getAsset(key){
   return {type,data}
 }
 export default {
-  fetch(request,env){return serve(request,env,getAsset)}
+  fetch(request,env){return serve(request,env,getAsset,"${clientRevision}")}
 }
 `
 const size = gzipSync(code).byteLength
@@ -53,6 +59,4 @@ await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json')
 for (const f of (await readdir('drizzle')).filter((f) => f.endsWith('.sql')))
   await copyFile('drizzle/' + f, 'dist/drizzle/' + f)
 await writeFile('dist/server/index.js', code)
-console.log(
-  Object.keys(files).length + ' assets • ' + (size / (1024 * 1024)).toFixed(2) + ' MiB compressed'
-)
+console.log(Object.keys(files).length + ' assets • ' + (size / (1024 * 1024)).toFixed(2) + ' MiB compressed')

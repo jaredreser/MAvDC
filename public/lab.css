@@ -271,6 +271,9 @@
 .squad-title .squad-sub {
   margin-bottom: 0.5rem;
 }
+.file-rank span {
+  white-space: nowrap;
+}
 .file-rank {
   font: 700 1.13rem/1.16 var(--narrow);
   color: #143f99;
