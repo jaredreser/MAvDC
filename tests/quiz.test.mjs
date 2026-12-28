@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { roster, lookup } from '../public/characters.js'
-import { cast, deal, lineup, nextDeal, parseDeal, quizName, roundSize } from '../public/quiz-deck.js'
+import { lookup } from '../public/characters.js'
+import { roster, cast, deal, lineup, nextDeal, parseDeal, quizName, roundSize } from '../public/quiz-deck.js'
 import { faceDescriptions } from '../public/quiz-descriptions.js'
 import {
   advance,
@@ -20,10 +20,11 @@ const sample = 'jjebsm-1'
 const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 const decoys = cast.flatMap(([, invented]) => invented)
 const names = new Set(roster.map(quizName))
-const allNames = new Set(roster.flatMap((c) => [c.name, c.identity, ...(c.aliases || [])]).map(normalize))
+const allNames = new Set([...lookup.values()].flatMap((c) => [c.name, c.identity, ...(c.aliases || [])]).map(normalize))
 const aliases = (c) => new Set([c.name, c.identity, ...(c.aliases || [])].map(normalize))
 
 test('every portrait has decoys, descriptive alt text and a safe, distinct answer', () => {
+  assert.equal(roster.length, 256)
   assert.equal(Object.keys(faceDescriptions).length, roster.length)
   assert.equal(new Set(Object.values(faceDescriptions)).size, roster.length)
   assert.ok(decoys.length >= roster.length)
@@ -33,7 +34,7 @@ test('every portrait has decoys, descriptive alt text and a safe, distinct answe
     assert.doesNotMatch(madeUp, /[<>"&]/)
   }
   const ids = new Set(cast.flatMap(([group]) => group))
-  assert.deepEqual(ids, new Set(lookup.keys()))
+  assert.deepEqual(ids, new Set(roster.map((c) => c.id)))
   for (const c of roster) {
     const description = faceDescriptions[c.id]
     assert.ok(description.length >= 32, c.name)
@@ -75,7 +76,7 @@ test('share codes reproduce both questions and choices, a full series covers the
       }
       code = nextDeal(code)
     }
-    assert.deepEqual(seen, new Set(lookup.keys()))
+    assert.deepEqual(seen, new Set(roster.map((c) => c.id)))
     assert.equal(parseDeal(code).hand, 0)
   }
 })

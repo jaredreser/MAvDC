@@ -7,7 +7,7 @@ import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
 import { openingMatch, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
 import { guide, originStory } from './guide.js'
-import { library, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
+import { library, editions, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 import {
   advance,
   faceURL,
@@ -128,6 +128,8 @@ function viewURL(target, publisher, order) {
   const { a, b, scene } = match
   const url = new URL(matchURL(a, b, scene), location.href)
   url.searchParams.set('view', target)
+  if (target === 'characters' && queries.characters.edition !== 'all')
+    url.searchParams.set('edition', queries.characters.edition)
   if (target === 'teams' && order === 'wins') url.searchParams.set('by', 'wins')
   if (target === 'rankings') {
     url.searchParams.set('publisher', publisher.toLowerCase())
@@ -173,6 +175,11 @@ function showPage(scroll = true) {
   if (page !== 'quiz' || !match) {
     match = fromLocation()
     if (isTeam(match.a)) lastTeams = [match.a, match.b]
+  }
+  if (page === 'characters') {
+    const edition = params.get('edition')
+    const selection = Object.hasOwn(editions, edition) ? edition : 'all'
+    if (selection !== queries.characters.edition) queries.characters = { ...filters(), edition: selection }
   }
   if (page === 'teams') queries.teams.order = params.get('by') === 'wins' ? 'wins' : 'power'
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
@@ -379,7 +386,7 @@ function updateFilters(target, reset = false) {
   if (inDialog) renderChoices()
   else {
     fillMain()
-    if (target.name === 'order') refreshViewURL()
+    if (target.name === 'order' || (page === 'characters' && (target.name === 'edition' || reset))) refreshViewURL()
   }
 }
 function updateConditions(scene) {
@@ -572,6 +579,7 @@ document.addEventListener('click', (event) => {
     if (pending !== 'vote') {
       if (target.dataset.page === 'rankings' || target.closest('.chart-jump'))
         queries.rankings = filters(target.dataset.publisher || 'Marvel')
+      if (target.classList.contains('new-link')) queries.characters = filters()
       navigate(target.href)
     }
     return

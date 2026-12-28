@@ -1,7 +1,8 @@
 /* Three existing face studies, always visible even when the phone is narrow. */
 .quiz-promo {
   color: white;
-  background: #061831 url('/art/blueprint.webp') center 47% / cover no-repeat;
+  background: #082449;
+  border-top: 2px solid #245374;
   border-bottom: 3px solid var(--ink);
 }
 .quiz-promo a {
@@ -73,7 +74,6 @@ main:has(.quiz-stage) {
   isolation: isolate;
   padding: clamp(18px, 2.7svh, 35px) 0 clamp(36px, 6svh, 72px);
   text-align: center;
-  background: #f8fbff url('/art/backdrop.webp?v=6') center bottom / 100% 100% no-repeat;
 }
 .quiz-stage .headline {
   font-size: clamp(3.4rem, min(8.5vw, 9.2svh), 6rem);
@@ -433,7 +433,6 @@ main:has(.quiz-stage) {
     --square: clamp(165px, min(59vw, 30svh), 286px);
     gap: 10px;
     padding: 12px 0 36px;
-    background-image: url('/art/phone.webp?v=6');
   }
   .quiz-stage .headline {
     font-size: clamp(2.1rem, 10.8vw, 4rem);

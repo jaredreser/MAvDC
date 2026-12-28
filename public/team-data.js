@@ -85,7 +85,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#36135E', '#FFE548', '#0DC7FD'],
     era: 'The New Teen Titans · 1984–85',
-    faces: [19, 35, 25, 29],
+    faces: [19, 35, 25, 301, 284, 29],
     stats: [7, 7, 8, 6, 9, 7],
     terrain: {
       neutral: 0,
@@ -123,7 +123,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#FFD42D', '#102D73', '#D40D30'],
     era: 'Blue and Gold · 1991',
-    faces: [4, 8, 10, 156, 214],
+    faces: [261, 8, 10, 267, 270, 4, 156, 268, 214],
     stats: [8, 8, 9, 9, 10, 9],
     terrain: {
       neutral: 0,
@@ -137,7 +137,7 @@ export const teamData = [
     setup:
       'Danger Room drills let the Blue and Gold teams practice swapping roles when an opponent shuts down one power.',
     scope:
-      'Cyclops leads Wolverine, Rogue, Gambit, Beast and Psylocke. Storm commands Jean Grey, Iceman, Colossus and Archangel, with Forge and Banshee joining the rescue.',
+      'Cyclops leads Wolverine, Rogue, Gambit, Beast and Betsy Braddock as Psylocke. Storm commands Jean Grey, Iceman, Colossus and Archangel, with Forge and Banshee joining the rescue.',
     feat: 'Storm’s squad infiltrated Asteroid M to rescue Professor X and the Blue team. Both groups escaped as Magneto held off a plasma cannon.',
     limit:
       'When the Blue team fell under enemy control, their rescuers had to fight friends as well as foes.',
@@ -239,7 +239,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#431872', '#AFFF92', '#05804D'],
     era: 'The Totality · 2018',
-    faces: [43, 117, 155, 248],
+    faces: [43, 282, 288, 117, 155, 248],
     stats: [8, 7, 9, 7, 6, 10],
     terrain: {
       neutral: 0,
@@ -354,7 +354,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#181821', '#FFFFFF', '#DF203A'],
     era: 'Daredevil’s street team · 2001',
-    faces: [20, 22, 206, 207],
+    faces: [20, 22, 206, 279, 207],
     stats: [4, 5, 5, 5, 7, 7],
     terrain: {
       neutral: 0,
@@ -622,7 +622,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#281831', '#FFBEDC', '#ED265A'],
     era: 'Task Force X · 2011',
-    faces: [45],
+    faces: [298, 45],
     stats: [4, 5, 4, 5, 4, 8],
     terrain: {
       neutral: 0,
@@ -815,7 +815,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#0061bb', '#ffffff', '#83deff'],
     era: 'The Galactus Trilogy · 1966',
-    faces: [],
+    faces: [257, 258, 259, 260],
     stats: [7, 8, 8, 5, 10, 10],
     terrain: {
       neutral: 0,
@@ -892,7 +892,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#171b54', '#f6cd48', '#e21c46'],
     era: 'The Knowhere team · 2008',
-    faces: [138],
+    faces: [274, 275, 278, 276, 138, 277],
     stats: [7, 7, 8, 7, 8, 8],
     terrain: {
       neutral: 0,
@@ -969,7 +969,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#073341', '#ffd451', '#1bcabd'],
     era: 'The first incursions · 2013',
-    faces: [16, 26, 30, 152, 188, 14],
+    faces: [16, 26, 257, 30, 152, 188, 270, 14],
     stats: [9, 8, 9, 7, 5, 10],
     terrain: {
       neutral: 0,
@@ -1200,7 +1200,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#19284f', '#ffe530', '#cf1e31'],
     era: 'Red Hulk’s unit · 2012–13',
-    faces: [192, 24, 254],
+    faces: [192, 24, 254, 265],
     stats: [7, 6, 5, 5, 4, 7],
     terrain: {
       neutral: 0,
@@ -1280,7 +1280,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#182c61', '#ffffff', '#ff9e10'],
     era: 'Original Watch · 1992',
-    faces: [138],
+    faces: [138, 275, 278],
     stats: [9, 8, 10, 6, 7, 8],
     terrain: {
       neutral: 0,

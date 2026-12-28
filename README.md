@@ -20,7 +20,7 @@ Open the URL printed by the development server. Local ballots persist in the ign
 npm run verify
 ```
 
-This runs the tests, produces a self-contained ES module and validates its public routes, assets and two independent readers against an in-memory database. The tests cover all 293,760 individual matchups and 7,020 team matchups across nine scenarios in both directions. The ranking tests recompute each league from the prediction functions and compare every row with the shipped totals.
+This runs the tests, produces a self-contained ES module and validates its public routes, assets and two independent readers against an in-memory database. The tests cover all 419,985 individual matchups and 7,020 team matchups across nine scenarios in both directions. The ranking tests recompute each league from the prediction functions and compare every row with the shipped totals.
 
 | Command               | Purpose                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------- |
@@ -32,12 +32,12 @@ This runs the tests, produces a self-contained ES module and validates its publi
 
 ## Face quiz
 
-Open `/?view=quiz` or select **Face quiz** in the masthead. Each round deals ten portraits with five from each publisher. A question offers one correct answer, two related roster names and a name invented for this quiz. Pick with the mouse, tap or focus a choice and press A through D. The first guess locks the question. The recap links to the ten profile pages.
+Open `/?view=quiz` or select **Face quiz** in the masthead. The original deck stays fixed at 256 to preserve shared rounds and saved answers. Each round deals ten portraits with five from each publisher. A question offers one correct answer, two related roster names and a name invented for this quiz. Pick with the mouse, tap or focus a choice and press A through D. The first guess locks the question. The recap links to the ten profile pages.
 
 - The link from **Share round** carries a six-character series ID and a round number. These determine the faces, distractors and answer order. Guesses stay in tab-scoped session storage when it is available. Playing and scoring require no account, database access or ballot requests.
 - **Play again** advances through the series. The first 25 rounds show 250 different portraits. Round 26 includes the remaining six. The two eras of Carol Danvers are identified by her name and appear in different rounds.
 - Public portrait IDs map to `/faces/{id}.avif` in the quiz. This keeps the answer out of image filenames in the interface. Descriptions for screen readers cover only visible details. The answer logic runs in the browser and is intended for casual play.
-- The quiz tests cover roster reach, name collisions, deterministic sharing, answer locking, persistence and scoring. The release check compares all 256 numbered portrait responses to the original files.
+- The quiz tests cover roster reach, name collisions, deterministic sharing, answer locking, persistence and scoring. The release check compares all 306 numbered portrait responses to the original files.
 
 ## Browse profiles and rankings
 
@@ -47,19 +47,19 @@ Both sides’ ratings and their unweighted sums stay visible before and after th
 
 The question mark opens the illustrated field guide. The [origin comic](https://versus-lab.scalykiwi8.chatgpt.site/?view=story) adapts Jared Reser’s unfilmed 2015 script with Andrew Blackman. In the story, the inventors observe 50 matchups 100 times each across 332 universes. The 32 panel records in `public/comic-pages.js` supply both the speech balloons and the readable transcript. The [print edition](editions/Versus-Lab-Issue-1.pdf) is separate from the Worker bundle.
 
-The separate publisher charts live at `/?view=rankings&publisher=marvel` and `/?view=rankings&publisher=dc`. Each entry faces the other 127 in its own field. Rank is one plus the number of competitors with more predicted wins. A tie shares a place. The movement column compares a prepared entry to its rank with no preparation at the same location. Filtering by name or role leaves the denominator and the rank unchanged.
+The separate publisher charts live at `/?view=rankings&publisher=marvel` and `/?view=rankings&publisher=dc`. Each entry faces the other 152 in its own field. Rank is one plus the number of competitors with more predicted wins. A tie shares a place. The movement column compares a prepared entry to its rank with no preparation at the same location. Filtering by name or role leaves the denominator and the rank unchanged.
 
 - `arena` accepts `neutral`, `city` or `ocean`. Both sides get the same window of preparation, set by `prep=none`, `week` or `year`. The default is an unexpected encounter on neutral ground.
 - `by` accepts `wins`, `attribute-total`, `editorial`, `strength`, `speed`, `durability`, `power`, `combat-skill`, `intelligence` or `agility`. Speed covers movement and reaction time. Agility concerns balance, evasion and changing direction. Attribute totals, individual grades and editorial values are fixed across scenarios.
 - `/?view=teams` ranks 40 teams, 20 from each publisher. The default order uses whole-team power. Add `&by=wins` for projected match records against all 39 rivals. Search roster notes and aliases or filter by publisher while retaining overall team ranks. A link such as `/?view=teams&team=quintessence` opens the profile and sources.
-- `/?view=counterparts` pairs 56 cross-publisher matchups. Five have a documented creative connection. The others are editorial comparisons based on abilities, roles or themes. Named sources are linked in the cards. Both sides have specific arguments that are revealed only after voting.
+- `/?view=counterparts` pairs 64 cross-publisher matchups. Five have a documented creative connection. The others are editorial comparisons based on abilities, roles or themes. Named sources are linked in the cards. Both sides have specific arguments that are revealed only after voting.
 - `/?view=characters` is an unranked gallery. The **Abilities** view pairs each portrait with seven color-coded ratings. **Portraits** switches to a compact grid without clearing the filters. The opponent picker defaults to the compact view. No combined editorial list is stored in this repository or served by the site. Aggregate win totals in `public/standings.js` are indexed by stable numeric ID and computed independently within each league.
 
 Numbers identify a particular portrayal and stay fixed across changes to the rankings. The catalog includes two periods of Carol Danvers’s career, for example. Each rating and rank is an editorial judgment about the version shown. Links point to publisher pages, issue summaries and reference works about that version. Reading dates in parentheses generally identify the series, which can predate the specific issue.
 
 ## How a verdict works
 
-1. **Pairwise prior.** In `scripts/fit.mjs`, each publisher has a separate list of 128. Its editorial ranks fall into ten broad bands. The fit uses those bands to set 32,640 pairwise preferences. In the same band, two characters from different publishers start even. Characters from the same publisher get a small adjustment for the distance between their ranks. A regularized Bradley–Terry fit estimates a log strength per entry. These are opinions about the capabilities of specific portrayals. The fit has no empirical accuracy claim.
+1. **Pairwise prior.** In `scripts/fit.mjs`, each publisher has a separate list of 153. Its editorial ranks fall into ten broad bands. The fit uses those bands to set 46,665 pairwise preferences. In the same band, two characters from different publishers start even. Characters from the same publisher get a small adjustment for the distance between their ranks. A regularized Bradley–Terry fit estimates a log strength per entry. These are opinions about the capabilities of specific portrayals. The fit has no empirical accuracy claim.
 2. **Directional adjustments.** The server evaluates one side against the other in both directions. Counters, equipment, terrain and preparation change the margin. This allows asymmetric advantages that a single global score cannot represent. The seven ratings also support direct comparisons. Agility can give an advantage in a close exchange even when straight-line speed is similar.
 3. **Team forecasts.** Each entry in `public/team-data.js` covers a specific comic era, a field force, a documented action, a limitation and a reading list. Six whole-team grades reflect our assessment of that evidence. Individual portrait IDs only supply the gallery and search. Removing every portrait leaves the scores unchanged.
 4. **Explanation.** The server returns a qualitative margin, a rationale and a possible counter. Selected pairs also have a reading note about an encounter or shared story. The forecasts use a saved model and authored explanations. There is no live LLM call, external inference service or API key.
@@ -94,7 +94,7 @@ The matchup share URL contains only the two public slugs and conditions. The API
 
 ## Architecture
 
-- `public/` contains the interface, 256 illustrated profiles, a three-color palette and seven ratings per profile and the responsive art. The original 36 are available as a gallery filter. Each portrayal has a short biography, powers, a suggested issue and a reference link.
+- `public/` contains the interface, 306 illustrated profiles, a three-color palette and seven ratings per profile and the responsive art. The original 36 and the latest 50 are available as gallery filters. Open `/?view=characters&edition=recent` to see the new profiles with a suggested matchup in each file. Each portrayal has a short biography, powers, a suggested issue and a reference link.
 - The build assigns one revision to the browser modules. Relative imports use that revision throughout. A server with a different release refuses a mismatched script, and the startup page can reload once before showing a manual retry link. No ballot is retried by the loader.
 - `worker/` holds the API, the prediction logic, reading notes and fitted weights. Only the allowlisted public assets are served by the Worker.
 - `drizzle/` holds the schema migration. The hosted runtime expects a D1 binding named `DB`. Sites applies migrations on deployment. Other Worker hosts need to apply the migration before serving requests and provide the same binding. Only trust the identity header behind a platform that strips client-supplied copies.

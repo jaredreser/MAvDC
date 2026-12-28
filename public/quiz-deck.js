@@ -1,4 +1,8 @@
-import { roster, lookup } from './characters.js'
+import { roster as catalog, lookup } from './characters.js'
+
+// Series codes and saved answers must keep pointing to their original portraits.
+// Edition one is a fixed deck, independent of changes to the comparison catalog.
+export const roster = catalog.filter((c) => c.id <= 256)
 
 // Draw the other two real answers from the same publisher. These sets group
 // the existing portraits by similar features (or by role for unusual faces).

@@ -29,6 +29,7 @@ import {
   syncRules,
 } from './charts.js'
 import { related } from './counterparts.js'
+import { arrivals } from './arrivals.js'
 
 const searchIndex = new Map(
   roster.map((c) => [
@@ -44,7 +45,7 @@ const roles = {
   Antihero: 'Antiheroes',
   Cosmic: 'Cosmic beings',
 }
-const editions = { all: 'Full roster', recent: 'New arrivals', original: 'Original 36' }
+export const editions = { all: 'Full roster', recent: 'New arrivals', original: 'Original 36' }
 // This is a shelf of featured faces, independent of the rankings.
 const featuredIds = [
   1, 40, 11, 12, 3, 2, 8, 26, 4, 13, 16, 14, 28, 254, 6, 15, 201, 30, 7, 55, 56, 45, 202, 36,
@@ -53,29 +54,32 @@ function browseOrder() {
   const opening = featuredIds.map((id) => lookup.get(id))
   const rest = roster.filter((c) => !featuredIds.includes(c.id))
   const early = rest.filter((c) => c.id <= 200)
-  const arrivals = rest.filter((c) => c.id > 200)
+  // Interleave the two most recent editions so the newest cards appear throughout.
+  const recent = [...arrivals.keys()].map((id) => lookup.get(id))
+  const previous = rest.filter((c) => c.id > 200 && !arrivals.has(c.id))
+  const expansion = previous.flatMap((c, i) => (recent[i] ? [recent[i], c] : [c])).concat(recent.slice(previous.length))
   // Space later additions evenly through the remaining catalog. Filtering
   // uses this same order in both the full gallery and the opponent picker.
   let i = 0,
     j = 0
   return opening.concat(
-    rest.map((_, k) => ((k + 1) * arrivals.length >= (j + 1) * rest.length ? arrivals[j++] : early[i++]))
+    rest.map((_, k) => ((k + 1) * expansion.length >= (j + 1) * rest.length ? expansion[j++] : early[i++]))
   )
 }
 const catalog = browseOrder()
+const recentCatalog = [...arrivals.keys()].map((id) => lookup.get(id))
 
 export function filters(publisher = 'all') {
   return { search: '', publisher, role: 'all', order: 'wins', edition: 'all' }
 }
 export function filterRoster(query, skip = []) {
   const find = clean(query.search)
-  return catalog.filter(
+  return (query.edition === 'recent' ? recentCatalog : catalog).filter(
     (c) =>
       !skip.includes(c.id) &&
       (query.publisher === 'all' || query.publisher === c.publisher) &&
       (query.role === 'all' || query.role === c.role) &&
       (!(query.original || query.edition === 'original') || c.original) &&
-      (query.edition !== 'recent' || c.id > 200) &&
       (!find || searchIndex.get(c.id).includes(find))
   )
 }
@@ -105,6 +109,18 @@ function tools(f, ranking, scene) {
   ${ranking ? rankingRules(scene, f.order === 'wins') : ''}
   <div class="roster-meta"></div><div class="browse-results"></div>`
 }
+function shelfNote(edition, scene) {
+  const next = new URLSearchParams({ view: 'characters' })
+  const recent = edition === 'recent'
+  if (!recent) next.set('edition', 'recent')
+  if (scene.arena !== 'neutral') next.set('arena', scene.arena)
+  if (scene.prep !== 'none') next.set('prep', scene.prep)
+  const lead = recent
+    ? arrivals.size + ' new arrivals, starting with the Fantastic Four.'
+    : 'Explore all ' + roster.length + ' profiles.'
+  const action = recent ? 'Browse the full roster' : 'See the ' + arrivals.size + ' new arrivals'
+  return lead + ' <a class="new-link" data-duel href="/?' + next + '">' + action + '</a>'
+}
 export function library(ranking, f, scene = baseScene) {
   const publisher = f.publisher === 'DC' ? 'DC' : 'Marvel'
   return `<section class="library ${ranking ? 'ranking ' + publisher.toLowerCase() + '-chart' : ''}">
@@ -112,9 +128,7 @@ export function library(ranking, f, scene = baseScene) {
     <p class="subheading">${
       ranking
         ? 'Choose match wins, attribute total, a single ability or editorial order.'
-        : 'Explore all ' +
-          roster.length +
-          ' profiles. Compare seven abilities out of 10 or open a character file.'
+        : shelfNote(f.edition, scene)
     }</p>
     ${ranking ? chartTools() : ''}
     <div class="browser">${tools(f, ranking, scene)}</div>
@@ -184,6 +198,10 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
         ? 'Editorial order'
         : metrics[f.order] + ' out of ' + (f.order === 'total' ? axes.length * 10 : 10)
   if (ranking) syncRules(el, scene, f.order === 'wins')
+  else if (!choosing) {
+    const note = el.querySelector('.subheading')
+    if (note) note.innerHTML = shelfNote(f.edition, scene)
+  }
   el.querySelector('.roster-meta').innerHTML =
     `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}</span><span>${info}</span>`
   const results = el.querySelector('.browse-results')
@@ -195,9 +213,16 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
 }
 
 function connections(c, scene) {
-  const options = related(c)
-  if (!options.length) return ''
-  return `<div class="connections">
+  const suggestion = arrivals.get(c.id)
+  const rival = suggestion && lookup.get(suggestion.rival)
+  const options = related(c).filter((m) => m !== rival)
+  const suggested = rival ? `<div class="connections suggested">
+    <h3>Suggested matchup</h3>
+    <a class="text-tool" data-duel href="${matchURL(c, rival, scene)}">${head(rival)}<span>Face ${rival.name}</span></a>
+    <p>${suggestion.question}</p>
+  </div>` : ''
+  if (!options.length) return suggested
+  return suggested + `<div class="connections">
     <h3>Comic counterparts</h3>
     ${options.map((m) => `<a class="text-tool" data-duel href="${matchURL(c, m, scene)}">${head(m)}<span>Face ${m.name}</span></a>`).join('')}
   </div>`

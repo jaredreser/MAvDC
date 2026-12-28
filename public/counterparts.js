@@ -374,6 +374,54 @@ const records = [
     'Unstoppable force',
     'One broke through Superman’s defenses. The other barrels through obstacles with the power of Cyttorak. What happens when neither steps aside?',
   ],
+  [
+    257,
+    187,
+    'The limits of stretch',
+    'Reed solves problems with a scientist’s tools. Eel can take almost any shape and pull himself back together. What does it take to hold either one still?',
+  ],
+  [
+    258,
+    7,
+    'Invisible architecture',
+    'Sue makes invisible fields. John builds hard-light structures with an architect’s eye. Can one of them find a seam in the other’s defense?',
+  ],
+  [
+    259,
+    135,
+    'A matter of heat',
+    'Two young heroes took to the sky wreathed in fire. Johnny can control flame itself. Firestorm can change the matter that feeds it.',
+  ],
+  [
+    260,
+    255,
+    'The second round',
+    'Ben and Grundy have both waded through walls to get at an opponent. Can a trained boxer drop a giant who keeps coming back?',
+  ],
+  [
+    263,
+    231,
+    'Below eye level',
+    'Scott Lang and Ryan Choi both shrink to slip past a guard. Scott brings an army of scouts. Ryan can change the mass behind a punch.',
+  ],
+  [
+    264,
+    232,
+    'A sting in the air',
+    'Janet and Karen both fly on wings and fire stings. One helped found the Avengers. The other built her way into the Titans.',
+  ],
+  [
+    284,
+    46,
+    'Faces in the crowd',
+    'Gar borrows the bodies of animals. Raven Darkhölme can copy the features of nearly anyone she meets. Whose disguise lasts longer?',
+  ],
+  [
+    306,
+    52,
+    'A body to spare',
+    'Hank transfers his mind between machines. Ultron builds replacements for himself. Who can take control of the hardware first?',
+  ],
 ]
 export const counterparts = records.map(([left, right, topic, text, url, source, influence]) => ({
   a: lookup.get(left),

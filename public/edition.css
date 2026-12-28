@@ -501,9 +501,6 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
 .teams-page {
   --series: #553178;
 }
-.teams-page .headline em {
-  color: #6231b9;
-}
 .team-spotlight {
   margin: 1.15rem auto 0;
   width: min(92%, 47rem);
@@ -979,4 +976,16 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   .nameplate {
     border: 2px solid ButtonText;
   }
+}
+
+.new-link {
+  color: var(--gold);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+  text-decoration: underline;
+  text-wrap: balance;
+}
+.connections.suggested p {
+  flex-basis: 100%;
+  text-wrap: pretty;
 }

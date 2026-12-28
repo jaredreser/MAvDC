@@ -61,7 +61,7 @@ test('each profile and team has its own color treatment with legible lettering',
     for (const privateKey of ['overall', 'launchOrder', 'revised36', 'globalRank', 'band'])
       assert.ok(!Object.hasOwn(c, privateKey), c.name)
   }
-  assert.equal(filterRoster({ ...filters(), edition: 'recent' }).length, 56)
+  assert.equal(filterRoster({ ...filters(), edition: 'recent' }).length, 50)
   assert.ok(filterRoster({ ...filters(), search: 'Spider-Man' }).some((c) => c.id === 201))
   assert.ok(filterRoster({ ...filters(), search: 'Virgil Hawkins' }).some((c) => c.id === 225))
   assert.ok(filterRoster({ ...filters(), search: 'Ms Marvel' }).some((c) => c.id === 202))
@@ -85,7 +85,7 @@ test('the new home links, chart types and rule controls are addressable', async 
   for (const key of Object.keys(metrics)) assert.equal(metricFrom(metricSlug(key)), key)
   for (const bad of ['combined', '__proto__', 'constructor', 'toString', 'speed x', ''])
     assert.equal(metricFrom(bad), 'wins')
-  assert.match(chartTools(), /127 others/)
+  assert.match(chartTools(), /152 others/)
   assert.match(chartTools(true), /all 39 rivals/)
   assert.match(rankingRules(normal, false), /hidden/)
   for (const scene of scenes) {
@@ -264,12 +264,12 @@ test('whole-team matchups show their era and protect the verdict until the vote'
 })
 
 test('counterparts include both examples and separate influences from similarities', () => {
-  assert.equal(counterparts.length, 56)
+  assert.equal(counterparts.length, 64)
   assert.equal(tactics.size, 2 * counterparts.length)
   const documented = findPairs({ ...pairFilter(), kind: 'inspiration' })
   assert.equal(documented.length, 5)
   assert.ok(documented.every((p) => p.source && p.url?.startsWith('https://')))
-  assert.equal(findPairs({ ...pairFilter(), kind: 'parallel' }).length, 51)
+  assert.equal(findPairs({ ...pairFilter(), kind: 'parallel' }).length, 59)
   assert.equal(findPairs({ ...pairFilter(), search: 'Vision vs Red Tornado' })[0].a.id, 181)
   assert.equal(findPairs({ ...pairFilter(), search: 'Kings of Atlantis' })[0].b.id, 15)
   assert.equal(findPairs({ ...pairFilter(), search: 'Riri Williams' }).length, 2)

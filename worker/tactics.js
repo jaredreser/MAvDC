@@ -338,6 +338,54 @@ const approaches = [
     'Doomsday can take a glancing hit and attack from the side. The bone spurs punish every attempt Cain makes to close for another charge.',
     'Cain needs a clean run at the target. Once he has momentum, he can carry Doomsday beyond the field without having to pierce the bone armor.',
   ],
+  [
+    257,
+    187,
+    'Reed can use his own reach to keep Eel occupied while he looks for a way to cool and stiffen the other man’s elastic body.',
+    'Plastic Man can pour through tiny gaps in a net and put himself back together after a hit. A straight wrestling match leaves Reed with few ways to end the fight.',
+  ],
+  [
+    258,
+    7,
+    'Sue can disappear before John sights his target and close a second invisible barrier around his ring hand. A small disruption could break his focus.',
+    'John can surround an entire volume with a construct and then contract it. He can trap Sue without having to see exactly where she stands.',
+  ],
+  [
+    259,
+    135,
+    'Johnny can vary the heat across a wide front, forcing Firestorm to protect the whole area before he can concentrate on Johnny.',
+    'Firestorm can change the gas around Johnny into something that will not sustain combustion. That takes the Torch’s flight away with his flame.',
+  ],
+  [
+    260,
+    255,
+    'Ben can slip a wide swing, plant his feet and put a short uppercut under Grundy’s chin. A knockout ends this fight even if Grundy rises another day.',
+    'Grundy can tie up Ben’s punching arm and drive him into the ground. Taking away his footwork turns a boxing match into a contest of raw strength.',
+  ],
+  [
+    263,
+    231,
+    'Scott can send ants to search several routes at once. Their signals could betray Ryan’s approach before Scott has to grow.',
+    'Ryan can shift from featherweight to full mass at the point of impact. Scott has to find him and guess how much force is coming.',
+  ],
+  [
+    264,
+    232,
+    'Janet can take a tight turn at tiny size, grow behind Karen and release a sting at point-blank range.',
+    'Karen can spread her blasts across Janet’s flight path and force a turn. A predictable turn gives her a second, cleaner shot.',
+  ],
+  [
+    284,
+    46,
+    'Gar can swap sight for a bloodhound’s nose and follow the same trail through a change of face. A much larger animal can finish the chase.',
+    'Mystique can use a familiar face to get close before Gar changes into anything tougher. Her best chance is a strike in that moment of recognition.',
+  ],
+  [
+    306,
+    52,
+    'Henshaw can tear through an outer shell with Kryptonian strength and seize the exposed hardware before Ultron can move the fight elsewhere.',
+    'Ultron can isolate one system and feed Henshaw a false opening. If Hank commits his mind to that hardware, his physical strength may not help him escape.',
+  ],
 ]
 export const tactics = new Map()
 for (const [left, right, first, second] of approaches) {

@@ -55,6 +55,31 @@ function factors(c, opp, { arena, prep }) {
     )
   if (other('fireRisk') && (own('fire') || (time && own('tactician'))))
     add(0.82, who + ' can use fire to break ' + them + '’s concentration before an attack takes hold.')
+  if (other('symbiote')) {
+    if (own('sonic')) add(1.18, who + ' can use a sustained sonic attack to separate the symbiote from its host.')
+    else if (own('fire')) add(0.95, who + ' can force the symbiote to pull back from its host with intense heat.')
+    else if (time && own('tech') && own('tactician')) {
+      add(0.84 * time, who + ' can prepare a sonic emitter to disrupt the bond between host and symbiote.')
+    }
+  }
+  if (own('freeze') && [187, 257, 296].includes(opp.id))
+    add(0.93, who + ' can freeze ' + them + ' in one shape and take away the ability to squeeze free.')
+  if (c.id === 289 && other('speedster') && !other('time'))
+    add(0.87, 'Snart can set a cold field across a speedster’s approach instead of trying to hit a moving target.')
+  if (c.id === 304 && [212, 253, 259].includes(opp.id))
+    add(0.81, 'Caitlin can draw heat directly from ' + them + ' and use that energy to stay on the offensive.')
+  if (c.id === 187 && opp.id === 257)
+    add(0.65, 'Eel can flow through a gap in Reed’s grip. A tighter hold alone cannot keep him contained.')
+  if (c.id === 260 && other('brawler') && other('force') && opp.stats[4] <= 6)
+    add(0.21, 'Ben’s boxing footwork lets him step inside a wide swing and land a short, accurate counter.')
+  if (c.id === 269 && other('tech') && !other('cosmic'))
+    add(0.57, 'Kitty can pass through the casing and disrupt the circuitry inside it.')
+  if (c.id === 266 && other('ranged') && !other('fast'))
+    add(0.39, 'Kurt can teleport behind a shooter before the next shot lines up.')
+  if (c.id === 258 && !other('radar') && !other('mind') && !other('cosmic') && !other('warp'))
+    add(0.29, 'Sue can hide herself while projecting a second, invisible barrier behind ' + them + '.')
+  if (c.id === 262 && opp.id === 12)
+    add(0.72, 'The suit’s earlier bond with Peter lets Eddie ambush him without setting off his spider-sense.')
   if (own('matter') && other('brawler') && !other('cosmic'))
     add(
       0.52,
@@ -139,6 +164,10 @@ function factors(c, opp, { arena, prep }) {
   if (c.id === 256 && !other('machine') && !other('cosmic') && other('brawler'))
     add(0.2, 'Panic at close range can turn Man-Thing’s touch into a burn.')
   situational = time > 0
+  if (time && c.id === 257 && !other('cosmic') && !other('warp'))
+    add(0.92 * time, opp.id === 187
+      ? 'Given lab time, Reed can design a cooling trap to hold Plastic Man in one shape.'
+      : 'Reed can test ways to contain ' + them + ' in the Baxter Building lab before the encounter.')
   if (time && c.id === 214 && !other('cosmic'))
     add(0.66 * time, 'Forge can design a device for this specific fight and test it before the encounter.')
   if (own('tactician') && time) {
@@ -210,6 +239,8 @@ function factors(c, opp, { arena, prep }) {
       )
     if (own('aquatic'))
       add(2.1, 'The open ocean lets ' + who + ' maneuver and attack from below, using the water as cover.')
+    if (c.id === 259)
+      add(-0.33, 'A dive below the surface could smother Johnny’s flames and keep him from taking off again.')
     if (own('storm'))
       add(0.48, who + ' can turn strong winds over the ocean into a weapon in the skies and on the surface.')
     if (
@@ -223,6 +254,8 @@ function factors(c, opp, { arena, prep }) {
       add(-0.55, who + ' loses solid footing in open water.')
   }
   if (arena === 'city') {
+    if (c.id === 266) add(0.39, 'Kurt can use a rooftop as a new launch point between short jumps.')
+    if (c.id === 276) add(0.34, 'A city gives Rocket spare parts for a field repair or a second weapon.')
     if (own('sneak')) add(0.4, who + ' can use alleys and rooftops to hide the angle of the next attack.')
     if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')

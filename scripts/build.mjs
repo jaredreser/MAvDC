@@ -21,7 +21,11 @@ const modules = [
 const paths = await entries()
 const files = {}
 for (const [key, file] of Object.entries(paths)) {
-  files[key] = [typeOf(file), (await readFile(file)).toString('base64')]
+  // Keep text as UTF-8. Base64 makes the repeated labels in the two
+  // directories harder for gzip to compress, and costs an extra decode.
+  const type = typeOf(file)
+  const text = /^(text\/|application\/javascript)/.test(type)
+  files[key] = [type, (await readFile(file)).toString(text ? 'utf8' : 'base64'), text]
 }
 // One revision for the complete set of browser modules. No copied bundles.
 const clientRevision = createHash('sha256')
@@ -40,7 +44,8 @@ code += '\nconst staticFiles = ' + JSON.stringify(files) + '\n'
 code += `
 function getAsset(key){
   if(!Object.hasOwn(staticFiles,key))return null
-  const [type,encoded]=staticFiles[key]
+  const [type,encoded,text]=staticFiles[key]
+  if(text)return {type,data:new TextEncoder().encode(encoded)}
   if(Uint8Array.fromBase64)return {type,data:Uint8Array.fromBase64(encoded)}
   const raw=atob(encoded)
   const data=new Uint8Array(raw.length)
