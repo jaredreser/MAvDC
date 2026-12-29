@@ -32,27 +32,29 @@ This runs the tests, produces a self-contained ES module and validates its publi
 
 ## Minds of the Multiverse
 
-Select **Psychology** in the masthead or open `/?view=psychology`. Search 25 profiles by name, identity, topic or trait. Open a profile and use **Compare with** to read two profiles side by side. Each profile links to its sources. **Share** preserves the current list, comparison or chart.
+Select **Psychology** in the masthead or open `/?view=psychology` to see **DSM & traits** grouped by trait. Switch to **Profiles** to search the 25 profiles by name, identity, topic or trait. Open a profile and use **Compare with** to read two profiles side by side. Each profile links to its sources. **Share** preserves the current list, comparison or chart.
 
 | View | Example |
 | --- | --- |
+| Profile directory | `/?view=psychology&section=profiles` |
 | Two profiles | `/?view=psychology&profile=mister-fantastic&compare=the-maker` |
 | A top 25 with the DC filter | `/?view=psychology&section=intelligence&by=deduction&publisher=dc` |
 | Conditions and traits grouped by trait | `/?view=psychology&section=dsm` |
 | Alphabetical character index | `/?view=psychology&section=dsm&layout=characters` |
+| Text-only entry | `/?view=psychology&section=dsm&character=starman` |
 | One character across lists | `/?view=psychology&section=dsm&character=green-goblin` |
 | Two lists together | `/?view=psychology&section=dsm&topic=psychopathy&also=narcissism` |
 | DC entries mentioned in print | `/?view=psychology&section=dsm&publisher=dc&basis=named` |
 
 The twelve intelligence lists each select 25 characters from the entire roster. The order is an editorial reading of a specific skill. A publisher filter keeps the original places. The CSV includes all 300 placements and explanations. Selecting a ranked portrait opens a file with links to that character’s other placements. The intelligence lists are independent of the publisher ability rankings, ballot database and fight model.
 
-Edit the ordered ID and explanation pairs in [mind-rankings.js](public/mind-rankings.js). Each list includes a criterion, a comparison of the leaders and source links. The twelve categories are editorial lenses, with no IQ scoring. The psychology modules load on demand.
+Edit the ordered ID and explanation pairs in [mind-rankings.js](public/mind-rankings.js). Each list explains the skill, the choice for first place and the reasons for each ranking. The source links provide further reading. The psychology modules load on demand.
 
-[Profiles](public/mind-profiles.js) and their [further reading](public/mind-references.js) use stable roster IDs. The [conditions index](public/mind-conditions.js) includes 100 entries for 68 characters across 14 DSM-5-TR topics and three separate behavioral lists. The app counts distinct people per list. A name on multiple lists can refer to different portrayals. The counts describe our selections. They don’t estimate prevalence, measure severity or affect combat predictions.
+[Profiles](public/mind-profiles.js) and their [further reading](public/mind-references.js) use stable roster IDs. The [conditions index](public/mind-conditions.js) includes 109 entries for 76 characters across 14 DSM-5-TR topics and three separate behavioral lists. The app counts distinct people per list. A name on multiple lists can refer to different portrayals. The counts describe our selections. They don’t estimate prevalence, measure severity or affect combat predictions.
 
 **By trait** shows every list with its members in alphabetical order. **By character** shows each person once with all their lists. Search either view by name, identity or topic. Open **Why & sources** on a list and pick a second list under **Also listed under** to see who appears on both. Publisher and source filters apply to both lists. Share links keep the view and filters and omit search text.
 
-Each entry identifies the portrayal and the basis for including it. `named` means a book or publisher mentions the condition or symptom, including tentative suggestions. `creator` covers an author or editor’s comments. `reading` marks editorial interpretation. Include a reference for each entry and a clinical background link for each topic. Keep alternate versions explicit, and update `indexedIds` in [mind-links.js](public/mind-links.js) when the set of characters changes. The full CSV has a row per entry, including the supporting links.
+Each entry identifies the portrayal and the basis for including it. `named` means a book or publisher mentions the condition or symptom, including tentative suggestions. `creator` covers an author or editor’s comments. `reading` marks editorial interpretation. Include a reference for each entry and a clinical background link for each topic. Keep alternate versions explicit. Add characters outside the fight roster to `guests` in that module and use their slug as the entry ID. Their names link to the same source notes as everyone else’s, with no portrait or matchup page. Keep only the numeric IDs of roster members in `indexedIds` in [mind-links.js](public/mind-links.js). The full CSV has a row per entry, including the supporting links.
 
 ## Face quiz
 

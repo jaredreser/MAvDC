@@ -824,7 +824,7 @@ export const abilityNotes = {
           id: 380,
           label: 'Watchmen #11–12 · SuperSummary',
           url: 'https://www.supersummary.com/watchmen/chapters-11-12-summary/',
-          note: 'Veidt predicts how rival governments will react to a crisis and finds a way to obscure his plan from Doctor Manhattan. We give him a narrow edge over Lex in long-range strategy.',
+          note: 'Ozymandias stages a fake alien attack to convince the U.S. and the Soviet Union to work together. He anticipates how both governments will respond and keeps his plan secret even from Doctor Manhattan, who can see the future.',
         },
         {
           id: 43,
@@ -901,7 +901,7 @@ export const abilityNotes = {
           id: 380,
           label: 'Watchmen #12 · SuperSummary',
           url: 'https://www.supersummary.com/watchmen/chapters-11-12-summary/',
-          note: 'Veidt catches a bullet at close range. We count the precision of his hands alongside his gymnastics. Running speed is a separate question.',
+          note: 'Veidt catches a bullet fired at close range. The timing and hand control that takes, together with his training as a gymnast, give him one of the highest agility scores among ordinary humans.',
         },
       ],
     },

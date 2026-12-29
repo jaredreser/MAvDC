@@ -162,8 +162,8 @@ export const readings = {
       topic: 'Dissociation',
       version: 'Marc, Steven and Jake',
       evidence: 'On the page',
-      label: 'Moon Knight #14 · 2021 series',
-      href: 'https://www.thepopverse.com/a-history-of-moon-knights-dissociative-identity-disorder-in-marvel-comics',
+      label: 'Moon Knight #14 (2022) · RazorFine',
+      href: 'https://www.razorfine.com/comics/moon-knight-2021-14/',
     },
   ],
   280: [

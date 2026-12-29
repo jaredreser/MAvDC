@@ -40,15 +40,22 @@ const skills = [
   'Metacognition',
 ]
 
-test('Psychology opens a directory with exactly 25 profiles, also linked from the roster', async () => {
+test('Psychology opens DSM & traits and keeps all 25 profiles available from the directory and roster', async () => {
   const html = await readFile('public/index.html', 'utf8')
-  assert.ok(html.includes('data-page="psychology" href="/?view=psychology"'))
+  assert.ok(html.includes('data-page="psychology" href="/?view=psychology&amp;section=dsm"'))
   assert.ok(html.includes('href="/psychology.css"'))
   assert.equal(mindOrder.length, 25)
   assert.equal(new Set(mindOrder).size, 25)
   assert.equal(profiles.length, 25)
   assert.deepEqual(new Set(profiles.map((p) => p.id)), new Set(mindOrder))
-  const page = rendered({})
+  assert.deepEqual(state({}), state({ section: 'dsm' }))
+  const traits = rendered({})
+  assert.match(traits, /aria-current="page">DSM &amp; traits/)
+  assert.match(traits, /class="trait-group"/)
+  assert.match(traits, /aria-current="page">By trait/)
+  assert.ok(links(traits).includes('/?view=psychology&section=profiles'))
+  assert.equal(psychologyURL(state({ section: 'profiles' })), '/?view=psychology&section=profiles')
+  const page = rendered({ section: 'profiles' })
   assert.match(page, /Minds of the <em>Multiverse/)
   assert.equal(page.match(/class="mind-card"/g).length, 25)
   for (const c of roster) {
@@ -96,9 +103,24 @@ test('Each profile tells its own story once and links back to the relevant comic
   assert.match(alternate, /Justice League’s J’onn J’onzz/)
 })
 
+test('Readers can identify the people and motives in the profiles and strategy ranking', () => {
+  const knight = state({ profile: 'moon-knight' }).profile
+  assert.match(knight.lead, /Marc Spector.*dissociative identity disorder/)
+  assert.match(knight.lead, /Steven Grant and Jake Lockley.*identities/)
+  assert.match(knight.paragraphs.join(' '), /businessman.*cab driver/)
+  const clark = state({ profile: 'superman' }).profile
+  assert.match(clark.lead, /Regan/)
+  assert.match(clark.paragraphs.join(' '), /delayed the doctor.*passenger.*train/)
+  const strategy = rankedMinds(disciplines.find((d) => d.slug === 'strategy'))
+  assert.equal(strategy[0].c.slug, 'ozymandias')
+  assert.match(strategy[0].reason, /nuclear war.*alien attack.*Soviet Union/)
+  assert.doesNotMatch(strategy[0].reason, /journal|movie production/)
+})
+
 test('Psychology keeps the profile and intelligence tabs and replaces the stories with lists', () => {
   for (const options of [
     {},
+    { section: 'profiles' },
     { section: 'intelligence' },
     { section: 'dsm' },
     { section: 'personality' },
@@ -208,9 +230,9 @@ test('Malformed, unrelated and injected query strings never supply HTML, IDs or 
       by: value,
     })
     assert.deepEqual(data, state({}))
-    assert.equal(psychologyURL(data), '/?view=psychology')
+    assert.equal(psychologyURL(data), '/?view=psychology&section=dsm')
     assert.ok(!psychologyPage(data).includes(value))
-    assert.equal(state({ section: 'brain', topic: value }).section, 'profiles')
+    assert.equal(state({ section: 'brain', topic: value }).section, 'dsm')
     assert.equal(state({ section: 'intelligence', by: value }).skill.slug, 'fluid')
   }
 })
@@ -234,6 +256,10 @@ test('Search covers aliases, traits, alternate-universe identities and related t
   assert.deepEqual(new Set(query('AUTISM')), new Set([257, 37]))
   assert.deepEqual(query('john jones'), [37])
   assert.deepEqual(query('Dissociation'), [279])
+  assert.deepEqual(query('Steven Grant'), [279])
+  assert.deepEqual(query('Jake Lockley'), [279])
+  assert.deepEqual(query('Mr. Knight'), [279])
+  assert.deepEqual(query('dissociative identity disorder'), [279])
   assert.ok(query('curiosity').includes(257))
   assert.deepEqual(query('absent character'), [])
   assert.deepEqual(query(''), mindOrder)

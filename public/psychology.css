@@ -115,7 +115,7 @@
   width: min(100%, 70rem);
   margin: auto;
   display: grid;
-  grid-template-columns: 1fr 1.35fr 1.1fr;
+  grid-template-columns: 1.1fr 1.35fr 1fr;
   gap: 2px;
   background: var(--ink);
   border-inline: var(--hair);
@@ -1416,6 +1416,13 @@
 .trait-heading a:hover {
   color: var(--sun);
 }
+.trait-context {
+  padding: 0.6rem var(--row-pad);
+  color: var(--slate);
+  background: var(--paper-blue);
+  border-bottom: var(--rule);
+  line-height: 1.4;
+}
 .trait-group ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(12.1rem, 50%), 1fr));
@@ -1429,6 +1436,12 @@
   align-items: center;
   height: 100%;
   padding: 0.65rem 0.55rem;
+}
+/* People outside the fight roster get the full width for their names. */
+.trait-group li a > span:only-child,
+.condition-person > span:only-child,
+.condition-heading > div:only-child {
+  grid-column: 1 / -1;
 }
 .trait-group .head {
   border: var(--hair);
@@ -1522,6 +1535,8 @@
   padding-top: 0.75rem;
 }
 .condition-kind {
+  display: inline-block;
+  margin-bottom: 0.4rem;
   font: var(--caption);
   padding: 0.28em 0.48em;
 }
@@ -1613,7 +1628,7 @@
     display: none;
   }
   .mind-nav > div {
-    grid-template-columns: 0.8fr 1.25fr 1fr;
+    grid-template-columns: 1fr 1.25fr 0.8fr;
   }
   .mind-nav a {
     min-height: 50px;

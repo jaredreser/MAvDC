@@ -1,6 +1,6 @@
 import { lookup } from './characters.js'
 import { clean, head, icon, searchBar } from './ui.js'
-import { entries, topics } from './mind-conditions.js'
+import { entries, guests, topics } from './mind-conditions.js'
 import { mindOrder, mindURL } from './mind-links.js'
 import { esc, ref } from './mind-references.js'
 
@@ -9,7 +9,7 @@ const evidence = {
   all: 'All sources',
   named: 'Comic or publisher',
   creator: 'Creator comment',
-  reading: 'Our reading',
+  reading: 'Interpretation',
 }
 const byTopic = new Map(topics.map((t) => [t.slug, t]))
 const traits = topics.filter((t) => t.chapter === 'traits')
@@ -17,9 +17,11 @@ const clinical = topics.filter((t) => t.chapter !== 'traits')
 
 // A character can occur on many lists. Store the reasons together, but keep
 // continuity and evidence attached to each entry, even on a two-list view.
+const extraPeople = new Map(guests.map((person) => [person.id, person]))
+const portrait = (c, eager) => (extraPeople.has(c.id) ? '' : head(c, eager))
 const byId = new Map()
 for (const row of entries) {
-  const c = lookup.get(row.id)
+  const c = lookup.get(row.id) || extraPeople.get(row.id)
   if (!byId.has(row.id)) {
     const name = row.name || c.name
     const identity = row.identity || c.identity
@@ -28,10 +30,12 @@ for (const row of entries) {
       name,
       identity,
       rows: [],
-      terms: [name, identity, ...(row.aliases || [])].map(clean),
+      terms: [name, identity].map(clean),
     })
   }
-  byId.get(row.id).rows.push(row)
+  const person = byId.get(row.id)
+  if (row.aliases) person.terms.push(...row.aliases.map(clean))
+  person.rows.push(row)
 }
 const people = Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name, 'en'))
 export const listCount = topics.length
@@ -184,7 +188,7 @@ function picks(state, t, scene) {
     <div>${t.picks
       .map((id) => {
         const { c, name } = byId.get(id)
-        return `<a data-duel href="${personURL(scene, c)}#condition-results">${head(c, true)}<span>${esc(name)}</span></a>`
+        return `<a data-duel href="${personURL(scene, c)}#condition-results">${portrait(c, true)}<span>${esc(name)}</span></a>`
       })
       .join('')}</div>
   </div>`
@@ -251,12 +255,13 @@ function filters(state, scene) {
 
 function evidenceRow(row, scene, full = false, showList = false) {
   const info = `<div class="condition-evidence">
+    <span class="condition-kind ${row.basis}">${evidence[row.basis]}</span>
     <p>${esc(row.note)}</p>
     ${row.refs.map(ref).join('')}
   </div>`
   return `<div class="condition-reason">
     ${full || showList ? `<a class="condition-tag" data-duel href="${conditionURL(scene, { topic: row.topic })}#condition-results">${esc(label(row.topic))}</a>` : ''}
-    <div><span class="condition-kind ${row.basis}">${evidence[row.basis]}</span><strong>${esc(row.signal)}</strong></div>
+    <div><strong>${esc(row.signal)}</strong></div>
     <small>${esc(row.version)}</small>
     ${full ? info : `<details><summary>Why &amp; sources<span class="sr-only"> for ${esc(byId.get(row.id).name)} · ${esc(label(row.topic))}</span></summary>${info}</details>`}
   </div>`
@@ -271,15 +276,15 @@ function traitLists(people, state, scene) {
       const { c, name } = p
       lists.get(r.topic).push(`<li data-character-id="${c.id}" data-lists="${r.topic}">
         <a data-duel href="${personURL(scene, c)}#condition-results">
-          ${head(c)}
+          ${portrait(c)}
           <span><strong>${esc(name)}</strong>
-            <small><span class="trait-publisher ${c.publisher.toLowerCase()}">${c.publisher}</span> ${evidence[r.basis]}</small>
+            <small><span class="trait-publisher ${c.publisher.toLowerCase()}">${c.publisher}</span>${p.identity === name ? '' : ' ' + esc(p.identity)}</small>
           </span>
         </a>
       </li>`)
     }
   return topics
-    .map(({ slug, name }) => {
+    .map(({ slug, name, context }) => {
       const members = lists.get(slug)
       if (!members.length) return ''
       const href = conditionURL(scene, { topic: slug, publisher: state.publisher, basis: state.basis })
@@ -289,6 +294,7 @@ function traitLists(people, state, scene) {
         <span class="trait-total">${members.length}</span>
         <a data-duel href="${href}#condition-results">Why &amp; sources<span class="sr-only"> for ${esc(name)}</span></a>
       </div>
+      ${context ? `<p class="trait-context">${esc(context)}</p>` : ''}
       <ul aria-labelledby="trait-${slug}">${members.join('')}</ul>
     </section>`
     })
@@ -319,9 +325,9 @@ function personLine(p, state, scene) {
   const topics = details ? '' : rows.map((r) => r.topic).join(' ')
   return `<li class="condition-row" data-character-id="${c.id}" data-lists="${topics}">
     <a data-duel href="${personURL(scene, c)}#condition-results" class="condition-person" aria-label="${esc(name)} · ${plural(p.rows.length, 'list')} with sources">
-      ${head(c)}
+      ${portrait(c)}
       <span><strong>${esc(name)}</strong><small>${c.publisher}${identity === name ? '' : ' · ' + esc(identity)}</small>
-      <span class="condition-count">${plural(p.rows.length, 'list')} →</span></span>
+      <span class="condition-count">${plural(p.rows.length, 'list')}</span></span>
     </a>
     <div class="${details ? 'condition-reasons' : 'condition-tags'}">${line}</div>
   </li>`
@@ -331,11 +337,16 @@ function personFile(person, scene) {
   const { c, name, identity, rows } = person
   return `<div class="condition-file">
     <div class="condition-heading">
-      ${head(c, true)}<div><p class="mind-kicker">${c.publisher}${identity === name ? '' : ' · ' + esc(identity)} · ${plural(rows.length, 'list')}</p>
-      <h3>${esc(name)}</h3><div>
+      ${portrait(c, true)}<div><p class="mind-kicker">${c.publisher}${identity === name ? '' : ' · ' + esc(identity)} · ${plural(rows.length, 'list')}</p>
+      <h3>${esc(name)}</h3>
+      ${
+        lookup.has(c.id)
+          ? `<div>
         ${mindOrder.includes(c.id) ? `<a data-duel class="mind-text" href="${mindURL(scene, { profile: c.slug })}">Psychology profile</a>` : ''}
         <button class="mind-text" data-action="profile" data-id="${c.id}">${c.id === 37 ? 'Justice League biography' : c.id === 13 ? 'Main universe biography' : 'Biography &amp; powers'}</button>
-      </div></div>
+      </div>`
+          : ''
+      }</div>
     </div>
     ${rows.map((r) => evidenceRow(r, scene, true)).join('')}
   </div>`
@@ -354,7 +365,9 @@ export function searchConditions(root, value) {
   const total = new Set()
   const visible = new Set()
   for (const line of root.querySelectorAll('[data-character-id]')) {
-    const id = Number(line.dataset.characterId)
+    const id = extraPeople.has(line.dataset.characterId)
+      ? line.dataset.characterId
+      : Number(line.dataset.characterId)
     const p = byId.get(id)
     total.add(id)
     const matchesList = (line.dataset.lists || '')
@@ -412,11 +425,11 @@ export function conditionsPage(state, scene) {
       <button class="mind-text" data-action="condition-csv" aria-label="Download all ${entries.length} entries as CSV"><span>Download all ${entries.length} entries ·&nbsp;</span>CSV</button>
     </div>
     <div class="condition-intro">
-      <p><b>${people.length} characters</b> · <b>${people.filter((p) => p.rows.length > 1).length} on multiple lists</b>. We group portrayals from the comics. We don’t diagnose characters.</p>
+      <p><b>${people.length} characters</b> · <b>${people.filter((p) => p.rows.length > 1).length} on multiple lists</b><br>Select a name to see which story we used and whether the comic, the writer or our team made the connection.</p>
       <a class="mind-text condition-jump" data-duel href="#condition-lists">List index</a>
       <details><summary>How we chose</summary>
-        <p><b>Comic or publisher</b> means the book or publisher mentions the condition or symptom. That includes tentative suggestions. <b>Creator comment</b> covers what a writer or editor told readers. <b>Our reading</b> is a judgment you can check against the sources.</p>
-        <p>We group conditions by the <a class="mind-text" href="https://www.psychiatry.org/psychiatrists/practice/dsm/about-dsm" target="_blank" rel="noopener noreferrer">DSM-5-TR</a>. The three lists under traits and behavior are our own. We don’t use mental health to predict violence or decide who wins a fight.</p>
+        <p>A writer may confirm a condition in an interview, or a character might mention it in passing. We explain the difference in the notes. <b>Interpretation</b> means we see a pattern in the story. These lists describe fictional portrayals and don’t give clinical diagnoses.</p>
+        <p>We use the categories in the <a class="mind-text" href="https://www.psychiatry.org/psychiatrists/practice/dsm/about-dsm" target="_blank" rel="noopener noreferrer">DSM-5-TR</a>. We added three separate lists for behavior and personality traits. No entry changes a character’s chances in a fight.</p>
         <p>The bars show how many characters come from each publisher. Open <b>Why &amp; sources</b> and choose a second list under <b>Also listed under</b> to see who appears on both. We count a character once per list, even if the stories feature different versions.</p>
       </details>
     </div>

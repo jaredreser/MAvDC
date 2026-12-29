@@ -137,7 +137,7 @@ function rankingParams(url, publisher, order) {
 function viewURL(target, publisher, order) {
   if (target === 'matchups') return '/'
   if (target === 'quiz') return quizURL(round?.code)
-  if (target === 'psychology') return mindURL(match.scene)
+  if (target === 'psychology') return mindURL(match.scene, { section: 'dsm' })
   const { a, b, scene } = match
   const url = new URL(matchURL(a, b, scene), location.href)
   url.searchParams.set('view', target)
@@ -241,6 +241,7 @@ function showPage(scroll = true) {
         })
       return
     }
+    if (location.hash === '#mind-directory' && !params.has('section')) params.set('section', 'profiles')
     mindState = psychology.readMinds(params)
     pageTitle = mindState.title + ' · Versus Lab'
     document.title = pageTitle

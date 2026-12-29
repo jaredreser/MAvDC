@@ -66,9 +66,9 @@ export function guide() {
       </button>
       <div class="guide-notes">
         <details><summary>Minds of the Multiverse</summary>
-          <p>What finally got Doctor Doom to admit Reed Richards could have done a better job? Open <b>Psychology</b> to read his profile or any of the other 24. Use <b>Compare with</b> to put two profiles side by side.</p>
-          <p>Under <b>Intelligence ranks</b> you’ll find our top 25 for each of twelve skills. We picked from both publishers, so the numbers stay the same when you filter. These lists don’t affect the ability charts or fight predictions.</p>
-          <p>Open <b>DSM &amp; traits</b> to see who shares each trait. Tap <b>Why &amp; sources</b> on any list to see the evidence. Pick a second list under <b>Also listed under</b> to find characters on both. Switch to <b>By character</b> to see all of Green Goblin’s lists next to his name.</p></details>
+          <p><b>Psychology</b> opens on <b>DSM &amp; traits</b>. Look up a trait to see who shares it, or search for a name to see every list that character appears on. <b>Why &amp; sources</b> takes you to the comics and interviews behind each choice.</p>
+          <p>In <b>Intelligence ranks</b>, pick one of twelve skills to see the top 25. The rankings include both publishers. Filtering for Marvel or DC keeps each character’s original place.</p>
+          <p>In <b>Profiles</b>, try comparing Reed Richards with the Maker. They’re versions of the same person who made very different choices. Open one profile and select the other under <b>Compare with</b>.</p></details>
         <details><summary>Random fights and themes</summary>
           <p>Tap the red die for two new opponents. If you’re watching a team battle, you’ll get two new teams. <b>Matchups</b> takes you home to a random fight. The Versus Lab logo does the same thing and changes the artwork each time.</p></details>
         <details><summary>Power rankings</summary>

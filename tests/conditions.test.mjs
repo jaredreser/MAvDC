@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { lookup } from '../public/characters.js'
 import { indexedIds } from '../public/mind-links.js'
-import { entries, topics } from '../public/mind-conditions.js'
+import { entries, guests, topics } from '../public/mind-conditions.js'
 import { conditionRows } from '../public/condition-view.js'
 import {
   conditionsCSV,
@@ -15,7 +15,9 @@ import {
 const state = (options) => readMinds(new URLSearchParams({ section: 'dsm', ...options }))
 const render = (options) => psychologyPage(state(options))
 const ids = (options) => conditionRows(options).map((p) => p.c.id)
-const pageIds = (html) => [...html.matchAll(/data-character-id="(\d+)"/g)].map((m) => +m[1])
+const catalog = new Map([...lookup, ...guests.map((c) => [c.id, c])])
+const entryId = (id) => (/^\d+$/.test(id) ? Number(id) : id)
+const pageIds = (html) => [...html.matchAll(/data-character-id="([a-z0-9-]+)"/g)].map((m) => entryId(m[1]))
 const bySlug = new Map(topics.map((t) => [t.slug, t]))
 const bases = ['named', 'creator', 'reading']
 function checkSources(refs) {
@@ -28,16 +30,17 @@ function checkSources(refs) {
   }
 }
 
-test('The index covers 68 different characters, 100 sourced entries and 17 nonempty lists', () => {
+test('The index covers 76 different characters, 109 sourced entries and 17 nonempty lists', () => {
   assert.equal(bySlug.size, 17)
   assert.equal(bySlug.size, topics.length)
-  assert.equal(entries.length, 100)
+  assert.equal(entries.length, 109)
   assert.deepEqual(
     bases.map((b) => entries.filter((r) => r.basis === b).length),
-    [40, 11, 49]
+    [48, 12, 49]
   )
-  assert.equal(indexedIds.size, 68)
-  assert.deepEqual(indexedIds, new Set(entries.map((r) => r.id)))
+  assert.equal(indexedIds.size, 69)
+  assert.deepEqual(indexedIds, new Set(entries.filter((r) => lookup.has(r.id)).map((r) => r.id)))
+  assert.deepEqual(new Set(ids({})), new Set([...indexedIds, ...guests.map((c) => c.id)]))
   assert.equal(new Set(entries.map((r) => r.id + '/' + r.topic)).size, entries.length)
   assert.equal(topics.filter((t) => t.chapter === 'traits').length, 3)
   for (const t of topics) {
@@ -47,7 +50,7 @@ test('The index covers 68 different characters, 100 sourced entries and 17 nonem
     assert.ok(entries.some((e) => e.topic === t.slug))
   }
   for (const r of entries) {
-    assert.ok(lookup.has(r.id))
+    assert.ok(catalog.has(r.id))
     assert.ok(r.signal?.trim() && r.note?.trim() && r.version?.trim())
     assert.ok(bases.includes(r.basis))
     assert.ok(bySlug.has(r.topic))
@@ -55,19 +58,19 @@ test('The index covers 68 different characters, 100 sourced entries and 17 nonem
     assert.equal('score' in r || 'rank' in r, false)
     checkSources(r.refs)
   }
-  assert.equal(ids({ publisher: 'marvel' }).length, 38)
-  assert.equal(ids({ publisher: 'dc' }).length, 30)
-  assert.equal(ids({ topic: 'multiple' }).length, 24)
+  assert.equal(ids({ publisher: 'marvel' }).length, 41)
+  assert.equal(ids({ publisher: 'dc' }).length, 35)
+  assert.equal(ids({ topic: 'multiple' }).length, 25)
   assert.deepEqual(pageIds(render({ layout: 'characters' })), ids({}))
-  assert.equal(new Set(ids({})).size, 68)
+  assert.equal(new Set(ids({})).size, 76)
 })
 
 test('By trait is the default, with every matching name under the right heading', () => {
   const html = render({})
   assert.equal(psychologyURL(state({})), '/?view=psychology&section=dsm')
   assert.match(html, /aria-current="page">By trait<\/a>/)
-  assert.match(html, /17 lists · 68 characters/)
-  assert.doesNotMatch(html, /Our clearest picks|class="condition-row"/)
+  assert.match(html, /17 lists · 76 characters/)
+  assert.doesNotMatch(html, /Our reading|Our clearest picks|class="condition-kind\b|class="condition-row"/)
   const groups = [
     ...html.matchAll(/<section class="trait-group" aria-labelledby="trait-([a-z-]+)">([\s\S]*?)<\/section>/g),
   ]
@@ -105,15 +108,15 @@ test('The alphabetical view is optional, shareable and consistent with the group
   assert.match(html, /aria-current="page">By character<\/a>/)
   assert.ok(html.includes('href="/?view=psychology&section=dsm"'))
   assert.equal((html.match(/class="condition-tag"/g) || []).length, entries.length)
-  assert.equal(pageIds(html).length, indexedIds.size)
+  assert.equal(pageIds(html).length, indexedIds.size + guests.length)
   assert.doesNotMatch(html, /class="trait-group"/)
   assert.deepEqual(state({ ...options, topic: 'psychopathy' }), state({ topic: 'psychopathy' }))
   assert.deepEqual(state({ ...options, character: 'green-goblin' }), state({ character: 'green-goblin' }))
 })
 
 test('The character view shows the right portrayals, explanations, sources and no other identity', () => {
-  for (const id of indexedIds) {
-    const c = lookup.get(id)
+  for (const id of ids({})) {
+    const c = catalog.get(id)
     const data = state({ character: c.slug })
     const html = psychologyPage(data)
     const rows = entries.filter((r) => r.id === id)
@@ -145,6 +148,52 @@ test('The character view shows the right portrayals, explanations, sources and n
   assert.match(render({ character: 'firestorm' }), /Ronnie Raymond/)
 })
 
+test('Text-only entries have searchable names and direct links, without a borrowed portrait or a fight profile', () => {
+  assert.equal(guests.length, 7)
+  assert.equal(new Set([...lookup.values(), ...guests].map((c) => c.slug)).size, lookup.size + guests.length)
+  const grouped = render({})
+  for (const c of guests) {
+    assert.match(c.id, /^[a-z][a-z-]*$/)
+    assert.equal(c.slug, c.id)
+    assert.ok(!indexedIds.has(c.id) && !lookup.has(c.id))
+    const data = state({ character: c.slug })
+    const url = psychologyURL(data)
+    assert.ok(linksTo(grouped, url + '#condition-results'))
+    assert.deepEqual(readMinds(new URL(url, 'https://test.invalid').searchParams), data)
+    const page = psychologyPage(data)
+    assert.ok(page.includes('<h3>' + escape(c.name) + '</h3>'))
+    assert.doesNotMatch(page, /<img\b|data-action="profile"|data-id="undefined"/)
+    const tile = grouped.split('data-character-id="' + c.id + '"')[1].split('</li>')[0]
+    assert.doesNotMatch(tile, /<img\b|<svg\b|portrait|placeholder/)
+  }
+  assert.match(render({ character: 'deadpool' }), /data-action="profile" data-id="254"/)
+})
+
+test('ADHD and schizophrenia distinguish dialogue, authors, interpretation and historical terminology', () => {
+  assert.deepEqual(ids({ topic: 'adhd' }), ['blue-devil', 254, 45, 394, 'jitter', 160])
+  assert.deepEqual(ids({ topic: 'adhd', basis: 'creator' }), [45, 'jitter'])
+  assert.deepEqual(ids({ topic: 'adhd', basis: 'reading' }), [394])
+  assert.deepEqual(ids({ topic: 'schizophrenia' }), [
+    'gabrielle-haller',
+    'hugo-strange',
+    'madame-rouge',
+    'murmur',
+    66,
+    'starman',
+  ])
+  assert.match(render({ character: 'deadpool' }), /Kidpool &amp; Spider-Boy #1/)
+  assert.match(render({ character: 'starman' }), /Thom Kallor/)
+  assert.match(render({ character: 'madame-rouge' }), /misconception/)
+  assert.match(render({ character: 'jitter' }), /Gail Simone/)
+  assert.ok(!ids({ topic: 'schizophrenia' }).includes(279))
+  assert.ok(ids({ topic: 'dissociation' }).includes(279))
+  for (const { slug: topic } of topics) {
+    const page = render({ topic })
+    assert.doesNotMatch(page, /Our reading/i)
+    assert.doesNotMatch(page.replace(/<details(?:\s[^>]*)?>[\s\S]*?<\/details>/g, ''), /class="condition-kind /)
+  }
+})
+
 function escape(str) {
   return str.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
@@ -165,7 +214,6 @@ test('Combining two lists gives a symmetric intersection of unique names with tw
       assert.equal(html.includes('Reset filters'), !common.length)
     }
   assert.deepEqual(ids({ topic: 'psychopathy', also: 'narcissism' }), [42])
-  assert.deepEqual(ids({ topic: 'schizophrenia' }), [66])
   assert.deepEqual(ids({ topic: 'agoraphobia', also: 'anxiety' }).sort(), [228, 66])
   assert.ok(!ids({ topic: 'psychopathy', basis: 'named' }).length)
   assert.match(render({ topic: 'psychopathy' }), /no separate diagnosis of psychopathy/)
@@ -195,7 +243,7 @@ test('Publisher and evidence filters count distinct characters after filtering a
         const html = psychologyPage(data)
         const expected = entries.filter(
           (e) =>
-            (publisher === 'all' || lookup.get(e.id).publisher.toLowerCase() === publisher) &&
+            (publisher === 'all' || catalog.get(e.id).publisher.toLowerCase() === publisher) &&
             (basis === 'all' || e.basis === basis) &&
             (!topic || topic === 'multiple' || e.topic === topic)
         )
@@ -208,7 +256,7 @@ test('Publisher and evidence filters count distinct characters after filtering a
         if (topic) {
           assert.deepEqual(displayed, ids(options))
         } else {
-          const pairs = [...html.matchAll(/data-character-id="(\d+)" data-lists="([a-z-]+)"/g)].map(
+          const pairs = [...html.matchAll(/data-character-id="([a-z0-9-]+)" data-lists="([a-z-]+)"/g)].map(
             ([, id, slug]) => id + '/' + slug
           )
           assert.deepEqual(pairs.sort(), expected.map((r) => r.id + '/' + r.topic).sort())
@@ -249,7 +297,7 @@ test('Search works by name, alias, alternate identity and punctuation without ch
   }
   function query(value) {
     searchConditions(root, value)
-    const matches = lines.filter((e) => !e.hidden).map((el) => +el.dataset.characterId)
+    const matches = lines.filter((e) => !e.hidden).map((el) => entryId(el.dataset.characterId))
     assert.equal(!!matches.length, empty.hidden)
     assert.equal(parseInt(count.textContent), matches.length)
     return matches
@@ -257,13 +305,20 @@ test('Search works by name, alias, alternate identity and punctuation without ch
   assert.deepEqual(query('nörman osborn'), [42])
   assert.deepEqual(query('Green Goblin'), [42])
   assert.deepEqual(query('Bob Reynolds'), [66])
+  assert.deepEqual(query('Steven Grant'), [279])
+  assert.deepEqual(query('Jake Lockley'), [279])
+  assert.deepEqual(query('Star Boy'), ['starman'])
+  assert.deepEqual(query('Sofia Yong'), ['jitter'])
+  assert.deepEqual(query('Danny Cassidy'), ['blue-devil'])
+  assert.deepEqual(query('ADHD'), ids({ topic: 'adhd' }))
+  assert.deepEqual(query('schizophrenia'), ids({ topic: 'schizophrenia' }))
   assert.deepEqual(query('John Jones'), [37])
   assert.deepEqual(query('Dare-devil'), [20])
   assert.deepEqual(query('ASD'), ids({ topic: 'autism' }))
   assert.deepEqual(query('psychopathy'), ids({ topic: 'psychopathy' }))
   assert.deepEqual(query('post traumatic stress'), ids({ topic: 'ptsd' }))
   assert.deepEqual(query('no match here'), [])
-  assert.equal(query('').length, 68)
+  assert.equal(query('').length, 76)
 })
 
 test('Group search hides empty lists and counts the same character only once across lists', () => {
@@ -292,16 +347,19 @@ test('Group search hides empty lists and counts the same character only once acr
     assert.equal(empty.hidden, visible.length > 0)
     return Object.fromEntries(visible.map((g) => [g.slug, Number(g.count.textContent)]))
   }
-  assert.deepEqual(query('Norman Osborn', '4 lists · 1 of 68 characters'), {
+  assert.deepEqual(query('Norman Osborn', '4 lists · 1 of 76 characters'), {
     psychopathy: 1,
     narcissism: 1,
     antisocial: 1,
     bipolar: 1,
   })
-  assert.deepEqual(query('psychopathy', '1 list · 11 of 68 characters'), { psychopathy: 11 })
-  assert.deepEqual(query('ASD', '1 list · 5 of 68 characters'), { autism: 5 })
-  assert.deepEqual(query('no match here', '0 lists · 0 of 68 characters'), {})
-  assert.equal(Object.keys(query('', '17 lists · 68 characters')).length, topics.length)
+  assert.deepEqual(query('psychopathy', '1 list · 11 of 76 characters'), { psychopathy: 11 })
+  assert.deepEqual(query('ASD', '1 list · 5 of 76 characters'), { autism: 5 })
+  assert.deepEqual(query('ADHD', '1 list · 6 of 76 characters'), { adhd: 6 })
+  assert.deepEqual(query('schizophrenia', '1 list · 6 of 76 characters'), { schizophrenia: 6 })
+  assert.deepEqual(query('Star Boy', '1 list · 1 of 76 characters'), { schizophrenia: 1 })
+  assert.deepEqual(query('no match here', '0 lists · 0 of 76 characters'), {})
+  assert.equal(Object.keys(query('', '17 lists · 76 characters')).length, topics.length)
   assert.equal(lines.filter((line) => !line.hidden).length, entries.length)
 })
 

@@ -10,9 +10,9 @@ import { disciplines } from './mind-rankings.js'
 export { conditionsCSV, searchConditions } from './condition-view.js'
 
 const sections = {
-  profiles: 'Profiles',
-  intelligence: 'Intelligence ranks',
   dsm: 'DSM & traits',
+  intelligence: 'Intelligence ranks',
+  profiles: 'Profiles',
 }
 const imprints = { all: 'All', marvel: 'Marvel', dc: 'DC' }
 const byId = new Map(profiles.map((entry) => [entry.id, entry]))
@@ -22,7 +22,7 @@ const files = mindOrder.map((id) => {
   const sources = readings[id]
   const name = p.name || c.name
   const identity = p.identity || c.identity
-  const terms = [name, identity, p.theme, ...p.tags, ...sources.map((s) => s.topic)]
+  const terms = [name, identity, ...(c.aliases || []), p.theme, ...p.tags, ...sources.map((s) => s.topic)]
   return { ...p, c, name, identity, sources, terms: terms.map(clean) }
 })
 const findFile = (slug) => files.find((p) => p.c.slug === slug)
@@ -34,15 +34,7 @@ export function readMinds(params) {
   const partner = findFile(params.get('compare'))
   const compare = profile && profile !== partner ? partner : undefined
   const requested = params.get('section')
-  // Keep old bookmarks for psychopathy working after retiring the story tabs.
-  const oldTraits = requested === 'personality' && params.get('topic') === 'psychopathy'
-  const section = profile
-    ? 'profiles'
-    : oldTraits
-      ? 'dsm'
-      : Object.hasOwn(sections, requested)
-        ? requested
-        : 'profiles'
+  const section = profile ? 'profiles' : Object.hasOwn(sections, requested) ? requested : 'dsm'
   const skill = disciplines.find((d) => d.slug === params.get('by')) || disciplines[0]
   const filter = params.get('publisher')?.toLowerCase()
   const publisher = Object.hasOwn(imprints, filter) ? filter : 'all'
@@ -67,7 +59,7 @@ export function psychologyURL(state, scene) {
   const { section, profile, compare, conditions, skill, publisher } = state
   if (profile) return mindURL(scene, { profile: profile.c.slug, compare: compare?.c.slug })
   if (conditions) return conditionURL(scene, conditions)
-  const params = section === 'profiles' ? {} : { section }
+  const params = { section }
   if (section === 'intelligence') {
     params.by = skill.slug
     if (publisher !== 'all') params.publisher = publisher
@@ -91,7 +83,7 @@ function masthead(state, scene) {
     ${Object.entries(sections)
       .map(
         ([key, label]) =>
-          `<a data-duel href="${mindURL(scene, key === 'profiles' ? {} : { section: key })}"
+          `<a data-duel href="${mindURL(scene, { section: key })}"
         ${state.section === key ? 'aria-current="page"' : ''}>${esc(label)}<b>${totals[key]}</b></a>`
       )
       .join('')}
@@ -202,7 +194,7 @@ function study(state, scene) {
   const options = files.filter((f) => f !== profile).sort((a, b) => a.name.localeCompare(b.name, 'en'))
   return `<div class="mind-study${compare ? ' mind-paired' : ''}">
     <div class="mind-study-tools">
-      <a class="mind-text" data-duel href="${mindURL(scene)}#mind-directory">All 25 profiles</a>
+      <a class="mind-text" data-duel href="${mindURL(scene, { section: 'profiles' })}#mind-directory">All 25 profiles</a>
       <label>Compare with
         <select id="mind-compare" name="mind-compare" aria-label="Compare with another profile">
           <option value="${fileURL(profile, scene)}">Single profile</option>
@@ -276,8 +268,8 @@ function intel(state, scene) {
           <div>${skill.sources.map(ref).join('')}</div>
         </details>
         <details><summary>How we ranked</summary>
-          <p>We picked 25 characters from the full roster of 400 for each skill. They get to use their powers and usual gear. Wally West took first place for processing speed because he kept track of half a million people while he was getting them out of a city.</p>
-          <p>The numbers tell you where we’d put each character on the list. They don’t measure IQ or affect the ability charts or fights.</p>
+          <p>We chose 25 of our 400 fighters for each skill. Powers and standard equipment count. For example, we include the information Metron can look up with the Mobius Chair when we rank his knowledge.</p>
+          <p>A character keeps the same rank when you filter by publisher. These rankings have no effect on fight predictions.</p>
         </details>
       </div>
     </div>
