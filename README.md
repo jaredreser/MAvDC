@@ -73,7 +73,7 @@ On the homepage, the navy **Name That Face** strip separates the three comic cou
 
 Both sides’ ratings and their unweighted sums stay visible before and after the vote. Each character has seven grades for a total of up to 70. Each team has six grades for a total of up to 60. Scenario weights and counters apply to the forecast separately.
 
-On the verdict, select a portrait or name to read the profile, then close it to resume the same verdict. The fan vote rows, personal pick and AI pick also open profiles. Use **Change** under either side to choose a replacement.
+After voting, **Our pick** shows who the model favors and why. Both sides’ paths to victory are visible, with a compact summary of other votes underneath. Select either portrait, your pick, our pick or a name in the vote summary to open a profile without leaving the verdict. Use **Change** under either side to choose a replacement.
 
 The question mark opens the illustrated field guide. The [origin comic](https://versus-lab.scalykiwi8.chatgpt.site/?view=story) tells the story of how Jared Reser and Andrew Blackman collected their data across the multiverse in 2015. The 32 panel records in `public/comic-pages.js` supply both the speech balloons and the readable transcript. The [print edition](editions/Versus-Lab-Issue-1.pdf) is separate from the Worker bundle.
 
@@ -107,7 +107,7 @@ In [ability-data.js](public/ability-data.js), each publisher has seven ordered l
 2. **Directional adjustments.** The server evaluates one side against the other in both directions. Counters, equipment, terrain and preparation change the margin. This allows asymmetric advantages that a single global score cannot represent. The seven ratings also support direct comparisons. Agility can give an advantage in a close exchange even when straight-line speed is similar.
 3. **Team forecasts.** Each entry in `public/team-data.js` covers a specific comic era, a field force, a documented action, a limitation and a reading list. Six whole-team grades reflect our assessment of that evidence. Individual portrait IDs only supply the gallery and search. Removing every portrait leaves the scores unchanged.
 4. **Explanation.** The server returns a qualitative margin, a rationale and a possible counter. Selected pairs also have a reading note about an encounter or shared story. The forecasts use a saved model and authored explanations. There is no live LLM call, external inference service or API key.
-5. **Independent ballots.** The forecast never reads fan counts. The percentages shown after voting exclude the reader’s own ballot, so the first voter sees an empty tally. There are no seed votes.
+5. **Independent ballots.** The forecast never reads fan counts. The percentages shown after voting exclude the reader’s own ballot, so the first voter sees a short message instead of percentages. There are no seed votes.
 
 ## Team methodology
 

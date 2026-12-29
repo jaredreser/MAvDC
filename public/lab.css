@@ -56,7 +56,7 @@
   height: 1em;
 }
 /* One mask cuts both the face and the empty track into ten tiles. Keep the
-   exact width for fractional totals, and leave fan vote percentages continuous. */
+   exact width for fractional totals. */
 .meter,
 .stat-row .tally {
   --gap-edge: 1px;

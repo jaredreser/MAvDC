@@ -148,6 +148,43 @@ test('unweighted grades and sums stay expanded while ballots continue to protect
   }
 })
 
+test('the verdict leads with our pick and both cases even when no other fan has voted', () => {
+  assert.match(guide(), /Our pick/)
+  assert.doesNotMatch(guide(), /AI pick/i)
+  for (const [left, right, predict] of [[...openingMatch, forecast], [teams[0], teams[1], teamForecast]]) {
+    for (const [a, b] of [[left, right], [right, left]]) {
+      const pair = { a, b, scene: baseScene }
+      const ai = predict(a, b, baseScene)
+      const [winner, other] = ai.winner === a.id ? [a, b] : [b, a]
+      const before = matchup(pair)
+      assert.doesNotMatch(before, /AI pick|Our pick|fight-cases|class="fans"/i)
+      assert.ok(!before.includes(ai.reason) && !before.includes(ai.counter))
+      const show = (n, m) => result(pair, { ai, choice: other.id, others: { [a.id]: n, [b.id]: m } })
+      const first = show(0, 0)
+      const pick = first.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]
+      assert.ok(pick.includes('Our pick') && pick.includes(winner.name) && pick.includes(ai.margin))
+      assert.doesNotMatch(first, /AI pick/i)
+      const cases = first.match(/<div class="fight-cases">([\s\S]*?)<\/div>/)[1]
+      assert.ok(cases.includes(ai.reason))
+      assert.ok(cases.includes(`How ${other.name} could win</h2><p>${ai.counter}</p>`))
+      assert.doesNotMatch(cases, /<details|<summary|hidden/)
+      assert.ok(first.indexOf(pick) < first.indexOf(cases))
+      assert.ok(first.indexOf(cases) < first.indexOf('class="fans"'))
+      const strip = (html) => html.match(/<aside class="fans"[^>]*>([\s\S]*?)<\/aside>/)[1]
+      assert.match(strip(first), /No other votes yet/)
+      assert.doesNotMatch(strip(first), /%|fan-count|class="head|<h\d/)
+      assert.match(strip(show(1, 0)), /1 other vote<[\s\S]*>100%[\s\S]*>0%/)
+      const split = show(1, 2)
+      assert.ok(split.includes(pick) && split.includes(cases))
+      assert.match(strip(split), /3 other votes[\s\S]*1 vote · <b>33%[\s\S]*2 votes · <b>67%/)
+      for (const html of [first, split]) {
+        assert.match(strip(html), /data-action="refresh"/)
+        assert.match(strip(html), /data-action="share"/)
+      }
+    }
+  }
+})
+
 test('attribute totals are independent of scene and rank within each publisher only', () => {
   assert.equal(metricSlug('total'), 'attribute-total')
   assert.equal(metricFrom('attribute-total'), 'total')

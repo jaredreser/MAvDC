@@ -161,7 +161,7 @@ test('verdict cards open the matching profile while two separate controls still 
     const html = result({ a, b, scene: baseScene }, { choice: b.id, ai, others: { [a.id]: 1, [b.id]: 2 } })
     const ids = [...html.matchAll(/<button [^>]*data-action="profile" data-id="(\d+)" aria-haspopup="dialog"/g)]
       .map(([, id]) => Number(id))
-    assert.deepEqual(ids, [a.id, b.id, b.id, a.id, b.id, ai.winner])
+    assert.deepEqual(ids, [a.id, b.id, b.id, ai.winner, a.id, b.id])
     assert.deepEqual([...html.matchAll(/data-action="change" data-side="(\w)"/g)].map(([, side]) => side), ['a', 'b'])
   }
 })

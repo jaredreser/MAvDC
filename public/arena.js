@@ -75,7 +75,7 @@ function controls(scene, revealed = false) {
 export function matchup({ a, b, scene }) {
   return `<section class="arena">
     ${isTeam(a) ? title('Team', 'battle') : title('Who would', 'win?')}
-    <p class="subheading">${isTeam(a) ? 'Vote for the whole team' : 'Pick a winner'} to see how everyone else voted and who the AI picked. No sign-in needed.</p>
+    <p class="subheading">${isTeam(a) ? 'Vote for the whole team' : 'Pick a winner'} to see who we favor and how other fans voted. No sign-in needed.</p>
     <div class="versus-row">
       ${fighter(a, 'a')}${versusMark()}${fighter(b, 'b')}
     </div>
@@ -189,31 +189,22 @@ function newsstand(scene) {
 
 const profileAction = (c) => `type="button" data-action="profile" data-id="${c.id}" aria-haspopup="dialog"`
 
-function fanPanel(a, b, others) {
+function fanStrip(a, b, others) {
   const total = others[a.id] + others[b.id]
   const first = total ? Math.round((100 * others[a.id]) / total) : 0
-  function line(c, n) {
-    return `<button class="fan-entry" ${profileAction(c)} ${inks(c)}>
-      ${head(c, true)}
-      <span><span class="fan-count"><strong>${c.name}</strong><span>${countWord(others[c.id])} <b>${n}%</b></span></span>
-      <span class="tally"><span class="fill ${c.publisher.toLowerCase()}" style="width:${n}%"></span></span></span>
-    </button>`
-  }
-  return `<article class="result-panel fans">
-    <h2>${sticker('ballot')}Fan vote</h2>
-    <div class="poll-body">
-      ${
-        total
-          ? `<p class="other-count">${countWord(total, 'other vote')} for these rules</p>${line(a, first)}${line(b, 100 - first)}`
-          : `<div class="empty-poll"><strong>You’re first!</strong><p>Send this matchup to a friend and see if they agree.</p></div>`
-      }
-      <div class="fan-tools">
-        <button data-action="refresh" class="text-tool">${icon('change')}Refresh</button>
-        <button data-action="share" class="text-tool">${icon('share')}Share matchup</button>
-      </div>
+  const tally = (c, percent) => `<button class="fan-entry" ${profileAction(c)}>
+    <span class="fan-count"><strong>${c.name}</strong> <span>${countWord(others[c.id])} · <b>${percent}%</b></span></span>
+  </button>`
+  return `<aside class="fans" aria-label="Fan vote">
+    <p>${sticker('ballot')}${total ? countWord(total, 'other vote') : 'No other votes yet.'}</p>
+    ${total ? `<div class="fan-split">${tally(a, first)}${tally(b, 100 - first)}</div>` : ''}
+    <div class="fan-tools">
+      <button type="button" data-action="refresh" class="text-tool" aria-label="Refresh fan votes">${icon('change')}Refresh</button>
+      <button type="button" data-action="share" class="text-tool" aria-label="Share matchup">${icon('share')}Share</button>
     </div>
-  </article>`
+  </aside>`
 }
+
 function teamEdges(edges, a, b) {
   if (!edges) return ''
   return `<details class="team-edges">
@@ -232,20 +223,31 @@ function teamEdges(edges, a, b) {
     <p>Power already includes location and prep time. Each team gets at most one bonus for taking advantage of a weakness.</p>
   </details>`
 }
-function aiPanel(a, b, ai) {
-  const winner = findContender(ai.winner),
-    runner = a.id === ai.winner ? b : a
-  return `<article class="result-panel prediction">
-    <h2>${sticker('dial')}AI pick</h2>
+
+function pickPanel(a, b, ai) {
+  const [winner, runner] = ai.winner === a.id ? [a, b] : [b, a]
+  return `<article class="prediction">
+    <h1 class="pick-banner">
+      <button class="winner" ${profileAction(winner)} ${inks(winner)}>
+        ${head(winner, true)}
+        <span>
+          <span class="pick-label">${sticker('trophy')}Our pick</span>
+          <strong class="nameplate">${winner.name}</strong>
+          <span class="pick-margin">${ai.margin}</span>
+        </span>
+      </button>
+    </h1>
     <div class="prediction-body">
-      <button class="winner" ${profileAction(winner)} ${inks(winner)}>${head(winner, true)}<span><strong>${winner.name}</strong><span>${ai.margin}</span></span></button>
-      <p>${ai.reason}</p>
+      <div class="fight-cases">
+        <section><h2>Why we picked ${winner.name}</h2><p>${ai.reason}</p></section>
+        <section><h2>How ${runner.name} could win</h2><p>${ai.counter}</p></section>
+      </div>
       ${teamEdges(ai.edges, a, b)}
-      <details><summary>How ${runner.name} could win</summary><p>${ai.counter}</p></details>
-      <button class="text-tool" data-action="guide">How the model works</button>
+      <button type="button" class="text-tool" data-action="guide">How the model works</button>
     </div>
   </article>`
 }
+
 function historyPanel(encounter) {
   if (!encounter) return ''
   const [issue, note, url] = encounter
@@ -287,7 +289,6 @@ export function result({ a, b, scene }, { choice, others, ai }) {
   const change = (c, side) => `<button type="button" class="text-tool" data-action="change" data-side="${side}"
     aria-label="Change ${c.name}">${icon('change')} Change</button>`
   return `<section class="arena revealed">
-    ${title('The', 'verdict')}
     <div class="result-match">
       ${[a, b].map((c) => `<button ${profileAction(c)} aria-label="View ${c.name}’s profile">${head(c, true)}<span class="nameplate" ${inks(c)}>${c.name}</span>${icon('info')}</button>`).join(versusMark())}
     </div>
@@ -296,8 +297,9 @@ export function result({ a, b, scene }, { choice, others, ai }) {
       <p class="my-pick">${icon('tick')} You picked <button ${profileAction(pick)}><strong>${pick.name}</strong></button></p>
       ${change(b, 'b')}
     </div>
-    <div class="panels">
-      ${fanPanel(a, b, others)}${aiPanel(a, b, ai)}
+    <div class="result-panel">
+      ${pickPanel(a, b, ai)}
+      ${fanStrip(a, b, others)}
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene, true)}

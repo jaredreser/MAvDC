@@ -411,7 +411,7 @@
 .verdict-controls button:hover {
   color: var(--pick-ink);
 }
-.revealed :is(.fan-entry, .winner):is(:hover, :focus-visible) .head {
+.revealed .winner:is(:hover, :focus-visible) .head {
   box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ink);
 }
 @media (max-width: 660px) {

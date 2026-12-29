@@ -254,7 +254,7 @@ test('whole-team matchups show their era and protect the verdict until the vote'
   assert.equal(before.match(/<img class="head team-head"/g).length, 2)
   assert.ok(before.includes(a.era) && before.includes(b.era))
   assert.equal(before.match(/data-action="vote"/g).length, 2)
-  assert.doesNotMatch(before, /AI pick<|my-pick|fan-count|class="winner"/)
+  assert.doesNotMatch(before, /Our pick<|my-pick|fan-count|class="winner"/)
   const ai = teamForecast(a, b, scene)
   const after = result({ a, b, scene }, { ai, choice: a.id, others: { [a.id]: 0, [b.id]: 1 } })
   assert.ok(after.includes(ai.reason) && after.includes(ai.counter))

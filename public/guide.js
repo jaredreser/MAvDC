@@ -35,7 +35,7 @@ export function guide() {
     [
       'compare',
       'See the verdict',
-      'See how everyone else voted and why the AI picked its winner. Tap either portrait for more about the character.',
+      'See why we picked one fighter and how the other could win. Tap either portrait to read their profile.',
     ],
   ]
   return `${guideTop()}
@@ -52,10 +52,10 @@ export function guide() {
         <div>
           <h3>What goes into a verdict?</h3>
           <p class="quote">Give Batman a year to plan. Would you still pick Superman?</p>
+          <h4>${sticker('trophy')}Our pick</h4>
+          <p>Our model starts with the power rankings, then factors in the location, prep time and how the fighters’ powers interact. Wolverine’s metal skeleton protects him in most fights, but it gives Magneto a way to control him. Votes never affect our pick.</p>
           <h4>${sticker('ballot')}Other fans</h4>
-          <p>The percentages show how everyone else voted. We leave your pick out so you can see where you stand. Each account or guest browser gets one vote, even if you switch sides.</p>
-          <h4>${sticker('dial')}The AI pick</h4>
-          <p>Our model starts with the power rankings and adjusts for location, prep time and how the fighters’ powers work against each other. Take Wolverine. An adamantium skeleton usually comes in handy, unless you’re fighting Magneto. The model never sees the votes.</p>
+          <p>The percentages show how everyone else voted under the same rules. We leave your vote out so you can see how many other people agree with you. Each account or guest browser gets one vote per matchup and set of rules.</p>
           <h4>${sticker('book')}In the comics</h4>
           <p>When two characters have met in print, we’ll often point you to the issue. Check who’s wearing the mask. The Green Lantern who fought Silver Surfer was Kyle Rayner.</p>
         </div>
