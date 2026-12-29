@@ -62,7 +62,7 @@ for (const path of [
   '/private/master.json',
   '/master.csv',
   '/faces/0.avif',
-  '/faces/307.avif',
+  '/faces/351.avif',
   '/faces/001.avif',
   '/faces/constructor.avif',
   '/faces/1.js',
@@ -137,6 +137,10 @@ for (const [a, b] of [
   [259, 135],
   [260, 255],
   [306, 52],
+  [307, 329],
+  [316, 43],
+  [324, 288],
+  [328, 350],
   [225, 201],
 ]) {
   assert.deepEqual(await guestBallot(left, undefined, a, b), { voted: false })

@@ -1,6 +1,5 @@
-// The latest edition, in reading order. Each question opens a real matchup.
-// These are editorial prompts, independent of votes and predictions.
-export const arrivals = new Map([
+// Previous additions retain their profile challenges and reading order.
+export const previousArrivals = new Map([
   [257, { rival: 187, question: 'Can Reed invent a way to contain a man who can slip through a keyhole?' }],
   [258, { rival: 7, question: 'Can Sue get a force field inside John’s ring shield?' }],
   [259, { rival: 135, question: 'Can Firestorm take away Johnny’s air before he goes nova?' }],
@@ -51,4 +50,52 @@ export const arrivals = new Map([
   [304, { rival: 212, question: 'Can Caitlin drain heat faster than Roberto stores it?' }],
   [305, { rival: 54, question: 'Which ancient strategist gets more from a year to plan?' }],
   [306, { rival: 52, question: 'Can either machine mind keep the other out of its network?' }],
+])
+
+// Latest profiles in reading order. Questions are public, predictions stay on the server.
+export const arrivals = new Map([
+  [307, { rival: 329, question: 'Can Gwen sense the attack while Terry’s suit keeps him invisible?' }],
+  [329, { rival: 307, question: 'Can Terry’s suit cut through a web before Gwen pulls him off course?' }],
+  [316, { rival: 43, question: 'Can the Leader keep Lex busy with a Humanoid long enough to find a flaw in his armor?' }],
+  [346, { rival: 58, question: 'Can Hal build a prison faster than the Surfer can take it apart?' }],
+  [324, { rival: 288, question: 'Can M.O.D.O.K. keep Grodd out of his mind while he lines up a blast?' }],
+  [330, { rival: 308, question: 'Can Barry outrun a trap set yesterday?' }],
+  [308, { rival: 330, question: 'How far ahead must Kang plan to catch a man who can run through time?' }],
+  [334, { rival: 312, question: 'Can Krypto hear where Lockjaw reappears before the next jump?' }],
+  [312, { rival: 334, question: 'Can a teleporting dog catch a flying one?' }],
+  [331, { rival: 309, question: 'Can Rose see a strike from Laura’s foot claws in time to dodge it?' }],
+  [309, { rival: 331, question: 'Does Rose see enough of the future to keep a relentless tracker off her trail?' }],
+  [332, { rival: 310, question: 'Can Metallo force Rhodey into a fight at ground level?' }],
+  [310, { rival: 332, question: 'Can Rhodey disable Corben’s mechanical body from the air?' }],
+  [333, { rival: 311, question: 'Can Peacemaker surprise a fighter who can copy his every move?' }],
+  [311, { rival: 333, question: 'Can Taskmaster read a change of aim before Smith pulls the trigger?' }],
+  [335, { rival: 313, question: 'Who can turn a week of intelligence reports into the better ambush?' }],
+  [313, { rival: 335, question: 'Can Fury slip past Waller’s surveillance without giving up his position?' }],
+  [336, { rival: 314, question: 'How do you fool someone who can step behind a reflection?' }],
+  [314, { rival: 336, question: 'Can Beck convince Sam to step through a mirror that isn’t there?' }],
+  [337, { rival: 315, question: 'Can Rorschach turn a lead into a trap before Jessica finds him?' }],
+  [315, { rival: 337, question: 'Can Jessica get close enough to make her strength count?' }],
+  [338, { rival: 18, question: 'Who would make the better shot down a street lined with parked cars?' }],
+  [317, { rival: 339, question: 'Can Max overload a rival who feeds on electricity?' }],
+  [339, { rival: 317, question: 'Who can turn the city grid into an escape route?' }],
+  [318, { rival: 340, question: 'Can Kraven lure a shark onto dry land?' }],
+  [340, { rival: 318, question: 'How much time does the hunter have once the fight hits open water?' }],
+  [319, { rival: 341, question: 'Can Flint keep control of his own body when the battlefield starts to move?' }],
+  [341, { rival: 319, question: 'Can Terra lock Sandman inside a layer of solid rock?' }],
+  [320, { rival: 342, question: 'Can Bullseye turn Digger’s own boomerang against him?' }],
+  [342, { rival: 320, question: 'Can a second boomerang reach Bullseye while he’s tracking the first?' }],
+  [321, { rival: 343, question: 'Do Nebula’s implants leave an opening that a trained assassin can exploit?' }],
+  [343, { rival: 321, question: 'Can Talia shut down a cybernetic limb before Nebula closes the gap?' }],
+  [322, { rival: 344, question: 'Can the Lizard keep a flying opponent within reach of his tail?' }],
+  [344, { rival: 322, question: 'Can Kirk use sonar to hunt the Lizard in a dark tunnel?' }],
+  [323, { rival: 345, question: 'Can Ben’s impact webbing catch a detective who knows where to look?' }],
+  [345, { rival: 323, question: 'Can Tim draw out a spider-sense warning with a decoy?' }],
+  [325, { rival: 347, question: 'Can Rhino’s first charge put Parasite down before the drain starts?' }],
+  [347, { rival: 325, question: 'Can Parasite hold on long enough to turn a charge against Rhino?' }],
+  [326, { rival: 348, question: 'Can Guy’s shield hold off an entire scrapyard?' }],
+  [348, { rival: 326, question: 'Can Guy keep fighting if Polaris turns the ground beneath him into a cage?' }],
+  [327, { rival: 349, question: 'Can the Red Skull get a foothold in Gotham’s underworld?' }],
+  [349, { rival: 327, question: 'Can Roman pick out a HYDRA infiltrator before his own plans leak?' }],
+  [328, { rival: 350, question: 'Can Toomes glide through a wall of fire and keep his wings?' }],
+  [350, { rival: 328, question: 'Can Lynns use rising heat to steer Vulture into a trap?' }],
 ])

@@ -1,6 +1,6 @@
 import { teams, findSlug, findContender, teamLookup, isTeam } from './teams.js'
 import { metricFrom, metricSlug } from './charts.js'
-import { pairList, pairFilter, fillPairs } from './counterparts.js'
+import { pairList, pairFilter, pairKinds, fillPairs } from './counterparts.js'
 import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-library.js'
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
@@ -130,6 +130,8 @@ function viewURL(target, publisher, order) {
   url.searchParams.set('view', target)
   if (target === 'characters' && queries.characters.edition !== 'all')
     url.searchParams.set('edition', queries.characters.edition)
+  if (target === 'counterparts' && queries.counterparts.kind !== 'all')
+    url.searchParams.set('kind', queries.counterparts.kind)
   if (target === 'teams' && order === 'wins') url.searchParams.set('by', 'wins')
   if (target === 'rankings') {
     url.searchParams.set('publisher', publisher.toLowerCase())
@@ -181,6 +183,11 @@ function showPage(scroll = true) {
     const selection = Object.hasOwn(editions, edition) ? edition : 'all'
     if (selection !== queries.characters.edition) queries.characters = { ...filters(), edition: selection }
   }
+  if (page === 'counterparts') {
+    const kind = params.get('kind')
+    const selection = Object.hasOwn(pairKinds, kind) ? kind : 'all'
+    if (selection !== queries.counterparts.kind) queries.counterparts = { ...pairFilter(), kind: selection }
+  }
   if (page === 'teams') queries.teams.order = params.get('by') === 'wins' ? 'wins' : 'power'
   const publisher = params.get('publisher')?.toLowerCase() === 'dc' ? 'DC' : 'Marvel'
   if (page === 'rankings') {
@@ -209,7 +216,7 @@ function showPage(scroll = true) {
     const q = queries[page]
     main.innerHTML =
       page === 'counterparts'
-        ? pairList(q)
+        ? pairList(q, match.scene)
         : page === 'teams'
           ? teamPage(q, match.scene) + '<div class="team-examples"></div>'
           : library(page === 'rankings', q, match.scene)
@@ -380,7 +387,12 @@ function updateFilters(target, reset = false) {
   if (inDialog) renderChoices()
   else {
     fillMain()
-    if (target.name === 'order' || (page === 'characters' && (target.name === 'edition' || reset))) refreshViewURL()
+    if (
+      target.name === 'order' ||
+      (page === 'characters' && (target.name === 'edition' || reset)) ||
+      (page === 'counterparts' && (target.name === 'kind' || reset))
+    )
+      refreshViewURL()
   }
 }
 function updateConditions(scene) {
@@ -578,7 +590,7 @@ document.addEventListener('click', (event) => {
       }
       if (target.dataset.page === 'rankings' || target.closest('.chart-jump'))
         queries.rankings = filters(target.dataset.publisher || 'Marvel')
-      if (target.classList.contains('new-link')) queries.characters = filters()
+      if (target.classList.contains('new-link') && page === 'characters') queries.characters = filters()
       navigate(target.href)
     }
     return

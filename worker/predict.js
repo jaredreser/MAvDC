@@ -163,7 +163,19 @@ function factors(c, opp, { arena, prep }) {
     )
   if (c.id === 256 && !other('machine') && !other('cosmic') && other('brawler'))
     add(0.2, 'Panic at close range can turn Man-Thing’s touch into a burn.')
+  if (c.id === 311 && other('fighter') && !other('machine') && opp.stats[1] <= 6)
+    add(0.42, 'Once Taskmaster has seen a combination, he can recognize its first move and counter the last.')
+  // The core is green Kryptonite from this Earth. Do not assume that it
+  // works on every Kryptonian from a different Earth, such as Superboy-Prime.
+  if (c.id === 332 && [1, 31, 137, 143, 334].includes(opp.id))
+    add(2.3, 'Metallo can open his chest plate and expose ' + them + ' to green Kryptonite at close range.')
+  if (c.id === 314 && other('brawler') && !other('radar') && !other('mind') && !other('cosmic'))
+    add(0.33, 'A charge at a projected target buys Mysterio time to lead his pursuer into a trap.')
   situational = time > 0
+  if (time && c.id === 316 && !other('cosmic') && !other('warp'))
+    add(0.78 * time, 'Sterns can program his Humanoid to cut off the escape route his opponent is most likely to take.')
+  if (time && c.id === 335 && !other('cosmic') && !other('machine') && !other('warp'))
+    add(0.61 * time, 'Waller can use the dossier to plan a confrontation where her target has a reason to surrender.')
   if (time && c.id === 257 && !other('cosmic') && !other('warp'))
     add(0.92 * time, opp.id === 187
       ? 'Given lab time, Reed can design a cooling trap to hold Plastic Man in one shape.'
@@ -241,6 +253,9 @@ function factors(c, opp, { arena, prep }) {
       add(2.1, 'The open ocean lets ' + who + ' maneuver and attack from below, using the water as cover.')
     if (c.id === 259)
       add(-0.33, 'A dive below the surface could smother Johnny’s flames and keep him from taking off again.')
+    if (c.id === 319) add(-0.76, 'Seawater clumps Sandman’s grains together and slows his changes of shape.')
+    if (c.id === 341) add(-1.25, 'The deep seabed puts the stone Terra needs for flight and cover out of reach.')
+    if (c.id === 339) add(-0.91, 'A plunge into salt water risks shorting out Livewire’s electrical form.')
     if (own('storm'))
       add(0.48, who + ' can turn strong winds over the ocean into a weapon in the skies and on the surface.')
     if (
@@ -259,7 +274,9 @@ function factors(c, opp, { arena, prep }) {
     if (own('sneak')) add(0.4, who + ' can use alleys and rooftops to hide the angle of the next attack.')
     if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')
-    if ([12, 201, 221].includes(c.id))
+    if ([317, 339].includes(c.id))
+      add(0.68, who + ' can draw a fresh charge directly from the city’s power grid.')
+    if ([12, 201, 221, 307, 323].includes(c.id))
       add(0.73, 'Buildings give ' + who + ' anchors to redirect a swing and attack from unexpected angles.')
   }
   return notes

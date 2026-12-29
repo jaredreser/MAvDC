@@ -386,6 +386,96 @@ const approaches = [
     'Henshaw can tear through an outer shell with Kryptonian strength and seize the exposed hardware before Ultron can move the fight elsewhere.',
     'Ultron can isolate one system and feed Henshaw a false opening. If Hank commits his mind to that hardware, his physical strength may not help him escape.',
   ],
+  [
+    307,
+    329,
+    'Gwen can spread a web between her hands and sweep it toward the danger she senses. One strand caught on a wing would give away Terry’s position.',
+    'Terry can throw a Batarang, cloak and dive from another angle. Gwen’s dodge could put her right in his flight path.',
+  ],
+  [
+    308,
+    330,
+    'Kang can let his force field take the first hit, then fire at the spot where Barry has to turn. Even a speedster has to change direction.',
+    'Barry can slip through an incoming blast by vibrating his molecules. One burst of speed puts him at Kang’s controls before the next shot.',
+  ],
+  [
+    309,
+    331,
+    'Laura can let Rose tie up her hands, then hook a sword guard with a claw from her foot. A twist could leave Rose fighting with one blade.',
+    'Rose can glimpse Laura’s next move and bring both swords across her path. Their extra reach lets Rose steer Laura into a hold without trading wounds.',
+  ],
+  [
+    312,
+    334,
+    'Lockjaw can blink into Krypto’s path and grab the cape. One more jump with Krypto in tow could leave the Superdog a world away.',
+    'Krypto can knock Lockjaw off course with a gust of super-breath, then circle behind for a pin before those jaws close.',
+  ],
+  [
+    313,
+    335,
+    'Fury can let Waller spot a weapon and watch how she moves to counter it. The concealed one gives him a second option she may never see.',
+    'Waller can offer a convincing surrender and wait for Fury to disarm her. The moment he reaches for her weapon is her chance to take his.',
+  ],
+  [
+    314,
+    336,
+    'Beck can project an image of himself beside a mirror. While Sam watches the decoy, Beck can cover the glass in smoke and catch him as he steps through.',
+    'Sam can look for the projector from the safety of a mirror. A strike through the glass could knock out Beck’s equipment before he can move it.',
+  ],
+  [
+    315,
+    337,
+    'Jessica can let Rorschach catch her, then take flight. A detective hanging on for dear life has little leverage to fight back.',
+    'Rorschach can play up an injury to draw Jessica in. His grappling line gives him one chance to pin her arms before she realizes it’s a ruse.',
+  ],
+  [
+    316,
+    43,
+    'Sterns can send his pliable Humanoid to wrap around the warsuit. Covering its sensors and pinning its arms would leave Lex fighting blind.',
+    'Lex can fly straight past the Humanoid and fire at its controller. The Leader has no warsuit of his own to absorb the hit.',
+  ],
+  [
+    317,
+    339,
+    'Max can hold his charge until Leslie takes electrical form. Drawing in that current could rob her of the energy she needs to strike.',
+    'Leslie can take a bolt from Max and turn it into physical strength. A punch gives Electro very little current to absorb.',
+  ],
+  [
+    318,
+    340,
+    'Kraven can use himself as bait and let Nanaue commit to a lunge. A snare around the jaws would give the hunter a chance to bind the rest of him.',
+    'Nanaue can use his keen senses to keep track of Kraven through a feint. His strength lets him drag the hunter in by his own snare.',
+  ],
+  [
+    319,
+    341,
+    'Flint can stream through cracks in a rock barrier and reform around Tara’s arms. The closer he sticks to her, the harder it is to hit him with a boulder.',
+    'Terra can seal Flint’s sand in separate pockets of rock. Keeping the grains apart could stop him from rebuilding a body big enough to fight.',
+  ],
+  [
+    320,
+    342,
+    'Bullseye can clip a boomerang midflight and spoil the return. A second throw aimed at Digger’s hand could stop the next launch.',
+    'Digger can send two boomerangs around opposite sides of Bullseye. Deflecting the first leaves him open to the second coming up behind him.',
+  ],
+  [
+    322,
+    344,
+    'Connors can wait for Kirk to swoop in and wrap his tail around a wing. Taking away flight puts Man-Bat within reach of the Lizard’s claws.',
+    'Kirk can track Curt by sound and attack from above the sweep of his tail. A quick lift by the shoulders could leave Curt dangling out of striking range.',
+  ],
+  [
+    324,
+    288,
+    'M.O.D.O.K. can rise out of reach in his hoverchair and focus his thoughts through his headband. Grodd has to dodge an energy beam while fighting a mental duel.',
+    'Grodd can use telekinesis on the chair itself. A sharp tilt spoils M.O.D.O.K.’s aim and gives Grodd time to close in with both hands free.',
+  ],
+  [
+    328,
+    350,
+    'Toomes can glide silently above Firefly and dive on him from behind. One hard tug on the flight pack could send Lynns into a spin.',
+    'Firefly can sweep a curtain of flame across Vulture’s turn. Toomes has to break off his dive or risk damaging the wings he needs to pull out.',
+  ],
 ]
 export const tactics = new Map()
 for (const [left, right, first, second] of approaches) {

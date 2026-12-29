@@ -1,4 +1,5 @@
 import { arenas, prepTimes } from './scenes.js'
+import { arrivals } from './arrivals.js'
 import { lookup } from './characters.js'
 import { head, nameplate, clean, noMatches, searchBar, selectBox, matchURL, title, icon } from './ui.js'
 
@@ -27,6 +28,126 @@ const records = [
     'Slade Wilson and Wade Wilson both take contracts and carry swords. Rob Liefeld disputes the idea that one design came from the other.',
     'https://comicbook.com/marvel/news/rob-liefeld-explains-why-deadpool-is-not-deathstroke/',
     'Liefeld’s account',
+  ],
+  [
+    307,
+    329,
+    'New faces under old masks',
+    'Gwen got the spider bite on Earth-65. Terry got the Batsuit in Neo-Gotham. Can spider-sense pick up an invisible Batman?',
+    'https://www.thepopverse.com/comics-spider-gwen-stacy-spidergwen-ghost-spider-man-spiderman-marvel',
+    'Gwen’s powers',
+  ],
+  [
+    308,
+    330,
+    'A head start in time',
+    'Barry Allen can run through time. Kang can pick the instant he returns to a fight. Whose clock sets the pace?',
+    'https://share.marvel.com/comics/discover/2358/timeline-of-kang',
+    'Kang’s timeline',
+  ],
+  [
+    309,
+    331,
+    'Claws against swords',
+    'Wolverine’s daughter faces Deathstroke’s daughter. If Rose Wilson pins both of Laura Kinney’s hands, has she stopped all the claws?',
+    'https://comicbook.com/marvel/news/who-is-x-23-guide-laura-kinney-marvel-comics/',
+    'Laura’s claws',
+  ],
+  [
+    312,
+    334,
+    'A game of fetch',
+    'One guards the Inhuman royal family. The other flies with Superman. Does a dog who can jump across space even need to give chase?',
+    'https://www.dc.com/characters/krypto',
+    'Krypto’s powers',
+  ],
+  [
+    313,
+    335,
+    'Directors in the field',
+    'Nick Fury runs S.H.I.E.L.D. Amanda Waller runs Task Force X. With no agents to call in, who can bluff the other into surrender?',
+    'https://www.dc.com/characters/amanda-waller',
+    'Waller’s tactics',
+  ],
+  [
+    314,
+    336,
+    'Smoke and mirrors',
+    'Quentin Beck can fake a roomful of reflections. Sam Scudder can step through a real one. Who sees through the trick first?',
+    'https://www.dc.com/blog/2022/03/22/rogues-five-superpowers-that-would-be-handy-in-a-heist',
+    'The mirror dimension',
+  ],
+  [
+    315,
+    337,
+    'Following the same lead',
+    'Jessica Jones follows leads for a living. Rorschach follows them whatever the cost. When each detective is the other’s target, who spots the tail?',
+    'https://share.marvel.com/comics/discover/1444/self-contained-stories',
+    'Alias Investigations',
+  ],
+  [
+    316,
+    43,
+    'A problem that thinks back',
+    'The Leader designs weapons to stop the Hulk. Lex Luthor builds armor to fight Superman. Which inventor fares better against another genius?',
+    'https://comicbook.com/marvel/news/steve-ditko-10-best-marvel-creations/',
+    'The Leader’s origin',
+  ],
+  [
+    317,
+    339,
+    'Who gets the last volt?',
+    'A power line changed Max Dillon’s life. Lightning changed radio host Leslie Willis. If each can feed on electricity, who risks firing first?',
+    'https://www.dc.com/blog/2024/04/11/up-to-task-five-other-villains-who-could-kill-the-justice-league',
+    'Livewire’s powers',
+  ],
+  [
+    318,
+    340,
+    'A taste for the hunt',
+    'Kraven hunts the most dangerous prey he can find. Nanaue is the son of a shark god. When they pick up each other’s scent, who gives chase?',
+    'https://www.dc.com/characters/king-shark',
+    'King Shark’s history',
+  ],
+  [
+    319,
+    341,
+    'Whose sand is it?',
+    'Tara Markov can move the earth. Flint Marko can turn his body into sand. Who controls the grains when they both try to move them?',
+    'https://www.dc.com/blog/2017/04/18/dc-comics-101-why-the-judas-contract-matters',
+    'Terra’s powers',
+  ],
+  [
+    320,
+    342,
+    'Return to sender',
+    'Bullseye can turn a coin into a weapon. Captain Boomerang can miss on purpose. Which throw is more dangerous on the way back?',
+    'https://www.dc.com/characters/captain-boomerang',
+    'Digger’s arsenal',
+  ],
+  [
+    322,
+    344,
+    'Two cures gone wrong',
+    'Curt Connors wanted his arm back. Kirk Langstrom wanted a bat’s hearing. Which scientist got the better deal when he tested his own serum?',
+    'https://www.dc.com/graphic-novels/batman-arkham-2015/batman-arkham-man-bat',
+    'Man-Bat’s origin',
+  ],
+  [
+    324,
+    288,
+    'A battle of wills',
+    'M.O.D.O.K. seized control of A.I.M. Grodd wants Gorilla City. What happens when two telepaths used to giving orders try to command each other?',
+    'https://nerdist.com/article/marvel-modok-explained-antman-and-the-wasp-quantumania-comics-mcu/',
+    'M.O.D.O.K.’s headband',
+  ],
+  [
+    328,
+    350,
+    'Wings of fire',
+    'Both men built their own way into the sky. Adrian Toomes brought wings. Garfield Lynns brought a flamethrower. How close can Vulture get?',
+    'https://www.dc.com/comics/batman-streets-of-gotham-2009/batman-streets-of-gotham-2',
+    'Firefly in Gotham',
   ],
   [
     181,
@@ -432,7 +553,13 @@ export const counterparts = records.map(([left, right, topic, text, url, source,
   source,
   kind: influence ? 'inspiration' : 'parallel',
 }))
-const label = { all: 'All connections', parallel: 'Parallels', inspiration: 'Documented influences' }
+const recentPairs = counterparts.filter(({ a, b }) => arrivals.has(a.id) || arrivals.has(b.id))
+export const pairKinds = {
+  all: 'All connections',
+  recent: 'New matchups',
+  parallel: 'Parallels',
+  inspiration: 'Documented influences',
+}
 export const pairFilter = () => ({ search: '', kind: 'all' })
 export function pairFor(a, b) {
   return counterparts.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a))
@@ -440,15 +567,24 @@ export function pairFor(a, b) {
 export function related(c) {
   return counterparts.filter(({ a, b }) => c === a || c === b).map(({ a, b }) => (c === a ? b : a))
 }
-export function pairList(q) {
+function pairNote(kind, scene) {
+  const next = new URLSearchParams({ view: 'counterparts' })
+  const all = kind === 'recent'
+  if (!all) next.set('kind', 'recent')
+  if (scene.arena !== 'neutral') next.set('arena', scene.arena)
+  if (scene.prep !== 'none') next.set('prep', scene.prep)
+  const action = all ? 'Explore all ' + counterparts.length + ' pairs' : 'See the ' + recentPairs.length + ' new matchups'
+  return 'Pick a pair and vote on who would win. <a class="new-link" data-duel href="/?' + next + '">' + action + '</a>'
+}
+export function pairList(q, scene) {
   return `<section class="library pairs-page">
     ${title('Comic', 'counterparts')}
-    <p class="subheading">Marvel meets DC. Pick a pair and vote on who would win.</p>
+    <p class="subheading">${pairNote(q.kind, scene)}</p>
     <div class="browser">
       <p class="editor-line"><b>Documented influences</b> have a creative connection on record. <b>Parallels</b> share traits, powers or stories.</p>
       <div class="filters">
         ${searchBar('Name, power or theme', 'Find counterparts')}
-        ${selectBox('Connection', 'kind', label, q.kind)}
+        ${selectBox('Connection', 'kind', pairKinds, q.kind)}
       </div>
       <div class="roster-meta"></div><div class="browse-results"></div>
     </div>
@@ -474,8 +610,9 @@ function pairCard(p, scene, index) {
 }
 export function findPairs(q) {
   const term = clean(q.search)
-  return counterparts.filter(({ a, b, kind, text, topic }) => {
-    if (q.kind !== 'all' && q.kind !== kind) return false
+  const pairs = q.kind === 'recent' ? recentPairs : counterparts
+  return pairs.filter(({ a, b, kind, text, topic }) => {
+    if (q.kind !== 'recent' && q.kind !== 'all' && q.kind !== kind) return false
     const names = [a, b].flatMap((c) => [c.name, c.identity, c.version, ...c.abilities, ...(c.aliases || [])])
     return (
       !term ||
@@ -487,6 +624,7 @@ export function findPairs(q) {
 }
 export function fillPairs(root, q, scene) {
   const matches = findPairs(q)
+  root.querySelector('.subheading').innerHTML = pairNote(q.kind, scene)
   root.querySelector('.roster-meta').innerHTML =
     `<span aria-live="polite">${matches.length} ${matches.length === 1 ? 'pair' : 'pairs'}</span>
     <button class="text-tool" data-action="scene">${icon('change')} ${arenas[scene.arena].label} · ${prepTimes[scene.prep].label}</button>`

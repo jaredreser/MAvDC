@@ -131,7 +131,7 @@ test('attribute totals are independent of scene and rank within each publisher o
   assert.deepEqual(rankings('all', 'total'), [])
   for (const publisher of ['Marvel', 'DC']) {
     const rows = rankings(publisher, 'total')
-    assert.equal(rows.length, 153)
+    assert.equal(rows.length, 175)
     assert.deepEqual(rows, rankings(publisher, 'total', { arena: 'city', prep: 'year' }))
     let prev = Infinity
     for (const { c, rank } of rows) {

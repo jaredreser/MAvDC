@@ -162,7 +162,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#211633', '#ACEFD4', '#8747DE'],
     era: 'A Costly Trick of Magic · 2020',
-    faces: [27, 165, 3, 167],
+    faces: [27, 165, 3, 167, 344],
     stats: [8, 8, 10, 7, 8, 10],
     terrain: {
       neutral: 0,
@@ -391,7 +391,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#005838', '#DDFFF2', '#50E86D'],
     era: 'Sinestro Corps War · 2007',
-    faces: [7],
+    faces: [346, 7, 348],
     stats: [9, 9, 8, 10, 9, 8],
     terrain: {
       neutral: 0,
@@ -622,7 +622,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#281831', '#FFBEDC', '#ED265A'],
     era: 'Task Force X · 2011',
-    faces: [298, 45],
+    faces: [298, 45, 340, 335],
     stats: [4, 5, 4, 5, 4, 8],
     terrain: {
       neutral: 0,
@@ -1123,7 +1123,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#0a2651', '#94f6ef', '#7f90ff'],
     era: 'Royal Family · 2009',
-    faces: [152],
+    faces: [152, 312],
     stats: [8, 7, 8, 7, 9, 9],
     terrain: {
       neutral: 0,

@@ -29,12 +29,20 @@ import {
   syncRules,
 } from './charts.js'
 import { related } from './counterparts.js'
-import { arrivals } from './arrivals.js'
+import { arrivals, previousArrivals } from './arrivals.js'
 
+// The classic founding seven are a reading list. The team chart covers the
+// 1997 lineup, which has different people behind two of these mantles.
+const founders = [1, 11, 3, 330, 346, 15, 37]
 const searchIndex = new Map(
   roster.map((c) => [
     c.id,
-    clean([c.name, c.identity, c.version, ...(c.aliases || []), ...c.abilities].join(' ')),
+    clean(
+      [
+        c.name, c.identity, c.version, ...(c.aliases || []), ...c.abilities,
+        founders.includes(c.id) ? 'Justice League founders JLA' : '',
+      ].join(' ')
+    ),
   ])
 )
 const publishers = { all: 'All publishers', DC: 'DC', Marvel: 'Marvel' }
@@ -45,7 +53,19 @@ const roles = {
   Antihero: 'Antiheroes',
   Cosmic: 'Cosmic beings',
 }
-export const editions = { all: 'Full roster', recent: 'New arrivals', original: 'Original 36' }
+export const editions = {
+  all: 'Full roster',
+  recent: 'New arrivals',
+  previous: 'Previous 50',
+  original: 'Original 36',
+  founders: 'Justice League founders',
+}
+const fromIds = (ids) => Array.from(ids, (id) => lookup.get(id))
+const shelves = new Map([
+  ['recent', fromIds(arrivals.keys())],
+  ['previous', fromIds(previousArrivals.keys())],
+  ['founders', fromIds(founders)],
+])
 // This is a shelf of featured faces, independent of the rankings.
 const featuredIds = [
   1, 40, 11, 12, 3, 2, 8, 26, 4, 13, 16, 14, 28, 254, 6, 15, 201, 30, 7, 55, 56, 45, 202, 36,
@@ -54,10 +74,13 @@ function browseOrder() {
   const opening = featuredIds.map((id) => lookup.get(id))
   const rest = roster.filter((c) => !featuredIds.includes(c.id))
   const early = rest.filter((c) => c.id <= 200)
-  // Interleave the two most recent editions so the newest cards appear throughout.
-  const recent = [...arrivals.keys()].map((id) => lookup.get(id))
-  const previous = rest.filter((c) => c.id > 200 && !arrivals.has(c.id))
-  const expansion = previous.flatMap((c, i) => (recent[i] ? [recent[i], c] : [c])).concat(recent.slice(previous.length))
+  // Interleave editions in a stable order after the headliners.
+  const middle = rest.filter((c) => c.id > 200 && !arrivals.has(c.id) && !previousArrivals.has(c.id))
+  const groups = [shelves.get('recent'), shelves.get('previous'), middle]
+  const expansion = groups
+    .flatMap((group) => group.map((c, i) => ({ c, position: i / group.length })))
+    .sort((a, b) => a.position - b.position)
+    .map(({ c }) => c)
   // Space later additions evenly through the remaining catalog. Filtering
   // uses this same order in both the full gallery and the opponent picker.
   let i = 0,
@@ -67,14 +90,13 @@ function browseOrder() {
   )
 }
 const catalog = browseOrder()
-const recentCatalog = [...arrivals.keys()].map((id) => lookup.get(id))
 
 export function filters(publisher = 'all') {
   return { search: '', publisher, role: 'all', order: 'wins', edition: 'all' }
 }
 export function filterRoster(query, skip = []) {
   const find = clean(query.search)
-  return (query.edition === 'recent' ? recentCatalog : catalog).filter(
+  return (shelves.get(query.edition) || catalog).filter(
     (c) =>
       !skip.includes(c.id) &&
       (query.publisher === 'all' || query.publisher === c.publisher) &&
@@ -111,14 +133,17 @@ function tools(f, ranking, scene) {
 }
 function shelfNote(edition, scene) {
   const next = new URLSearchParams({ view: 'characters' })
-  const recent = edition === 'recent'
-  if (!recent) next.set('edition', 'recent')
+  const showAll = edition !== 'all' && edition !== 'original'
+  if (!showAll) next.set('edition', 'recent')
   if (scene.arena !== 'neutral') next.set('arena', scene.arena)
   if (scene.prep !== 'none') next.set('prep', scene.prep)
-  const lead = recent
-    ? arrivals.size + ' new arrivals, starting with the Fantastic Four.'
-    : 'Explore all ' + roster.length + ' profiles.'
-  const action = recent ? 'Browse the full roster' : 'See the ' + arrivals.size + ' new arrivals'
+  const lead = {
+    recent: arrivals.size + ' new arrivals. Pick a portrait to see powers and a suggested fight.',
+    previous: 'The previous 50 arrivals, starting with the Fantastic Four.',
+    founders: 'The seven founding members of the original Justice League of America.',
+    original: 'The 36 characters on the list that started Versus Lab.',
+  }[edition] || 'Explore all ' + roster.length + ' profiles.'
+  const action = showAll ? 'Browse the full roster' : 'See the ' + arrivals.size + ' new arrivals'
   return lead + ' <a class="new-link" data-duel href="/?' + next + '">' + action + '</a>'
 }
 export function library(ranking, f, scene = baseScene) {
@@ -213,7 +238,7 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
 }
 
 function connections(c, scene) {
-  const suggestion = arrivals.get(c.id)
+  const suggestion = arrivals.get(c.id) || previousArrivals.get(c.id)
   const rival = suggestion && lookup.get(suggestion.rival)
   const options = related(c).filter((m) => m !== rival)
   const suggested = rival ? `<div class="connections suggested">

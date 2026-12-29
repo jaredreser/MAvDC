@@ -6,8 +6,8 @@ import { roster } from '../public/characters.js'
 // Inclusive cut points for each broad band, in publisher rank units.
 // Opponents in the same band across different publishers start even.
 const ends = {
-  Marvel: [2, 8, 14, 25, 36, 48, 66, 105, 141, 153],
-  DC: [5, 11, 19, 26, 31, 49, 69, 109, 128, 153],
+  Marvel: [2, 8, 14, 25, 36, 48, 67, 110, 160, 175],
+  DC: [5, 11, 19, 26, 31, 51, 72, 117, 140, 175],
 }
 const band = (c) => ends[c.publisher].findIndex((end) => c.rank <= end)
 const comparisons = []

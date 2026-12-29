@@ -54,8 +54,11 @@ export function matchURL(a, b, scene) {
   return '/?' + q
 }
 export const countWord = (n, word = 'vote') => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
-export const variant = (c) =>
-  isTeam(c) ? c.era : c.id === 86 ? 'Ranked as an adult' : c.identity === c.name ? c.version : c.identity
+export function variant(c) {
+  if (isTeam(c)) return c.era
+  if (c.id === 86) return 'Ranked as an adult'
+  return c.identity === c.name || c.name.endsWith('(' + c.identity + ')') ? c.version : c.identity
+}
 export const sizeName = (c) => (c.name.length > 14 ? 'wide-name' : c.name.length > 10 ? 'long-name' : '')
 export const action = (
   id,
