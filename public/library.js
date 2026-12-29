@@ -21,6 +21,10 @@ import {
 import {
   baseScene,
   metrics,
+  canPair,
+  chartLabel,
+  rankControls,
+  syncRankControls,
   leagueTable,
   winCell,
   winNote,
@@ -30,7 +34,8 @@ import {
 } from './charts.js'
 import { related } from './counterparts.js'
 import { arrivals, previousArrivals } from './arrivals.js'
-import { abilityTable, rankLink, syncAbilityView } from './ability-views.js'
+import { abilityTable, rankLink, popularityLink, syncAbilityView } from './ability-views.js'
+import { popularityRank } from './popularity.js'
 
 // The classic founding seven are a reading list. The team chart covers the
 // 1997 lineup, which has different people behind two of these mantles.
@@ -93,7 +98,7 @@ function browseOrder() {
 const catalog = browseOrder()
 
 export function filters(publisher = 'all') {
-  return { search: '', publisher, role: 'all', order: 'wins', edition: 'all', table: false }
+  return { search: '', publisher, role: 'all', order: 'wins', plus: '', edition: 'all', table: false }
 }
 export function filterRoster(query, skip = []) {
   const find = clean(query.search)
@@ -106,15 +111,33 @@ export function filterRoster(query, skip = []) {
       (!find || searchIndex.get(c.id).includes(find))
   )
 }
+const byName = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true })
+
 // Filter by publisher before sorting or assigning ranks. No mixed chart.
-export function rankings(publisher, order = 'overall', scene = baseScene) {
+export function rankings(publisher, order = 'overall', scene = baseScene, plus = '') {
   if (publisher !== 'Marvel' && publisher !== 'DC') return []
   const series = roster.filter((c) => c.publisher === publisher)
   if (order === 'overall') return series.sort((a, b) => a.rank - b.rank).map((c) => ({ c, rank: c.rank }))
   if (order === 'wins') return leagueTable(series, scene)
+  if (order === 'popularity')
+    return series.map((c) => ({ c, rank: popularityRank(c) })).sort((a, b) => a.rank - b.rank)
+  if (order === 'alphabetical')
+    return series.sort((a, b) => byName.compare(a.name, b.name) || a.id - b.id)
+      .map((c, i) => ({ c, rank: i + 1 }))
   if (!Object.hasOwn(metrics, order)) return []
   if (order.startsWith('stat-')) {
     const i = Number(order.slice(5))
+    if (canPair(order, plus)) {
+      const j = Number(plus.slice(5))
+      // Favor the better weaker rank for equal sums. Reversing the
+      // selected abilities must leave the entire ranking unchanged.
+      return series.map((c) => {
+        const first = c.abilityRanks[i], second = c.abilityRanks[j]
+        return { c, first, second, sum: first + second }
+      }).sort((a, b) => a.sum - b.sum ||
+        Math.max(a.first, a.second) - Math.max(b.first, b.second) || a.c.rank - b.c.rank)
+        .map((entry, i) => ({ ...entry, rank: i + 1 }))
+    }
     return series.map((c) => ({ c, rank: c.abilityRanks[i] })).sort((a, b) => a.rank - b.rank)
   }
   series.sort((a, b) => attributeTotal(b) - attributeTotal(a) || a.name.localeCompare(b.name, 'en'))
@@ -125,11 +148,11 @@ export function rankings(publisher, order = 'overall', scene = baseScene) {
   })
 }
 function tools(f, ranking, scene) {
-  return `<div class="filters">
-    ${searchBar('Name, identity or power', 'Search characters')}
+  return `${ranking ? rankControls() : ''}<div class="filters">
+    ${searchBar(ranking ? 'Name or power' : 'Name, identity or power', 'Search characters')}
     ${ranking ? '' : selectBox('Publisher', 'publisher', publishers, f.publisher)}
     ${selectBox('Role', 'role', roles, f.role)}
-    ${ranking ? selectBox('Rank by', 'order', metrics, f.order, 'rank-by') : selectBox('Edition', 'edition', editions, f.edition)}
+    ${ranking ? '' : selectBox('Edition', 'edition', editions, f.edition)}
   </div>
   ${ranking ? rankingRules(scene, f.order === 'wins') + '<div class="rank-context"></div>' : ''}
   <div class="roster-meta"></div><div class="browse-results"></div>`
@@ -155,8 +178,8 @@ export function library(ranking, f, scene = baseScene) {
     ${ranking ? title(publisher, 'rankings') : title('Character', 'roster')}
     <p class="subheading">${
       ranking
-        ? 'Each ability ranks everyone from #1 to #' + roster.filter((c) => c.publisher === publisher).length +
-          '. Grades can match, but every rank is unique.'
+        ? 'Explore ' + roster.filter((c) => c.publisher === publisher).length +
+          ' characters. Choose a ranking or combine two abilities.'
         : shelfNote(f.edition, scene)
     }</p>
     ${ranking ? chartTools() : ''}
@@ -195,56 +218,66 @@ function item(c, choosing, charts) {
     ${nameplate(c)}<small>${variant(c)}</small>
   </button>`
 }
-function row(entry, order, scene) {
-  const { c, rank } = entry
+function rowData(entry, order, plus, scene) {
+  const { c, first, second, sum } = entry
+  if (order === 'wins') return winCell(entry, scene)
+  if (sum !== undefined) return `<span class="rank-sum">
+    <span data-axis="${order.slice(5)}"><span class="sr-only">${metrics[order]} </span>#${first}</span> +
+    <span data-axis="${plus.slice(5)}"><span class="sr-only">${metrics[plus]} </span>#${second}</span> =
+    <strong>${sum}</strong></span>`
+  if (order === 'overall' || order === 'popularity' || order === 'alphabetical')
+    return `<span class="signature">${c.abilities[0]}</span><span class="role">${c.role}</span>`
   const total = order === 'total'
   const score = total ? attributeTotal(c) : c.stats[Number(order.slice(5))]
-  const data =
-    order === 'wins'
-      ? winCell(entry, scene)
-      : order === 'overall'
-        ? `<span class="signature">${c.abilities[0]}</span><span class="role">${c.role}</span>`
-        : `${total ? meter(score / axes.length, 'total') : meter(score, Number(order.slice(5)))}<strong class="score">${score}<span>/${total ? axes.length * 10 : 10}</span></strong>`
-  return `<li value="${rank}" id="rank-${c.id}"><button class="rank-item ${rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}" ${inks(c)}>
-    <span class="rank-num">#${rank}</span>${head(c, rank <= 4)}
+  return `${total ? meter(score / axes.length, 'total') : meter(score, Number(order.slice(5)))}<strong class="score">${score}<span>/${total ? axes.length * 10 : 10}</span></strong>`
+}
+function row(entry, order, plus, scene) {
+  const { c, rank } = entry
+  const az = order === 'alphabetical'
+  return `<li value="${rank}" id="rank-${c.id}"><button class="rank-item ${!az && rank <= 3 ? 'podium pos-' + rank : ''}" data-action="profile" data-id="${c.id}" ${inks(c)}>
+    <span class="rank-num">${az ? c.name[0].toUpperCase() : '#' + rank}</span>${head(c, rank <= 4)}
     <span class="who">${nameplate(c)}<small>${variant(c)}</small></span>
-    ${data}
+    ${rowData(entry, order, plus, scene)}
   </button></li>`
+}
+function rankInfo(order, scene) {
+  if (order === 'wins') return winNote(scene)
+  if (order === 'overall') return metrics[order]
+  return metrics[order] + ' out of ' + (order === 'total' ? axes.length * 10 : 10)
 }
 export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [], scene = baseScene } = {}) {
   const show = filterRoster(f, skip)
-  const rows = ranking ? rankings(f.publisher, f.order, scene) : []
-  const matches = ranking ? rows.filter(({ c }) => show.includes(c)) : show
+  const rows = ranking ? rankings(f.publisher, f.order, scene, f.plus) : []
+  const visible = ranking && new Set(show)
+  const matches = ranking ? rows.filter(({ c }) => visible.has(c)) : show
   const table = ranking && f.table && f.order.startsWith('stat-')
+  const exportable = ranking && (table || canPair(f.order, f.plus) || f.order === 'popularity' || f.order === 'alphabetical')
   const n = matches.length
   const charts = f.charts ?? !choosing
-  const info = !ranking
-    ? `<span class="shelf-switch" role="group" aria-label="Roster display">
+  const info = ranking
+    ? exportable
+      ? `<button type="button" class="rank-export" data-action="rank-csv">Download all ${rows.length} · CSV</button>`
+      : `<span>${rankInfo(f.order, scene)}</span>`
+    : `<span class="shelf-switch" role="group" aria-label="Roster display">
       <button type="button" data-action="shelf" value="ratings" aria-pressed="${charts}">Abilities</button>
       <button type="button" data-action="shelf" value="faces" aria-pressed="${!charts}">Portraits</button>
     </span>`
-    : f.order === 'wins'
-      ? winNote(scene)
-      : f.order === 'overall'
-        ? 'Editorial order'
-        : metrics[f.order] + ' out of ' + (f.order === 'total' ? axes.length * 10 : 10)
   if (ranking) {
+    syncRankControls(el, f)
     syncRules(el, scene, f.order === 'wins')
     syncAbilityView(el, f, rows)
   } else if (!choosing) {
     const note = el.querySelector('.subheading')
     if (note) note.innerHTML = shelfNote(f.edition, scene)
   }
+  const label = chartLabel(f.order, f.plus)
   el.querySelector('.roster-meta').innerHTML =
-    `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}${table ? ' · By ' + metrics[f.order] : ''}</span>` +
-    (table
-      ? `<button type="button" class="rank-export" data-action="rank-csv">Download all ${rows.length} · CSV</button>`
-      : `<span>${info}</span>`)
+    `<span aria-live="polite">${n} character${n === 1 ? '' : 's'}${exportable ? ' · ' + label : ''}</span>${info}`
   const results = el.querySelector('.browse-results')
   if (!n) results.innerHTML = noMatches()
-  else if (table) results.innerHTML = abilityTable(f.publisher, f.order, matches)
+  else if (table) results.innerHTML = abilityTable(f.publisher, f.order, matches, f.plus)
   else if (ranking)
-    results.innerHTML = `<ol class="rank-list" aria-label="${f.publisher} · ${metrics[f.order]}">${matches.map((obj) => row(obj, f.order, scene)).join('')}</ol>`
+    results.innerHTML = `<ol class="rank-list" aria-label="${f.publisher} · ${label}">${matches.map((obj) => row(obj, f.order, f.plus, scene)).join('')}</ol>`
   else
     results.innerHTML = `<div class="${charts ? 'card-grid' : 'thumb-grid'}">${matches.map((c) => item(c, choosing, charts)).join('')}</div>`
 }
@@ -290,6 +323,7 @@ export function profile(c, scene = baseScene, back) {
         <h3 class="nameplate">${c.name}</h3>
         <strong>${c.identity}</strong>
         <p>${c.role} · ${c.id === 86 ? 'Pictured as a child. Ranked as his future adult self.' : c.version}</p>
+        ${popularityLink(c, scene)}
         <div class="tags">${c.abilities.map((a) => `<span>${a}</span>`).join('')}</div>
       </div>
     </div>

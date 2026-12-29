@@ -69,7 +69,10 @@ export function guide() {
           <p>Tap the Versus Lab logo to draw a new fight and switch between Blueprint, White analytics and Comic city. Tap Matchups to draw a new fight in the same style. The red die draws two more characters, or two teams in a team battle.</p></details>
         <details><summary>Power rankings</summary>
           <p>Choose Marvel ranks or DC ranks. Tap <b>All 7 ranks</b> to compare every ability, then select a column to sort. Each ability has 175 distinct places. Tap a rank on a character’s profile to jump to that place and open the chart notes to see how we chose the leader.</p>
+          <p>Tap <b>Combine two</b> and pick one ability in each row. The lowest sum of the two ranks wins. Try Intelligence and Agility. <b>Popularity</b> shows our picks based on reader polls and audience reach. <b>A–Z</b> lists characters by name.</p>
           <p>Grades out of 10 add up to a maximum of 70. You can also compare predicted wins with no prep, a week or a year, or choose Editorial order for our overall assessment.</p></details>
+        <details><summary>After you vote</summary>
+          <p>Tap a portrait on the verdict to read the character’s biography and powers. Close the file to return to the same result. Use <b>Change</b> to swap one side of the matchup.</p></details>
         <details><summary>Team battles</summary>
           <p>We pick a specific era and assess the whole team. Open a team to see its roster, feats, limits and references. The portraits illustrate selected members. Every team faces every other team under the same conditions.</p></details>
         <details><summary>Name that face</summary>

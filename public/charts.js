@@ -6,9 +6,11 @@ import { icon, selectBox } from './ui.js'
 
 export const metrics = {
   wins: 'Match wins',
+  popularity: 'Popularity',
+  alphabetical: 'Alphabetical',
   total: 'Attribute total',
-  ...Object.fromEntries(axes.map((s, i) => ['stat-' + i, s])),
   overall: 'Editorial order',
+  ...Object.fromEntries(axes.map((s, i) => ['stat-' + i, s])),
 }
 const slugs = Object.fromEntries(
   Object.entries(metrics).map(([k, v]) => [
@@ -19,6 +21,45 @@ const slugs = Object.fromEntries(
 export const metricSlug = (order) => slugs[order]
 export const metricFrom = (str) => Object.keys(slugs).find((k) => slugs[k] === str) || 'wins'
 export const baseScene = { arena: 'neutral', prep: 'none' }
+
+const abilityKeys = axes.map((_, i) => 'stat-' + i)
+export const canPair = (order, plus) =>
+  order !== plus && abilityKeys.includes(order) && abilityKeys.includes(plus)
+export const chartLabel = (order, plus) =>
+  canPair(order, plus) ? metrics[order] + ' + ' + metrics[plus] : metrics[order]
+
+// A second ability has its own controls, so either choice can be changed
+// independently. Keep buttons in place across updates to preserve focus.
+export function rankControls() {
+  const abilities = (action) => abilityKeys.map((key, i) =>
+    `<button type="button" data-action="${action}" data-axis="${i}" value="${key}">${axes[i]}</button>`
+  ).join('')
+  return `<div class="rank-options">
+    <div class="rank-modes" role="group" aria-label="Rank by">
+      ${Object.keys(metrics).filter((key) => !abilityKeys.includes(key)).map((key) =>
+        `<button type="button" data-action="rank-by" value="${key}"${key === 'alphabetical' ? ' aria-label="A–Z (alphabetical)"' : ''}>${key === 'alphabetical' ? 'A–Z' : metrics[key]}</button>`
+      ).join('')}
+      <button type="button" data-action="rank-combine" aria-controls="second-ability">Combine two</button>
+    </div>
+    <div class="ability-bank" role="group" aria-label="First ability">
+      ${abilities('rank-by')}
+    </div>
+    <div class="ability-bank" id="second-ability" role="group" aria-label="Second ability" hidden>
+      ${abilities('rank-plus')}
+    </div>
+  </div>`
+}
+export function syncRankControls(root, { order, plus }) {
+  const panel = root.querySelector('.rank-options')
+  const paired = canPair(order, plus)
+  panel.querySelector('#second-ability').hidden = !paired
+  panel.querySelector('[data-action="rank-combine"]').setAttribute('aria-pressed', String(paired))
+  for (const button of panel.querySelectorAll('button[value]')) {
+    const second = button.dataset.action === 'rank-plus'
+    button.setAttribute('aria-pressed', String(button.value === (second ? plus : order)))
+    button.disabled = paired && button.value === (second ? order : plus)
+  }
+}
 
 // A chart consumes aggregate win totals only. Apply search and role filters
 // after ranking to keep the position and the number of opponents stable.
@@ -101,6 +142,8 @@ export function chartTools(forTeams = false) {
         : `<p>Each character faces all ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others in the same universe. Match wins counts how often our model picks that character under the selected conditions. A win can be a knockout, surrender or removal from the fight.</p>
        <p><b>Ability ranks.</b> For each ability we place every character once within their publisher, from #1 to #${roster.filter((c) => c.publisher === 'Marvel').length}. We use the version on the card and its regular equipment. In close calls, repeated feats under pressure carry more weight than a single exceptional showing. These are our editorial judgments. Open the notes on each chart for examples and sources.</p>
        <p><b>Grades.</b> Many characters can earn the same grade out of 10. Their ranks show the order within that grade. Attribute total adds all seven grades with equal weight, up to 70. The matchup model also considers how opponents counter one another.</p>
+       <p><b>Combine two.</b> Pick one ability in each row. We add the two places, with the lowest sum first. If sums match, we favor the more balanced pair, then use editorial order.</p>
+       <p><b>Popularity.</b> We weigh reader polls, lasting fan interest and reach in films and TV. Each version has its own place. The popularity chart includes sources. A–Z sorts by the name on the card.</p>
        <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground.</p>`
     }
     <p>No prep means a surprise encounter. With a week or a year, both sides get advance knowledge and time to plan. Movement is relative to no prep at the same location.</p>

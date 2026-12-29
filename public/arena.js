@@ -120,6 +120,25 @@ export function teamBattles(scene, { onRanking = false, match } = {}) {
   </section>`
 }
 
+function rankingPromo(scene) {
+  const links = [12, 11].map((id) => {
+    const c = lookup.get(id)
+    const publisher = c.publisher.toLowerCase()
+    return `<a class="${publisher}-chart" data-duel data-publisher="${c.publisher}"
+      href="/?view=rankings&amp;publisher=${publisher}&amp;by=popularity&amp;arena=${scene.arena}&amp;prep=${scene.prep}">
+      ${head(c)}<span>${c.publisher} rankings</span>
+    </a>`
+  })
+  return `<section class="rank-promo" aria-labelledby="rank-invite">
+    <div>${sticker('trophy')}
+      <div><h2 id="rank-invite">Character rankings</h2>
+        <p>Who’s the smartest, the fastest, or both? Compare abilities, match wins and popularity.</p>
+      </div>
+      <div class="rank-links">${links.join('')}</div>
+    </div>
+  </section>`
+}
+
 export function featured(scene, teamMode = false, match) {
   if (teamMode) return teamBattles(scene, { match }) + quizPromo()
   const items = [[23, 250], [56, 55], [254, 47]]
@@ -138,6 +157,7 @@ export function featured(scene, teamMode = false, match) {
     <div class="trio" aria-live="polite" aria-atomic="true">${morePicks(scene, match)}</div>
     <button type="button" class="text-tool" data-action="more-picks" data-set="0">${icon('change')} Show three more</button>
   </section>
+  ${rankingPromo(scene)}
   ${teamBattles(scene)}`
 }
 
@@ -167,15 +187,17 @@ function newsstand(scene) {
   </section>`
 }
 
+const profileAction = (c) => `type="button" data-action="profile" data-id="${c.id}" aria-haspopup="dialog"`
+
 function fanPanel(a, b, others) {
   const total = others[a.id] + others[b.id]
   const first = total ? Math.round((100 * others[a.id]) / total) : 0
   function line(c, n) {
-    return `<div class="fan-entry" ${inks(c)}>
+    return `<button class="fan-entry" ${profileAction(c)} ${inks(c)}>
       ${head(c, true)}
-      <div><div class="fan-count"><strong>${c.name}</strong><span>${countWord(others[c.id])} <b>${n}%</b></span></div>
-      <div class="tally"><div class="fill ${c.publisher.toLowerCase()}" style="width:${n}%"></div></div></div>
-    </div>`
+      <span><span class="fan-count"><strong>${c.name}</strong><span>${countWord(others[c.id])} <b>${n}%</b></span></span>
+      <span class="tally"><span class="fill ${c.publisher.toLowerCase()}" style="width:${n}%"></span></span></span>
+    </button>`
   }
   return `<article class="result-panel fans">
     <h2>${sticker('ballot')}Fan vote</h2>
@@ -216,7 +238,7 @@ function aiPanel(a, b, ai) {
   return `<article class="result-panel prediction">
     <h2>${sticker('dial')}AI pick</h2>
     <div class="prediction-body">
-      <div class="winner" ${inks(winner)}>${head(winner, true)}<div><strong>${winner.name}</strong><span>${ai.margin}</span></div></div>
+      <button class="winner" ${profileAction(winner)} ${inks(winner)}>${head(winner, true)}<span><strong>${winner.name}</strong><span>${ai.margin}</span></span></button>
       <p>${ai.reason}</p>
       ${teamEdges(ai.edges, a, b)}
       <details><summary>How ${runner.name} could win</summary><p>${ai.counter}</p></details>
@@ -261,12 +283,19 @@ function statTable(a, b) {
   </section>`
 }
 export function result({ a, b, scene }, { choice, others, ai }) {
+  const pick = findContender(choice)
+  const change = (c, side) => `<button type="button" class="text-tool" data-action="change" data-side="${side}"
+    aria-label="Change ${c.name}">${icon('change')} Change</button>`
   return `<section class="arena revealed">
     ${title('The', 'verdict')}
     <div class="result-match">
-      ${[a, b].map((c, i) => `<button data-action="change" data-side="${i ? 'b' : 'a'}" aria-label="Change ${c.name}">${head(c, true)}<span class="nameplate" ${inks(c)}>${c.name}</span>${icon('change')}</button>`).join(versusMark())}
+      ${[a, b].map((c) => `<button ${profileAction(c)} aria-label="View ${c.name}’s profile">${head(c, true)}<span class="nameplate" ${inks(c)}>${c.name}</span>${icon('info')}</button>`).join(versusMark())}
     </div>
-    <p class="my-pick">${icon('tick')} You picked <strong>${findContender(choice).name}</strong></p>
+    <div class="verdict-controls">
+      ${change(a, 'a')}
+      <p class="my-pick">${icon('tick')} You picked <button ${profileAction(pick)}><strong>${pick.name}</strong></button></p>
+      ${change(b, 'b')}
+    </div>
     <div class="panels">
       ${fanPanel(a, b, others)}${aiPanel(a, b, ai)}
     </div>

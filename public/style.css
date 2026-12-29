@@ -720,15 +720,18 @@ footer button {
   display: flex;
   gap: 14px;
   align-items: center;
+  text-align: left;
+  width: 100%;
 }
 .fan-entry .head,
 .winner .head {
   width: 56px;
   border: var(--hair);
 }
-.fan-entry > div,
-.winner > div {
+.fan-entry > span,
+.winner > span {
   flex: 1;
+  min-width: 0;
 }
 .fan-count {
   display: flex;
@@ -813,7 +816,7 @@ footer button {
   display: block;
   font-size: 2rem;
 }
-.winner span {
+.winner strong + span {
   display: inline-block;
   border-bottom: 4px solid var(--gold);
   font: 700 1.09rem/1 var(--narrow);
