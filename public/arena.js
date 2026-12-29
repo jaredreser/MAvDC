@@ -237,17 +237,19 @@ function historyPanel(encounter) {
 function statTable(a, b) {
   const group = isTeam(a)
   const maximum = a.stats.length * 10
+  const grade = (c, i) => group ? `<span>${c.stats[i]}</span>` :
+    `<span class="stat-grade">${c.stats[i]}<small class="${c.publisher.toLowerCase()}-chart"><span class="sr-only">${c.publisher} rank </span>#${c.abilityRanks[i]}</small></span>`
   return `<section class="stat-table" aria-labelledby="comparison-title">
     <h2 id="comparison-title">${group ? 'Team ratings' : 'Power comparison'}</h2>
     <div class="stat-names"><button data-action="profile" data-id="${a.id}">${a.name}</button><button data-action="profile" data-id="${b.id}">${b.name}</button></div>
     ${(group ? teamAxes : axes)
       .map(
         (key, i) => `<div class="stat-row" data-axis="${i}">
-      <span>${a.stats[i]}</span>
+      ${grade(a, i)}
       <span class="tally left"><span class="fill" style="width:${a.stats[i] * 10}%"></span></span>
       <span>${key}</span>
       <span class="tally"><span class="fill" style="width:${b.stats[i] * 10}%"></span></span>
-      <span>${b.stats[i]}</span></div>`
+      ${grade(b, i)}</div>`
       )
       .join('')}
     <div class="comparison-total">
@@ -255,7 +257,7 @@ function statTable(a, b) {
       <span>Attribute total</span>
       <b><span class="sr-only">${b.name} </span>${attributeTotal(b)} / ${maximum}</b>
     </div>
-    <p>${group ? 'The total adds six team grades. Team power also weighs the grades for prep time and adjusts for terrain.' : 'Each ability is rated out of 10. A lower total can still win when one fighter counters the other.'}</p>
+    <p>${group ? 'The total adds six team grades. Team power also weighs the grades for prep time and adjusts for terrain.' : 'Each grade is out of 10. The number below it is the character’s rank within their publisher. Only grades count toward the total.'}</p>
   </section>`
 }
 export function result({ a, b, scene }, { choice, others, ai }) {

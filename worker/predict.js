@@ -55,11 +55,13 @@ function factors(c, opp, { arena, prep }) {
     )
   if (other('fireRisk') && (own('fire') || (time && own('tactician'))))
     add(0.82, who + ' can use fire to break ' + them + '’s concentration before an attack takes hold.')
+  let prepDetail
   if (other('symbiote')) {
     if (own('sonic')) add(1.18, who + ' can use a sustained sonic attack to separate the symbiote from its host.')
     else if (own('fire')) add(0.95, who + ' can force the symbiote to pull back from its host with intense heat.')
     else if (time && own('tech') && own('tactician')) {
-      add(0.84 * time, who + ' can prepare a sonic emitter to disrupt the bond between host and symbiote.')
+      prepDetail = who + ' can prepare a sonic emitter to disrupt the bond between host and symbiote.'
+      add(0.84 * time, prepDetail)
     }
   }
   if (own('freeze') && [187, 257, 296].includes(opp.id))
@@ -186,7 +188,7 @@ function factors(c, opp, { arena, prep }) {
     const gear = own('tech') || own('spell') || own('scholar')
     add(
       (gear ? 1.12 : 0.65) * time,
-      who +
+      prepDetail || who +
         ' can study ' +
         them +
         '’s limitations in advance and prepare ' +

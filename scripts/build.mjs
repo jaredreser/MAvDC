@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { entries, typeOf } from './assets.mjs'
 
 const modules = [
+  'public/ability-data.js',
   'public/characters.js',
   'public/team-data.js',
   'public/teams.js',

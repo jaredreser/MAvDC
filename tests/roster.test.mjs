@@ -71,9 +71,12 @@ test('each 175-character chart and every ability ranking stays within its own pu
     for (const i in axes) {
       const entries = rankings(p, 'stat-' + i)
       assert.equal(entries.length, 175)
-      for (const { c, rank } of entries) {
+      assert.deepEqual(new Set(entries.map((e) => e.c)), new Set(series))
+      for (const [index, { c, rank }] of entries.entries()) {
         assert.equal(c.publisher, p)
-        assert.equal(rank, series.filter((x) => x.stats[i] > c.stats[i]).length + 1)
+        assert.equal(rank, index + 1)
+        assert.equal(c.abilityRanks[i], rank)
+        if (index) assert.ok(c.stats[i] <= entries[index - 1].c.stats[i])
       }
     }
   }

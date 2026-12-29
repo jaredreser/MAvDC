@@ -8,7 +8,8 @@ import { matchURL, modalTop } from './ui.js'
 import { cycleAppearance, restoreAppearance } from './appearance.js'
 import { openingMatch, drawPair, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
 import { guide, originStory } from './guide.js'
-import { library, editions, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
+import { library, editions, filters, fillBrowser, picker, profile, bothFiles, rankings } from './library.js'
+import { rankCSV } from './ability-views.js'
 import {
   advance,
   faceURL,
@@ -122,6 +123,11 @@ function moveTop() {
   window.scrollTo(0, 0)
 }
 const isChart = () => page === 'rankings' || page === 'teams'
+function rankingParams(url, publisher, order) {
+  url.searchParams.set('publisher', publisher.toLowerCase())
+  if (order && order !== 'wins') url.searchParams.set('by', metricSlug(order))
+  if (order?.startsWith('stat-') && queries.rankings.table) url.searchParams.set('layout', 'table')
+}
 function viewURL(target, publisher, order) {
   if (target === 'matchups') return '/'
   if (target === 'quiz') return quizURL(round?.code)
@@ -133,10 +139,7 @@ function viewURL(target, publisher, order) {
   if (target === 'counterparts' && queries.counterparts.kind !== 'all')
     url.searchParams.set('kind', queries.counterparts.kind)
   if (target === 'teams' && order === 'wins') url.searchParams.set('by', 'wins')
-  if (target === 'rankings') {
-    url.searchParams.set('publisher', publisher.toLowerCase())
-    if (order && order !== 'wins') url.searchParams.set('by', metricSlug(order))
-  }
+  if (target === 'rankings') rankingParams(url, publisher, order)
   return url.pathname + url.search
 }
 function navLinks() {
@@ -193,6 +196,7 @@ function showPage(scroll = true) {
   if (page === 'rankings') {
     if (publisher !== queries.rankings.publisher) queries.rankings = filters(publisher)
     queries.rankings.order = metricFrom(params.get('by'))
+    queries.rankings.table = queries.rankings.order.startsWith('stat-') && params.get('layout') === 'table'
   }
   navLinks()
   const labels = {
@@ -224,6 +228,11 @@ function showPage(scroll = true) {
     fillMain()
   }
   if (scroll) moveTop()
+  if (page === 'rankings' && /^#rank-\d+$/.test(location.hash)) {
+    const row = document.getElementById(location.hash.slice(1))
+    row?.scrollIntoView?.({ block: 'center' })
+    row?.querySelector('button')?.focus({ preventScroll: true })
+  }
   if (view === 'story') {
     openDialog('guide', originStory(), 'The Blackman-Reser Bridge')
   } else if (page === 'teams') {
@@ -379,6 +388,7 @@ function updateFilters(target, reset = false) {
           ? pairFilter()
           : filters(page === 'rankings' ? query.publisher : 'all')
     if (isChart() && !inDialog) fresh.order = query.order
+    if (page === 'rankings' && !inDialog) fresh.table = query.table
     Object.assign(query, fresh)
     for (const input of root.querySelectorAll('.filters input,.filters select'))
       input.value = query[input.name]
@@ -386,6 +396,7 @@ function updateFilters(target, reset = false) {
   } else query[target.name] = target.value
   if (inDialog) renderChoices()
   else {
+    if (page === 'rankings' && !query.order.startsWith('stat-')) query.table = false
     fillMain()
     if (
       target.name === 'order' ||
@@ -530,10 +541,7 @@ async function share() {
     path.searchParams.delete('b')
     path.searchParams.set('view', page)
     if (page === 'teams' && q.order === 'wins') path.searchParams.set('by', 'wins')
-    if (page === 'rankings') {
-      path.searchParams.set('publisher', q.publisher.toLowerCase())
-      if (q.order !== 'wins') path.searchParams.set('by', metricSlug(q.order))
-    }
+    if (page === 'rankings') rankingParams(path, q.publisher, q.order)
   }
   const url = path.href
   const title = (chart ? subject + ' rankings' : a.name + ' vs ' + b.name) + ' · Versus Lab'
@@ -588,7 +596,7 @@ document.addEventListener('click', (event) => {
         randomPair()
         return
       }
-      if (target.dataset.page === 'rankings' || target.closest('.chart-jump'))
+      if (target.dataset.page === 'rankings' || target.closest('.chart-jump') || target.matches('.ability-rank'))
         queries.rankings = filters(target.dataset.publisher || 'Marvel')
       if (target.classList.contains('new-link') && page === 'characters') queries.characters = filters()
       navigate(target.href)
@@ -661,6 +669,36 @@ document.addEventListener('click', (event) => {
     case 'pair-info':
       openDialog('file', bothFiles(c, lookup.get(Number(target.dataset.vs)), match.scene))
       break
+    case 'rank-layout':
+    case 'rank-axis': {
+      const q = queries.rankings
+      if (action === 'rank-layout') {
+        q.table = !q.table
+        if (!q.order.startsWith('stat-')) q.order = 'stat-0'
+      } else {
+        q.order = target.value
+      }
+      const select = main.querySelector('[name="order"]')
+      select.value = q.order
+      updateFilters(select)
+      if (action === 'rank-axis') {
+        const current = main.querySelector('th[aria-sort] button')
+        current.focus({ preventScroll: true })
+        const notes = main.querySelector('.rank-context')
+        if (notes.getBoundingClientRect().top < 0) notes.scrollIntoView?.({ block: 'start' })
+      }
+      break
+    }
+    case 'rank-csv': {
+      const { publisher, order } = queries.rankings
+      const file = new Blob(['\ufeff', rankCSV(rankings(publisher, order))], { type: 'text/csv;charset=utf-8' })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(file)
+      link.download = 'Versus-Lab-' + publisher + '-ranks.csv'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      break
+    }
     case 'prep':
       if (isChart() && hasOption(prepTimes, target.dataset.prep))
         updateConditions({ ...match.scene, prep: target.dataset.prep })
