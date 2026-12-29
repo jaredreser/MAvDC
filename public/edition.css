@@ -193,6 +193,68 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
     font-size: 0.894rem;
   }
 }
+/* Keep the two features next to the logo on phones. The publisher links
+   retain their two-row layout without hiding any destinations in a menu. */
+.mind-tab {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font: 700 clamp(1rem, 1.36vw, 1.24rem)/1.05 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  padding: 0 .44em;
+  position: relative;
+  isolation: isolate;
+}
+.mind-tab::before {
+  content: '';
+  position: absolute;
+  inset: 2px -2px;
+  transform: skew(-8deg);
+  z-index: -1;
+  background: #bcf5ff;
+  border: var(--hair);
+  box-shadow: 2px 2px var(--ink);
+}
+.mind-tab:hover::before {
+  background: var(--sky);
+}
+.mind-tab[aria-current]::before {
+  background: var(--gold);
+}
+@media (min-width:1011px) and (max-width:1320px) {
+  .top-inner { gap: 12px; }
+  .how span { display: none; }
+  nav { gap: 3px; }
+  nav a { padding-inline: .3em; }
+}
+@media (min-width:1011px) and (max-width:1080px) {
+  .home { width: 17.5vw; }
+  .top-inner { gap: 10px; }
+}
+@media (min-width:1321px) {
+  .top-inner { gap: clamp(12px,1.25vw,20px); }
+  nav { gap: clamp(4px,.45vw,12px); }
+  nav a { padding-inline: .34em; }
+}
+@media (max-width:1010px) {
+  .top-inner { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .mind-tab { grid-column: 2; grid-row: 1; font-size: clamp(1rem, 2.4vw, 1.19rem); }
+  .quiz-tab { grid-column: 3; }
+  .how { grid-column: 4; }
+  .home { max-width: 100%; }
+}
+@media (max-width:650px) {
+  .mind-tab { font-size: clamp(.94rem,4.15vw,1.1rem); letter-spacing: .01em; }
+  .top-inner { gap: 3px 11px; }
+  .quiz-tab { padding-inline: .6em; }
+  .how { width: 34px; }
+  .how span { display: none; }
+}
+@media (max-width:370px) {
+  .top-inner { gap: 3px 9px; }
+  .mind-tab,.quiz-tab { padding-inline: .36em; font-size: .9rem; }
+}
 /* Lettering, card ground and edge stripe use each subject's three inks. */
 .nameplate {
   display: inline-block;

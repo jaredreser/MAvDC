@@ -1,0 +1,1260 @@
+/* Minds of the Multiverse. The masthead uses a printed circuit diagram over
+   the site's current cover art. The reading pages use the same ink in all editions. */
+.minds {
+  --night: #0a1d3b;
+  --paper-blue: #f4faff;
+  --sun: #ffdf2a;
+  --coral: #ff6276;
+  --cyan: #55eaf6;
+  --slate: #374a65;
+  --link: #005d93;
+  --paper-warm: #fffcf4;
+  --page: min(92%, 70rem);
+  --lift: 2px 3px 0 var(--ink);
+  --rule: 1px solid #bdc9d9;
+  --spots: radial-gradient(circle, currentColor 1.7px, transparent 1.9px) 0 0 / 8px 8px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  padding-bottom: clamp(2.5rem, 6vw, 6rem);
+}
+.minds [hidden] {
+  display: none;
+}
+.minds :is(a, button, summary, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px white;
+  position: relative;
+  z-index: 2;
+}
+.minds :is(a, button, select, summary, h2, section, li) {
+  scroll-margin-block: 1.5rem;
+}
+.mind-cover {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(100deg, #081d39ee 6%, #0b2445cf 65%, #081d39d9),
+    var(--sheet) center 44% / cover,
+    var(--night);
+}
+.mind-cover::before,
+.mind-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.mind-cover::before {
+  background:
+    linear-gradient(#42c8f920 1px, transparent 1px) center / 25px 25px,
+    linear-gradient(90deg, #42c8f920 1px, transparent 1px) center / 25px 25px;
+}
+.mind-cover::after {
+  color: #36d5fc65;
+  background: var(--spots);
+  mask-image: linear-gradient(115deg, #000, transparent 19%, transparent 81%, #000);
+}
+.mind-banner {
+  width: var(--page);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr min(24vw, 16rem) auto;
+  gap: 2.5%;
+  align-items: center;
+  padding-block: 0.4rem;
+}
+.mind-brand {
+  padding-block: 0.7rem;
+}
+.mind-brand > span {
+  display: inline-block;
+  padding: 0.15em 0.75em 0.2em;
+  color: var(--ink);
+  background: var(--coral);
+  font: 700 0.97rem/1 var(--narrow);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transform: skew(-10deg);
+  box-shadow: 2px 3px 0 var(--night);
+}
+.mind-brand h1 {
+  margin: 0.12em 0 0;
+  font: 400 clamp(2.6rem, 5.45vw, 4.7rem) / 1 var(--display);
+  color: white;
+  letter-spacing: 0.024em;
+  text-shadow:
+    2px 3px var(--night),
+    4px 5px #1860a7;
+}
+.mind-brand em {
+  color: var(--sun);
+  font-style: normal;
+}
+.mind-brain {
+  width: 100%;
+}
+.mind-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  color: white;
+  background: var(--night);
+  border: 2px solid var(--cyan);
+  padding: 0.6em 0.8em;
+  text-transform: uppercase;
+  font: 700 1.05rem/1 var(--narrow);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+.mind-share:hover {
+  color: var(--night);
+  background: var(--cyan);
+}
+.mind-nav {
+  background: white;
+  border-block: var(--line);
+}
+.mind-nav > div {
+  width: min(100%, 70rem);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1.05fr 1.15fr 1fr;
+  gap: 2px;
+  background: var(--ink);
+  border-inline: var(--hair);
+}
+.mind-nav a,
+.mind-filter a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45em;
+  font: 700 clamp(1.03rem, 1.8vw, 1.37rem) / 1.05 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  background: white;
+  padding: 0.36em 0.25em;
+  min-height: 52px;
+}
+.mind-nav b {
+  color: white;
+  background: var(--ink);
+  font: 700 0.8em/1 var(--narrow);
+  padding: 0.18em 0.4em;
+}
+.mind-nav a[aria-current],
+.mind-filter a[aria-current] {
+  background: var(--sun);
+  box-shadow: inset 0 -4px #0002;
+}
+.mind-nav a:not([aria-current]):hover,
+.mind-filter a:not([aria-current]):hover {
+  background: var(--cream);
+}
+.mind-body {
+  margin-inline: auto;
+  width: var(--page);
+}
+.mind-feature {
+  padding-top: 0.88rem;
+}
+.minds :is(h2, h3) {
+  font-family: var(--narrow);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.minds h2 {
+  font-size: clamp(1.85rem, 3.35vw, 2.8rem);
+}
+.mind-topics,
+.mind-story-actions,
+.mind-section-head,
+.mind-ending,
+.mind-filter,
+.mind-study-tools,
+.mind-tags,
+.mind-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.35rem;
+}
+.mind-topics a,
+.mind-text,
+.mind-source,
+.mind-note a {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-weight: 750;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.09em;
+}
+.mind-topics a,
+.mind-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+}
+.minds :is(.mind-text, .mind-source, .mind-note a, .mind-topics a):hover {
+  color: #b2112c;
+}
+.mind-topics a {
+  color: var(--slate);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  font-weight: 750;
+}
+.mind-topics a[aria-current] {
+  border-color: var(--link);
+  color: var(--ink);
+}
+.mind-topics a[aria-current]::before {
+  content: '';
+  border: 0.35em solid transparent;
+  border-left: 0.54em solid var(--link);
+}
+.mind-topics .mind-skip {
+  margin-left: auto;
+  color: var(--link);
+  text-decoration: underline;
+}
+.mind-feature h2 {
+  margin: 0.32em 0 0.52em;
+}
+.mind-cases {
+  display: flex;
+  gap: clamp(12px, 1.5vw, 1.45rem);
+}
+.mind-case,
+.mind-card,
+.mind-sheet,
+.mind-lead,
+.mind-ranking {
+  box-shadow: var(--lift);
+  background: white;
+  border: var(--hair);
+}
+.mind-case {
+  --spatter: var(--cyan);
+  position: relative;
+  display: grid;
+  grid-template-columns: min(30%, 10.2rem) 1fr;
+  flex: 1;
+  align-items: start;
+  gap: clamp(12px, 1.45vw, 1.2rem);
+  padding: clamp(14px, 1.65vw, 1.45rem);
+}
+.mind-case:nth-child(even) {
+  --spatter: var(--coral);
+}
+.mind-case::before,
+.mind-lead::before,
+.mind-person::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 8rem;
+  height: 5rem;
+  color: var(--spatter, var(--cyan));
+  background: var(--spots);
+  mask-image: linear-gradient(220deg, #000a, transparent 61%);
+  pointer-events: none;
+}
+.mind-case:only-child {
+  grid-template-columns: min(26%, 11rem) 1fr;
+  align-items: center;
+  gap: 2.6%;
+}
+.mind-case:only-child > div {
+  max-width: 44rem;
+}
+.mind-case > div,
+.mind-person > * {
+  position: relative;
+}
+.case-art {
+  display: block;
+  border: var(--hair);
+  color: var(--letter);
+  background: var(--plate);
+  box-shadow: 3px 3px var(--ink);
+  transform: rotate(-2deg);
+  margin: 0.2rem 0 0.3rem;
+}
+.mind-case:nth-child(even) .case-art {
+  transform: rotate(2deg);
+}
+.case-art span {
+  display: block;
+  border-top: 3px solid var(--accent);
+  padding: 0.36em 0.12em;
+  font: 700 clamp(0.88rem, 1.25vw, 1rem) / 1.12 var(--narrow);
+  text-align: center;
+  text-transform: uppercase;
+}
+.mind-kicker,
+.mind-credit,
+.mind-chapter {
+  display: block;
+  color: var(--slate);
+  font: 700 0.88rem/1.2 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.052em;
+}
+.mind-kicker {
+  padding-left: 0.45em;
+  border-left: 5px solid var(--spatter, var(--cyan));
+}
+.mind-case h3 {
+  font: 400 clamp(1.72rem, 2.55vw, 2.18rem) / 1 var(--display);
+  letter-spacing: 0.025em;
+  margin: 0.22em 0;
+}
+.mind-case h3 a:hover {
+  color: var(--link);
+}
+.mind-case p:not(.mind-kicker),
+.mind-reading,
+.mind-line p:not(.mind-kicker, .mind-subject, .mind-question),
+.mind-notes p,
+.mind-ranking p,
+.mind-note p {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.mind-credit {
+  margin-top: 0.8em;
+  font-size: 0.81rem;
+}
+.mind-source {
+  display: flex;
+  gap: 0.35em;
+  align-items: flex-start;
+  width: fit-content;
+  margin-top: 0.24em;
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mind-source .icon {
+  margin-top: 0.1em;
+  width: 1.02em;
+  height: 1.02em;
+}
+.mind-story-actions {
+  margin-top: 1.05rem;
+  align-items: flex-start;
+}
+.mind-story-actions details {
+  display: contents;
+}
+.minds summary {
+  list-style: none;
+  gap: 0;
+}
+.minds summary::-webkit-details-marker {
+  display: none;
+}
+.minds summary::after {
+  content: '+';
+  margin-left: 0.35em;
+  font: 700 1.15em/1 var(--narrow);
+}
+.minds details[open] summary::after {
+  content: '−';
+}
+.mind-story-actions summary,
+.mind-next {
+  font: 700 1.18rem/1 var(--narrow);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mind-story-actions summary {
+  background: var(--sun);
+  padding: 0.42em 0.75em;
+  border: var(--hair);
+  box-shadow: var(--lift);
+  transform: skew(-5deg);
+  margin-left: 2px;
+}
+.mind-next {
+  margin-left: auto;
+}
+.mind-next::after {
+  content: '→';
+  margin-left: 0.4em;
+}
+.mind-next:hover {
+  color: var(--link);
+}
+.mind-story-actions details::details-content {
+  width: 100%;
+  order: 1;
+}
+.mind-reading {
+  width: 100%;
+  order: 1;
+  margin: 0.55rem 0 0;
+  padding: 0.85rem 1.22rem;
+  background: #fff5bc;
+  border-left: 0.4rem solid var(--sun);
+}
+.mind-reading p {
+  max-width: 80ch;
+}
+.mind-chapter {
+  margin-top: 1rem;
+  color: #8f1834;
+}
+.mind-note,
+.mind-footnote {
+  margin-top: 1.9rem;
+  color: var(--slate);
+  max-width: 75ch;
+  font-size: 0.94rem;
+}
+.mind-note {
+  border-left: 5px solid var(--coral);
+  padding-left: 1rem;
+}
+.mind-note h3 {
+  font-size: 1.55rem;
+  color: var(--ink);
+}
+.mind-note p {
+  margin-top: 0.42rem;
+}
+
+/* The directory and the paired reading view share the roster portraits. */
+.mind-directory {
+  margin-top: clamp(1.75rem, 3vw, 2.6rem);
+  padding-top: 1.4rem;
+  border-top: var(--line);
+}
+.mind-section-head,
+.mind-ending,
+.mind-filter,
+.mind-study-tools {
+  justify-content: space-between;
+}
+.mind-section-head {
+  margin-bottom: 1.25rem;
+}
+.mind-section-head h2,
+.mind-person h2 {
+  font: 400 clamp(2.1rem, 3.5vw, 2.95rem) / 1.04 var(--display);
+  letter-spacing: 0.026em;
+}
+.mind-find,
+.mind-find .search {
+  display: flex;
+  gap: 0.68rem;
+  align-items: center;
+}
+.mind-find .search {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: var(--hair);
+  padding: 0 0.7rem;
+  box-shadow: var(--lift);
+}
+.mind-find input {
+  min-height: 40px;
+}
+.mind-count {
+  color: var(--slate);
+  font: 700 1rem var(--narrow);
+  white-space: nowrap;
+}
+.mind-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.28rem 1.12rem;
+}
+.mind-card {
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  position: relative;
+}
+.mind-card > div {
+  position: relative;
+}
+.mind-imprint {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  border: var(--hair);
+  padding: 0.25em 0.44em;
+  min-width: 2.2em;
+  color: white;
+  font: 700 0.95rem/1 var(--narrow);
+  text-transform: uppercase;
+}
+.mind-card strong {
+  background: var(--plate);
+  border-top: 4px solid var(--accent);
+  color: var(--letter);
+  font: 400 clamp(1.34rem, 2.25vw, 1.8rem) / 1 var(--display);
+  padding: 0.28em 0.16em;
+  letter-spacing: 0.025em;
+}
+.mind-card small {
+  margin-block: auto;
+  padding: 0.63em 0.42em;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.mind-empty {
+  text-align: center;
+  padding: 2rem 0;
+}
+.mind-study:not(.mind-paired) {
+  max-width: 49rem;
+  margin: 0 auto;
+}
+.mind-study-tools {
+  margin-block: 1.4rem;
+}
+.mind-study-tools label {
+  font: 700 1.09rem/1 var(--narrow);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.mind-study-tools select {
+  appearance: none;
+  border: var(--hair);
+  background: white;
+  box-shadow: var(--lift);
+  padding: 0.46em 2.1em 0.46em 0.64em;
+  max-width: 100%;
+  border-radius: 0;
+  min-height: 44px;
+  font: 600 1rem/1.1 var(--speech);
+}
+.mind-study-tools .icon {
+  position: absolute;
+  right: 0.8rem;
+  pointer-events: none;
+}
+.mind-sheet {
+  --gutter: clamp(1rem, 2.4vw, 2rem);
+  border: var(--line);
+  box-shadow: var(--shadow);
+}
+.mind-line > div {
+  display: grid;
+}
+.mind-paired .mind-line > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mind-line > div > div {
+  min-width: 0;
+  padding: 1.2rem var(--gutter);
+}
+.mind-line:first-child > div > div {
+  padding: 0;
+}
+.mind-line > div > div + div {
+  border-left: var(--hair);
+}
+.mind-line h3 {
+  display: flex;
+  align-items: center;
+  padding: 0.63rem var(--gutter);
+  text-transform: uppercase;
+  font-size: 1.25rem;
+  letter-spacing: 0.035em;
+  border-block: var(--hair);
+  background: linear-gradient(90deg, var(--cream) 70%, transparent), var(--dots), #a8eff6;
+}
+.line-name {
+  display: block;
+  margin-bottom: 0.2rem;
+  font: 700 1.25rem/1.2 var(--narrow);
+}
+.mind-person {
+  --spatter: var(--accent);
+  position: relative;
+  padding: var(--gutter) var(--gutter) 0.82rem;
+  border-top: 7px solid var(--plate);
+}
+.mind-person-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+.mind-person .head {
+  flex: none;
+  width: min(32%, 10rem);
+  border: var(--line);
+  box-shadow: 4px 4px var(--plate);
+}
+.mind-person h2 {
+  margin: 0.15em 0;
+  overflow-wrap: anywhere;
+}
+.mind-subject {
+  font-weight: 650;
+  color: var(--slate);
+}
+.mind-question {
+  font: 700 clamp(1.5rem, 2.2vw, 1.91rem) / 1.12 var(--narrow);
+  margin: 1.2rem 0 0.75rem;
+  text-wrap: pretty;
+}
+.mind-tags {
+  gap: 0.36rem;
+}
+.mind-tags span {
+  font: 700 0.97rem/1.15 var(--narrow);
+  background: #e9f1fa;
+  padding: 0.27em 0.5em;
+}
+.mind-scene + .mind-scene {
+  margin-top: 0.75rem;
+  border-top: var(--rule);
+  padding-top: 1rem;
+}
+.mind-scene .mind-credit {
+  margin: 0.1em 0 0.42em;
+  font-size: 0.9rem;
+}
+.mind-scene .mind-source {
+  margin-top: 0.65em;
+}
+.mind-scene .mind-text {
+  margin-top: 0.4em;
+}
+.mind-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.mind-places a {
+  min-height: 41px;
+  display: flex;
+  align-items: center;
+  background: white;
+  font: 700 1.08rem/1.1 var(--narrow);
+  padding-right: 0.64em;
+  border: var(--hair);
+}
+.mind-places b {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 2.6em;
+  margin-right: 0.55em;
+  background: var(--sun);
+  border-right: var(--hair);
+}
+.mind-places a:hover {
+  background: var(--cream);
+}
+.file-places {
+  margin: 1.35rem 0;
+}
+.file-places h3 {
+  font: 700 1.28rem/1.1 var(--narrow);
+  margin-bottom: 0.6rem;
+  text-transform: uppercase;
+}
+.file-places .mind-places {
+  gap: 0.45rem;
+}
+.file-places a {
+  font-size: 1rem;
+  min-height: 38px;
+}
+/* Individual skills and their ranked selections. */
+.mind-intel {
+  padding-top: clamp(1.25rem, 2.6vw, 2rem);
+}
+.mind-disciplines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.72rem;
+}
+.mind-disciplines a {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: var(--hair);
+  box-shadow: var(--lift);
+  font: 700 clamp(1.06rem, 1.65vw, 1.35rem) / 1.05 var(--narrow);
+  gap: clamp(0.45rem, 1vw, 0.9rem);
+  min-height: 51px;
+  padding-right: 0.35rem;
+}
+.mind-disciplines a[aria-current] {
+  background: var(--night);
+  box-shadow: 3px 4px 0 var(--sun);
+  color: white;
+}
+.mind-glyph {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-right: var(--hair);
+  width: 3.1rem;
+  flex: none;
+}
+.mind-glyph svg {
+  width: 1.6rem;
+  color: var(--ink);
+}
+.mind-lead {
+  position: relative;
+  margin-top: 1.65rem;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  padding-bottom: 0.75rem;
+  border-left-width: 8px;
+}
+.mind-lead h3 {
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  margin: 0.33em 0 0.2em;
+}
+.mind-lead > p {
+  max-width: 84ch;
+  text-wrap: pretty;
+}
+.mind-notes {
+  margin-top: 0.35rem;
+  gap: 0.3rem 1.5rem;
+  align-items: flex-start;
+}
+.mind-notes summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 41px;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  font: 700 1.1rem/1.15 var(--narrow);
+}
+.mind-notes details[open] {
+  flex: 1 0 100%;
+}
+.mind-notes p {
+  margin-bottom: 0.55rem;
+  max-width: 78ch;
+}
+.mind-notes details > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.1rem;
+  margin-bottom: 0.6rem;
+}
+.mind-filter {
+  margin: 1.45rem 0 0.85rem;
+}
+.mind-filter > div {
+  display: inline-flex;
+  background: var(--ink);
+  border: var(--hair);
+  gap: 2px;
+}
+.mind-filter a {
+  min-height: 40px;
+  font-size: 1.08rem;
+  padding-inline: 1.15em;
+}
+.mind-filter p {
+  color: var(--slate);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.mind-ranking {
+  list-style: none;
+}
+.mind-ranking li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(19rem, 37%) 1fr;
+  gap: 2%;
+  padding: 1.05rem 1.35rem 1.05rem 0;
+}
+.mind-ranking li + li {
+  border-top: var(--rule);
+}
+.mind-ranking li:nth-child(even) {
+  background: #f4f8ff;
+}
+.mind-ranking li:target {
+  background: #fff3a2;
+  box-shadow: inset 6px 0 var(--sun);
+}
+.mind-ranking button {
+  display: grid;
+  grid-template-columns: 4.6rem 4.6rem 1fr;
+  align-items: center;
+}
+.mind-ranking .head {
+  border: var(--hair);
+  box-shadow: 3px 3px 0 var(--plate);
+}
+.mind-ranking button span {
+  padding-left: 1.1rem;
+}
+.mind-ranking strong,
+.mind-number {
+  display: block;
+  letter-spacing: 0.02em;
+  font: 400 clamp(1.44rem, 2.15vw, 1.84rem) / 1.05 var(--display);
+}
+.mind-ranking button:hover strong {
+  color: var(--link);
+}
+.mind-number {
+  text-align: center;
+}
+.mind-ranking li[value='1'] .mind-number {
+  color: #a34405;
+}
+.mind-ranking small {
+  display: block;
+  margin-top: 0.3em;
+  font: 700 0.96rem/1.2 var(--narrow);
+  color: var(--slate);
+}
+.mind-ranking .mind-text {
+  min-height: 32px;
+  font-size: 0.85rem;
+}
+.mind-ending {
+  margin-top: 1.25rem;
+}
+.mind-ending a:last-child:not(:only-child) {
+  max-width: 68%;
+}
+@media (hover: hover) {
+  .mind-disciplines a:hover,
+  .mind-card:hover,
+  .mind-story-actions summary:hover,
+  .mind-case .case-art:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 var(--ink);
+  }
+}
+/* Entry points from the original character files and single-ability charts. */
+.mind-file-link,
+.mind-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.64rem;
+  padding: 0.6rem 0.96rem;
+  text-transform: uppercase;
+  background: var(--night, #0a1d3b);
+  color: var(--gold);
+  font: 700 1.24rem/1.12 var(--narrow);
+  border: var(--hair);
+}
+.mind-file-link small {
+  display: block;
+  font: 600 0.86rem/1.3 var(--speech);
+  color: white;
+  text-transform: none;
+  margin-top: 0.22em;
+}
+.mind-file-link::after,
+.mind-jump::after {
+  content: '→';
+  margin-left: auto;
+}
+.mind-file-link:hover,
+.mind-jump:hover {
+  background: #124378;
+}
+.mind-jump {
+  width: fit-content;
+  margin: 0.9rem auto;
+  font-size: 1.08rem;
+}
+
+@media (max-width: 1120px) {
+  .mind-nav > div {
+    border-inline: 0;
+  }
+  .mind-grid {
+    gap: 1rem 0.88rem;
+  }
+}
+@media (max-width: 970px) {
+  .mind-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mind-case:not(:only-child) {
+    grid-template-columns: min(32%, 7.5rem) 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 1rem;
+  }
+  .mind-case:not(:only-child) > div {
+    display: contents;
+  }
+  .mind-case:not(:only-child) .case-art {
+    grid-row: 1 / span 2;
+  }
+  .mind-case:not(:only-child) .mind-kicker {
+    align-self: end;
+  }
+  .mind-case:not(:only-child) :is(p:not(.mind-kicker), .mind-credit, .mind-source) {
+    grid-column: 1 / -1;
+  }
+  .mind-case:not(:only-child) p:not(.mind-kicker) {
+    margin-top: 0.6rem;
+  }
+  .mind-case:not(:only-child) .mind-credit {
+    align-self: end;
+  }
+  .mind-disciplines {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mind-disciplines a {
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+  }
+  .mind-glyph {
+    width: 2.45rem;
+  }
+  .mind-ranking li {
+    grid-template-columns: minmax(16rem, 38%) 1fr;
+  }
+  .mind-ranking button {
+    grid-template-columns: 3.3rem 3.9rem 1fr;
+  }
+}
+@media (max-width: 780px) {
+  .minds {
+    --page: min(93%, 70rem);
+  }
+  .mind-banner {
+    grid-template-columns: 1fr min(34vw, 14rem) auto;
+    gap: 1%;
+  }
+  .mind-brand h1 {
+    font-size: clamp(2.25rem, 6vw, 3.15rem);
+  }
+  .mind-brand em {
+    display: block;
+  }
+  .mind-share {
+    padding: 0.6em;
+  }
+  .mind-nav a {
+    padding-inline: 0.1em;
+    min-height: 45px;
+  }
+  .mind-section-head {
+    gap: 0.65rem;
+  }
+  .mind-section-head h2 {
+    font-size: 1.94rem;
+  }
+  .mind-topics {
+    gap: 0 0.9rem;
+  }
+  .mind-find {
+    width: 48%;
+  }
+  .mind-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mind-case:only-child {
+    grid-template-columns: min(28%, 9rem) 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .mind-case h3 {
+    font-size: 1.58rem;
+  }
+  .mind-paired .mind-person h2 {
+    font-size: 1.8rem;
+  }
+  .mind-ranking li {
+    padding-right: 1rem;
+  }
+  .mind-ranking button span {
+    padding-left: 0.75rem;
+  }
+}
+@media (max-width: 680px) {
+  .mind-banner {
+    grid-template-columns: 1fr min(32vw, 10.5rem) auto;
+  }
+  .mind-share {
+    width: 42px;
+    height: 42px;
+    justify-content: center;
+  }
+  .mind-share span {
+    display: none;
+  }
+  .mind-nav > div {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .mind-nav a {
+    font-size: 1.07rem;
+  }
+  .mind-nav a:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .mind-nav a:nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .mind-cases {
+    flex-direction: column;
+  }
+  .mind-case:not(:only-child),
+  .mind-case:only-child {
+    grid-template-columns: min(28%, 8.2rem) 1fr;
+    grid-template-rows: auto;
+    gap: 0 0.9rem;
+    align-items: start;
+  }
+  .mind-case:not(:only-child) > div {
+    display: block;
+  }
+  .mind-case:not(:only-child) .case-art {
+    grid-row: auto;
+  }
+  .mind-case:not(:only-child) p:not(.mind-kicker) {
+    margin-top: 0;
+  }
+  .mind-kicker {
+    font-size: 0.8rem;
+  }
+  .mind-feature {
+    padding-top: 0.45rem;
+  }
+  .mind-topics {
+    gap: 0 0.8rem;
+  }
+  .mind-topics a,
+  .mind-text {
+    font-size: 0.84rem;
+  }
+  .mind-story-actions {
+    gap: 0.3rem 0.8rem;
+  }
+  .mind-story-actions summary,
+  .mind-next {
+    font-size: 1.04rem;
+  }
+  .mind-case p:not(.mind-kicker),
+  .mind-ranking p,
+  .mind-notes p {
+    line-height: 1.44;
+  }
+  .mind-directory {
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+  }
+  .mind-find {
+    width: 100%;
+  }
+  .mind-paired .mind-line > div {
+    grid-template-columns: 1fr;
+  }
+  .mind-line > div > div {
+    padding-block: 1rem;
+  }
+  .mind-line > div > div + div {
+    border-left: 0;
+    border-top: var(--rule);
+    background: #f7fbff;
+  }
+  .mind-person .head {
+    width: min(30%, 8rem);
+  }
+  .mind-subject {
+    font-size: 0.9rem;
+  }
+  .mind-person h2 {
+    font-size: 1.9rem;
+  }
+  .mind-study-tools {
+    gap: 0.25rem;
+    margin-block: 0.55rem 1.1rem;
+  }
+  .mind-study-tools label {
+    width: 100%;
+    white-space: nowrap;
+  }
+  .mind-study-tools select {
+    flex: 1;
+  }
+  .mind-disciplines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .mind-glyph {
+    width: 2.24rem;
+  }
+  .mind-glyph svg {
+    width: 1.4rem;
+  }
+  .mind-disciplines a {
+    min-height: 46px;
+    font-size: clamp(1rem, 3.7vw, 1.2rem);
+    gap: 0.44rem;
+  }
+  .mind-intel .mind-section-head {
+    gap: 0 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .mind-lead {
+    margin-top: 1.3rem;
+  }
+  .mind-notes {
+    gap: 0 1.15rem;
+  }
+  .mind-ranking li {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .mind-ranking button {
+    grid-template-columns: 3.1rem 3.5rem minmax(0, 1fr);
+  }
+  .mind-ranking .mind-number {
+    text-align: left;
+  }
+  .mind-ranking button span {
+    padding-left: 1rem;
+  }
+  .mind-ranking strong {
+    font-size: 1.56rem;
+  }
+  .mind-filter {
+    margin-block: 1.15rem 0.68rem;
+  }
+  .mind-filter p {
+    font-size: 0.82rem;
+  }
+  .mind-ending a:last-child:not(:only-child) {
+    max-width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .mind-banner {
+    grid-template-columns: 1fr 31vw 40px;
+    gap: 0.1rem;
+  }
+  .mind-brand {
+    padding-block: 0.32rem;
+  }
+  .mind-brand h1 {
+    font-size: 8.5vw;
+    letter-spacing: 0.015em;
+    text-shadow:
+      1px 2px var(--night),
+      2px 3px #1860a7;
+  }
+  .mind-brand > span {
+    font-size: 0.78rem;
+  }
+  .mind-nav a {
+    font-size: clamp(0.93rem, 4.3vw, 1.05rem);
+    min-height: 42px;
+  }
+  .mind-topics {
+    justify-content: space-between;
+    gap: 0 0.4rem;
+  }
+  .mind-topics a {
+    font-size: 0.81rem;
+    min-height: 38px;
+  }
+  .mind-topics .mind-skip {
+    margin-left: 0;
+  }
+  .mind-feature h2 {
+    font-size: clamp(1.57rem, 6.75vw, 1.9rem);
+  }
+  .mind-case:only-child,
+  .mind-case:not(:only-child) {
+    grid-template-columns: 25% 1fr;
+    gap: 0 0.78rem;
+    padding: 0.75rem;
+  }
+  .mind-card strong {
+    font-size: clamp(1.15rem, 5.4vw, 1.49rem);
+  }
+  .mind-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 0.7rem;
+  }
+  .mind-card small {
+    font-size: 0.81rem;
+  }
+  .case-art span {
+    font-size: clamp(0.72rem, 3.15vw, 0.92rem);
+  }
+  .mind-story-actions {
+    gap: 0.25rem 0.4rem;
+    justify-content: space-between;
+  }
+  .mind-story-actions summary {
+    padding-inline: 0.55em;
+  }
+  .mind-next {
+    margin-left: 0;
+  }
+  .mind-story-actions .mind-text {
+    font-size: 0.77rem;
+  }
+  .mind-filter > div {
+    width: 100%;
+  }
+  .mind-filter a {
+    flex: 1;
+  }
+  .mind-ending {
+    gap: 0.1rem;
+  }
+}
+@media (max-width: 370px) {
+  .mind-story-actions .mind-text {
+    order: 2;
+    width: 100%;
+  }
+  .mind-topics a {
+    font-size: 0.76rem;
+  }
+  .mind-glyph {
+    width: 1.9rem;
+  }
+  .mind-glyph svg {
+    width: 1.23rem;
+  }
+  .mind-disciplines a {
+    font-size: 0.97rem;
+  }
+  .mind-case h3 {
+    font-size: 1.43rem;
+  }
+  .mind-case .mind-source {
+    font-size: 0.8rem;
+  }
+  .mind-study-tools label {
+    font-size: 1rem;
+    gap: 0.45rem;
+  }
+}
+@media (forced-colors: active) {
+  .minds a[aria-current] {
+    outline: 2px solid SelectedItem;
+    outline-offset: -4px;
+  }
+}

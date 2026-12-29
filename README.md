@@ -30,6 +30,24 @@ This runs the tests, produces a self-contained ES module and validates its publi
 | `npm run build`       | Package the Worker, D1 migration and embedded assets under `dist/`                    |
 | `npm run check:build` | Validate the built module and compare every asset to the source bytes                 |
 
+## Minds of the Multiverse
+
+Select **Psychology** in the masthead or open `/?view=psychology`. The directory searches 25 character studies by name, identity, topic and trait. Choose **Read alongside** inside a profile to compare motives, methods, choices under pressure and published evidence. **Share** preserves the current story, comparison or chart.
+
+| View | Example |
+| --- | --- |
+| Two profiles | `/?view=psychology&profile=mister-fantastic&compare=the-maker` |
+| A top 25 with the DC filter | `/?view=psychology&section=intelligence&by=deduction&publisher=dc` |
+| Personality | `/?view=psychology&section=personality&topic=pride` |
+| Brain and senses | `/?view=psychology&section=brain&topic=movement` |
+| DSM stories | `/?view=psychology&section=dsm&topic=dissociation` |
+
+The twelve intelligence lists each select 25 characters from the entire roster. The order is an editorial reading of a specific skill. A publisher filter keeps the original places. The CSV includes all 300 placements and explanations. Selecting a ranked portrait opens a file with links to that character’s other placements. The intelligence lists are independent of the publisher ability rankings, ballot database and fight model.
+
+Edit the ordered ID and explanation pairs in [mind-rankings.js](public/mind-rankings.js). Each list includes a criterion, a comparison of the leaders and source links. The twelve categories are editorial lenses, with no IQ scoring. The psychology modules load on demand.
+
+[Profiles](public/mind-profiles.js) and [stories](public/mind-stories.js) use stable roster IDs. Each story identifies the portrayal and the source for the account before offering a separate interpretation. The DSM-5-TR chapters organize discussions of published stories. No character receives a diagnosis or symptom score from the app. Keep alternate versions explicit when a portrait serves more than one continuity.
+
 ## Face quiz
 
 Open `/?view=quiz` or select **Face quiz** in the masthead. The original deck stays fixed at 256 to preserve shared rounds and saved answers. Each round deals ten portraits with five from each publisher. A question offers one correct answer, two related roster names and a name invented for this quiz. Pick with the mouse, tap or focus a choice and press A through D. The first guess locks the question. The recap links to the ten profile pages.

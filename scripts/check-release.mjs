@@ -6,6 +6,8 @@ import app from '../dist/server/index.js'
 import { entries, typeOf } from './assets.mjs'
 import { openDatabase } from './sqlite.mjs'
 import { forecast } from '../worker/predict.js'
+import { teamForecast } from '../worker/team-predict.js'
+import { teams, teamLookup } from '../public/teams.js'
 import { arrivals } from '../public/arrivals.js'
 import { lookup, roster, portrait } from '../public/characters.js'
 
@@ -22,6 +24,9 @@ assert.equal((await get('/?a=storm&b=thor')).status, 200)
 const html = await (await get('/')).text()
 const revision = html.match(/href="\/client\/([0-9a-f]{16})\/app\.js" id="entry"/)?.[1]
 assert.ok(revision, 'The release is missing a versioned entry')
+assert.equal(await (await get('/?view=psychology&section=intelligence&by=deduction')).text(), html)
+for (const name of ['psychology', 'mind-links', 'mind-profiles', 'mind-stories', 'mind-rankings', 'mind-art'])
+  assert.equal((await get('/client/' + revision + '/' + name + '.js')).status, 200, name)
 const oldScript = await get('/client/stale/ui.js')
 assert.equal(oldScript.status, 409)
 assert.equal(oldScript.headers.get('cache-control'), 'no-store')
@@ -130,7 +135,7 @@ assert.deepEqual(again.others, { 196: 1, 200: 0 })
 assert.equal(again.choice, 200)
 assert.ok(again.ai.reason && !('revised' in again.ai))
 for (const [a, b] of [
-  [2001, 2002],
+  ...teams.map(({ id }, i) => [id, teams[(i + 1) % teams.length].id]),
   [181, 38],
   [188, 15],
   [256, 165],
@@ -155,6 +160,9 @@ for (const [a, b] of [
   if (lookup.has(a)) {
     const source = forecast(lookup.get(a), lookup.get(b), { arena: 'city', prep: 'week' })
     assert.deepEqual(receipt.ai, source, 'Packaged forecast diverged for ' + a + ' and ' + b)
+  } else {
+    const source = teamForecast(teamLookup.get(a), teamLookup.get(b), { arena: 'city', prep: 'week' })
+    assert.deepEqual(receipt.ai, source, 'Packaged team forecast diverged for ' + a + ' and ' + b)
   }
   assert.deepEqual(await guestBallot(right, undefined, b, a), { voted: false })
   const opposite = await guestBallot(right, b, b, a)

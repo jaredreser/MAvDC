@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { entries, typeOf } from './assets.mjs'
 import { roster, portrait } from '../public/characters.js'
+import { teamData } from '../public/team-data.js'
 
 const modules = [
-  'public/team-data.js',
   'public/teams.js',
   'public/scenes.js',
   'worker/strengths.js',
@@ -38,8 +38,14 @@ const contenders = roster.map((c) => {
   const { id, slug, name, edge, tags, stats } = c
   return { id, slug, name, edge, tags, stats, image: portrait(c) }
 })
+// The full team files, reading lists and palettes already ship as assets.
+// Keep only the identifiers, matchup rules and verdict text on the server.
+const squads = teamData.map(({ id, slug, stats, terrain, attacks, risks, gamePlan, setup, limit }) =>
+  ({ id, slug, stats, terrain, attacks, risks, gamePlan, setup, limit })
+)
 let code = `
 const roster = ${JSON.stringify(contenders)}
+const teamData = ${JSON.stringify(squads)}
 const lookup = new Map(roster.map(c => [c.id, c]))
 const bySlug = new Map(roster.map(c => [c.slug, c]))
 const portrait = c => c.image

@@ -65,6 +65,10 @@ export function guide() {
         <span><b>Meanwhile, in Andrew’s backyard…</b>Jared Reser and Andrew Blackman build a time machine. <strong>Read the comic · Issue #1</strong></span>
       </button>
       <div class="guide-notes">
+        <details><summary>Minds of the Multiverse</summary>
+          <p>Choose <b>Psychology</b> for 25 profiles. Pick a character, then choose a second to read them side by side. In a story, open <b>Our reading</b> for the editors’ interpretation.</p>
+          <p><b>Intelligence ranks</b> has twelve top 25 lists. Each place compares one skill across the roster. Marvel and DC filters keep those places intact. The specialty lists are independent of the publisher charts and fight predictions.</p>
+          <p>Our DSM stories trace what a particular comic, publisher or writer says. We do not diagnose characters or rate mental health conditions.</p></details>
         <details><summary>Random fights and themes</summary>
           <p>Tap the Versus Lab logo to draw a new fight and switch between Blueprint, White analytics and Comic city. Tap Matchups to draw a new fight in the same style. The red die draws two more characters, or two teams in a team battle.</p></details>
         <details><summary>Power rankings</summary>

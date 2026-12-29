@@ -37,6 +37,7 @@ import { related } from './counterparts.js'
 import { arrivals, priorArrivals, previousArrivals } from './arrivals.js'
 import { abilityTable, rankLink, popularityLink, syncAbilityView } from './ability-views.js'
 import { popularityRank } from './popularity.js'
+import { mindOrder, mindURL } from './mind-links.js'
 
 // The classic founding seven are a reading list. The team chart covers the
 // 1997 lineup, which has different people behind two of these mantles.
@@ -279,7 +280,7 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
   if (ranking) {
     syncRankControls(el, f)
     syncRules(el, scene, f.order === 'wins')
-    syncAbilityView(el, f, rows)
+    syncAbilityView(el, f, rows, scene)
   } else if (!choosing) {
     const note = el.querySelector('.subheading')
     if (note) note.innerHTML = shelfNote(f.edition, scene)
@@ -328,7 +329,7 @@ export function bothFiles(a, b, scene) {
 }
 const escapeRef = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-export function profile(c, scene = baseScene, back) {
+export function profile(c, scene = baseScene, back, places = '') {
   return `${modalTop('Character file', 'cards')}
   <div class="profile" ${inks(c)}>
     <div class="id-card">
@@ -341,6 +342,7 @@ export function profile(c, scene = baseScene, back) {
         <div class="tags">${c.abilities.map((a) => `<span>${a}</span>`).join('')}</div>
       </div>
     </div>
+    ${places ? `<section class="file-places"><h3>Intelligence ranks</h3>${places}</section>` : ''}
     <div class="story">
       <h3>Biography</h3><p>${c.bio}</p>
       <h3>Powers &amp; abilities</h3><p>${c.powers}</p>
@@ -357,6 +359,10 @@ export function profile(c, scene = baseScene, back) {
         <h3>Weak spot</h3><p>${c.limit}</p>
       </div>
     </div>
+    ${mindOrder.includes(c.id)
+      ? `<a class="mind-file-link" data-duel href="${mindURL(scene, { profile: c.slug })}">
+         ${sticker('book')}<span>Minds of the Multiverse<small>Read the psychology profile${c.id === 37 ? ' for John Jones in the Absolute universe' : ''}</small></span></a>`
+      : ''}
     ${connections(c, scene)}
     <div class="issue">${sticker('book')}<div><span>Suggested reading</span><strong>${c.reading}</strong>
         <a class="source" target="_blank" rel="noopener noreferrer" href="${escapeRef(c.sourceURL)}">${escapeRef(c.sourceTitle)}</a></div></div>

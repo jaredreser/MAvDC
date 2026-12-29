@@ -3,6 +3,7 @@ import { abilityCriteria, abilityNotes } from './ability-notes.js'
 import { head, inks, variant } from './ui.js'
 import { metricSlug, canPair, chartLabel } from './charts.js'
 import { popularityRank, popularityNotes } from './popularity.js'
+import { mindURL } from './mind-links.js'
 
 const short = ['Str', 'Spd', 'Dur', 'Pwr', 'Skl', 'Int', 'Agi']
 const escape = (s) =>
@@ -54,11 +55,12 @@ function pairContext(order, plus) {
   </div>`
 }
 
-function reasoning(publisher, axis, leader) {
+function reasoning(publisher, axis, leader, scene) {
   const name = axes[axis]
   const { call, evidence } = abilityNotes[publisher][name]
   return `<div class="rank-notes" data-axis="${axis}">
     <p><strong>${name}</strong> ${escape(abilityCriteria[name])}</p>
+    ${name === 'Intelligence' ? `<a class="mind-jump" data-duel href="${mindURL(scene, { section:'intelligence' })}">Explore the top 25 in 12 kinds of intelligence</a>` : ''}
     <details>
       <summary>Why ${leader.name} ranks #1 <span>· ${evidence.length} source notes</span></summary>
       <p>${escape(call)}</p>
@@ -73,7 +75,7 @@ function reasoning(publisher, axis, leader) {
 
 // The context belongs to the full publisher chart. A name or role search
 // must not change the leader or close source notes the reader is consulting.
-export function syncAbilityView(root, query, rows) {
+export function syncAbilityView(root, query, rows, scene) {
   const { order, plus, table, publisher } = query
   const single = order.startsWith('stat-')
   const toggle = root.querySelector('[data-action="rank-layout"]')
@@ -84,7 +86,7 @@ export function syncAbilityView(root, query, rows) {
     context.dataset.order = key
     if (canPair(order, plus)) context.innerHTML = pairContext(order, plus)
     else if (order === 'popularity' && rows.length) context.innerHTML = popularityContext(publisher, rows[0].c)
-    else context.innerHTML = single && rows.length ? reasoning(publisher, Number(order.slice(5)), rows[0].c) : ''
+    else context.innerHTML = single && rows.length ? reasoning(publisher, Number(order.slice(5)), rows[0].c, scene) : ''
   }
 }
 

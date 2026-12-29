@@ -5,6 +5,7 @@ import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-l
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
+import { mindURL } from './mind-links.js'
 import { cycleAppearance, restoreAppearance } from './appearance.js'
 import { openingMatch, drawPair, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
 import { guide, originStory } from './guide.js'
@@ -59,6 +60,9 @@ const queries = {
   counterparts: pairFilter(),
 }
 let pageTitle = document.title
+let psychology,
+  mindState,
+  mindSearch = ''
 let lastTeams = teams.slice(0, 2)
 function fromLocation() {
   const params = new URLSearchParams(location.search)
@@ -133,6 +137,7 @@ function rankingParams(url, publisher, order) {
 function viewURL(target, publisher, order) {
   if (target === 'matchups') return '/'
   if (target === 'quiz') return quizURL(round?.code)
+  if (target === 'psychology') return mindURL(match.scene)
   const { a, b, scene } = match
   const url = new URL(matchURL(a, b, scene), location.href)
   url.searchParams.set('view', target)
@@ -178,7 +183,7 @@ function showPage(scroll = true) {
   currentResult = null
   const params = new URLSearchParams(location.search)
   const view = params.get('view')
-  page = view === 'quiz' || Object.hasOwn(queries, view) ? view : 'matchups'
+  page = view === 'quiz' || view === 'psychology' || Object.hasOwn(queries, view) ? view : 'matchups'
   if (page !== 'quiz' || !match) {
     match = fromLocation()
     if (isTeam(match.a)) lastTeams = [match.a, match.b]
@@ -210,10 +215,42 @@ function showPage(scroll = true) {
     teams: 'Team rankings',
     counterparts: 'Comic counterparts',
     quiz: 'Name That Face!',
+    psychology: 'Minds of the Multiverse',
   }
   pageTitle = labels[page] + ' · Versus Lab'
   document.title = pageTitle
-  if (page === 'quiz') {
+  if (page === 'psychology') {
+    // Only fetch the longer essays and ranking rationales on their own page.
+    // Ignore a slow response if the reader has already opened another view.
+    if (!psychology) {
+      const id = requestId
+      main.innerHTML = '<section class="boot" role="status"><h1>Opening Minds of the Multiverse…</h1></section>'
+      if (scroll) moveTop()
+      import('./psychology.js')
+        .then((module) => {
+          psychology = module
+          if (id === requestId) {
+            showPage(scroll)
+            if (!scroll && Number.isFinite(history.state?.y)) window.scrollTo(0, history.state.y)
+          }
+        })
+        .catch(() => {
+          if (id === requestId)
+            main.innerHTML =
+              '<p class="notice" role="alert">The psychology section couldn’t load. <a class="text-tool" href="">Reload the page</a></p>'
+        })
+      return
+    }
+    mindState = psychology.readMinds(params)
+    pageTitle = mindState.title + ' · Versus Lab'
+    document.title = pageTitle
+    main.innerHTML = psychology.psychologyPage(mindState, match.scene)
+    const field = main.querySelector('.mind-find input')
+    if (field) {
+      field.value = mindSearch
+      psychology.searchMinds(main, mindSearch)
+    }
+  } else if (page === 'quiz') {
     const requested = params.get('round')
     if (!round || (parseDeal(requested) && round.code !== requested)) round = readRound(requested)
     drawQuiz()
@@ -232,6 +269,12 @@ function showPage(scroll = true) {
     fillMain()
   }
   if (scroll) moveTop()
+  if (page === 'psychology' && /^#(mind-directory|intel-title|place-\d+)$/.test(location.hash)) {
+    const target = document.getElementById(location.hash.slice(1))
+    target?.scrollIntoView?.({ block: target.id.startsWith('place-') ? 'center' : 'start' })
+    if (target?.matches('li')) target.querySelector('button')?.focus({ preventScroll: true })
+    else target?.focus({ preventScroll: true })
+  }
   if (page === 'rankings' && /^#rank-\d+$/.test(location.hash)) {
     const row = document.getElementById(location.hash.slice(1))
     row?.scrollIntoView?.({ block: 'center' })
@@ -244,14 +287,21 @@ function showPage(scroll = true) {
     if (isTeam(team)) openDialog('file', teamFile(team, match.scene), team.name + ' · Team profile')
   }
 }
-function navigate(url) {
+function navigate(url, keepFocus) {
   const next = new URL(url, location.href)
   if (next.origin !== location.origin) return
   if (next.href !== location.href) {
     history.replaceState({ y: window.scrollY }, '', location.href)
     history.pushState(null, '', next)
   }
-  showPage()
+  showPage(!keepFocus)
+  if (keepFocus) {
+    const control = document.getElementById(keepFocus === 'next-story' ? 'reading-title' : keepFocus)
+    control?.focus({ preventScroll: true })
+    control?.scrollIntoView?.({ block: keepFocus === 'next-story' ? 'start' : 'nearest' })
+    if (control?.closest('.mind-disciplines'))
+      main.querySelector('.mind-lead')?.scrollIntoView?.({ block: 'nearest' })
+  }
 }
 function setMatch(a, b, scene = match.scene) {
   if (!a || !b || a.id === b.id || isTeam(a) !== isTeam(b)) return
@@ -438,10 +488,17 @@ dialog.addEventListener('change', ({ target }) => {
 })
 document.addEventListener('input', (event) => {
   const target = event.target
+  if (target.closest('.mind-find')) {
+    mindSearch = target.value
+    psychology.searchMinds(main, mindSearch)
+  }
   if (target.closest('.filters')) updateFilters(target)
   if (target.closest('.chart-rules') && target.name === 'arena' && hasOption(arenas, target.value)) {
     updateConditions({ ...match.scene, arena: target.value })
   }
+})
+main.addEventListener('change', ({ target }) => {
+  if (target.name === 'mind-compare') navigate(target.value, target.id)
 })
 dialog.addEventListener('submit', (event) => {
   if (event.target.id !== 'settings') return
@@ -527,6 +584,16 @@ function playQuiz(action, target) {
   moveTop()
 }
 async function share() {
+  if (page === 'psychology' && psychology && mindState) {
+    return shareLink({
+      url: new URL(psychology.psychologyURL(mindState, match.scene), location.href).href,
+      title: pageTitle,
+      text: mindState.title,
+      copied: 'Psychology link copied.',
+      heading: 'Share this page',
+      detail: 'this page in Minds of the Multiverse.',
+    })
+  }
   if (page === 'quiz') {
     return shareLink({
       url: new URL(quizURL(round.code), location.href).href,
@@ -591,6 +658,15 @@ async function shareLink({ url, title, text, copied, heading, detail }) {
   }
 }
 
+function downloadCSV(csv, name) {
+  const file = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+
 document.addEventListener('click', (event) => {
   const target = event.target.closest('a[data-page],a[data-duel],[data-action]')
   if (!target) return
@@ -607,7 +683,9 @@ document.addEventListener('click', (event) => {
           target.matches('.ability-rank, .popularity-rank'))
         queries.rankings = filters(target.dataset.publisher || 'Marvel')
       if (target.classList.contains('new-link') && page === 'characters') queries.characters = filters()
-      navigate(target.href)
+      if (target.dataset.page === 'psychology' || target.hash === '#mind-directory' || target.closest('.mind-nav'))
+        mindSearch = ''
+      navigate(target.href, target.hasAttribute('data-stay') && target.id)
     }
     return
   }
@@ -616,6 +694,16 @@ document.addEventListener('click', (event) => {
   if (action.startsWith('quiz-')) return playQuiz(action, target)
   const c = findContender(Number(target.dataset.id))
   switch (action) {
+    case 'mind-csv':
+      downloadCSV(psychology.intelligenceCSV(), 'Versus-Lab-Intelligence-Top-25.csv')
+      break
+    case 'mind-clear': {
+      const input = main.querySelector('.mind-find input')
+      mindSearch = input.value = ''
+      psychology.searchMinds(main, '')
+      input.focus()
+      break
+    }
     case 'close':
       closeDialog()
       break
@@ -670,7 +758,12 @@ document.addEventListener('click', (event) => {
         'file',
         isTeam(c)
           ? teamFile(c, match.scene)
-          : profile(c, match.scene, teamLookup.get(Number(target.dataset.team))),
+          : profile(
+              c,
+              match.scene,
+              teamLookup.get(Number(target.dataset.team)),
+              page === 'psychology' ? psychology.intelligencePlaces(c.id, match.scene) : ''
+            ),
         isTeam(c) ? c.name + ' · Team profile' : c.name
       )
       break
@@ -709,14 +802,9 @@ document.addEventListener('click', (event) => {
     case 'rank-csv': {
       const { publisher, order, plus } = queries.rankings
       const rows = rankings(publisher, order, match.scene, plus)
-      const file = new Blob(['\ufeff', rankCSV(rows, order, plus)], { type: 'text/csv;charset=utf-8' })
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(file)
       const suffix = canPair(order, plus) ? metricSlug(order) + '-and-' + metricSlug(plus)
         : order.startsWith('stat-') ? 'ranks' : metricSlug(order)
-      link.download = 'Versus-Lab-' + publisher + '-' + suffix + '.csv'
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      downloadCSV(rankCSV(rows, order, plus), 'Versus-Lab-' + publisher + '-' + suffix + '.csv')
       break
     }
     case 'prep':
