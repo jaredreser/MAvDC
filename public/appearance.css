@@ -1,0 +1,208 @@
+/* Only the upper spread changes paper. The lower features stay white on either
+   side of the full-width navy quiz strip. */
+:root {
+  --spread: #03172e;
+  --sheet: url('/art/blueprint.webp');
+  --title-ink: white;
+  --title-accent: var(--gold);
+  --caption-ink: white;
+  --title-shadow: 0 2px 4px #021127, 0 0 10px #03172e;
+  --left-ticks: #19e5fc;
+  --right-ticks: #ff514a;
+  --pick-ink: var(--mint);
+}
+[data-theme='analytics'],
+[data-theme='city'] {
+  --spread: #fff;
+  --sheet: url('/art/themes/analytics-desktop.avif');
+  --title-ink: var(--ink);
+  --title-accent: var(--red);
+  --caption-ink: #22324b;
+  --title-shadow: 0 1px 3px white, 0 0 9px white;
+  --left-ticks: var(--blue);
+  --right-ticks: var(--red);
+  --pick-ink: #006a53;
+}
+[data-theme='city'] {
+  --spread: #ffeab5;
+  --sheet: url('/art/themes/city-desktop.avif');
+  --ink: #140f16;
+  --title-accent: #ed2333;
+  --caption-ink: #281829;
+  --title-shadow: 0 1px 2px #fff4d5, 0 0 6px #ffecbe;
+}
+
+.seal img {
+  background: white;
+}
+[data-theme='analytics'] .seal img {
+  padding: 4px;
+}
+[data-theme='city'] .top {
+  background: #fff9e9;
+  border-bottom-width: 4px;
+}
+[data-theme='city'] .home img {
+  max-height: 74px;
+  object-fit: contain;
+  object-position: left;
+}
+@media (min-width: 1011px) {
+  [data-theme='city'] .top-inner {
+    padding-block: 6px;
+  }
+}
+
+:is(.arena, .library, .quiz-stage) {
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--spread);
+}
+:is(.arena, .library, .quiz-stage)::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: 100%;
+  aspect-ratio: 2;
+  background: var(--sheet) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 79%, transparent);
+  mask-image: linear-gradient(#000 79%, transparent);
+}
+:is(.arena, .library, .quiz-stage) .headline {
+  color: var(--title-ink);
+  text-shadow: var(--title-shadow);
+}
+:is(.arena, .library, .quiz-stage) .headline em {
+  color: var(--title-accent);
+}
+.headline::before {
+  color: var(--left-ticks);
+}
+.headline::after {
+  color: var(--right-ticks);
+}
+:is(.arena, .library) .subheading,
+.my-pick,
+.quiz-prompt,
+.quiz-actions .quiz-share,
+.method:not([open]),
+.share-chart {
+  color: var(--caption-ink);
+  text-shadow: var(--title-shadow);
+}
+.my-pick .icon {
+  color: var(--pick-ink);
+}
+:is([data-theme='analytics'], [data-theme='city']) .new-link {
+  color: #0648a6;
+}
+[data-theme='analytics'] .dc-chart .headline em {
+  color: #0a55c8;
+}
+[data-theme='analytics'] .teams-page .headline em {
+  color: #6231b9;
+}
+[data-theme='blueprint'] :is(.arena, .quiz-stage) :is(.print-card, .tool-btn, .result-panel, .stat-table, .quiz-answer, .quiz-print) {
+  box-shadow: 4px 5px 0 #000913;
+}
+[data-theme='blueprint'] .arena .versus {
+  filter: drop-shadow(0 1px 2px #021128);
+}
+[data-theme='blueprint'] :is(.arena, .library, .quiz-stage) :focus-visible {
+  outline-color: #18daf6;
+  box-shadow: 0 0 0 3px #021128;
+}
+
+/* The skyline and the rays at the top keep their natural proportions.
+   Only the paper between them can lengthen as match results expand. */
+[data-theme='city'] :is(.arena, .quiz-stage)::before {
+  height: 100%;
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  border: 0 solid transparent;
+  border-image-source: var(--sheet);
+  border-image-slice: 30% 0 25% fill;
+  border-image-width: 13.65vw 0 11.375vw;
+}
+[data-theme='city'] .library::before {
+  aspect-ratio: 1420 / 646;
+}
+[data-theme='city'] .headline {
+  font-family: var(--display);
+  font-weight: 400;
+  padding-bottom: 0.16em;
+}
+[data-theme='city'] .headline span {
+  transform: rotate(-1.55deg);
+  letter-spacing: 0.025em;
+  -webkit-text-stroke: 0.055em #fff9e8;
+  paint-order: stroke fill;
+  text-shadow: 0.029em 0.055em var(--gold), 0.053em 0.074em var(--ink);
+}
+[data-theme='city'] .headline em {
+  -webkit-text-stroke: 0.073em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.024em 0.055em var(--ink);
+}
+[data-theme='city'] .headline::before,
+[data-theme='city'] .headline::after {
+  width: 0.68em;
+  height: 0.6em;
+  background: var(--ink);
+  clip-path: polygon(0 10%, 10% 0, 99% 39%, 97% 46%, 0 10%, 0 46%, 100% 53%,
+    100% 58%, 1% 61%, 0 46%, 13% 85%, 96% 67%, 97% 73%, 20% 100%, 13% 85%, 0 46%);
+}
+[data-theme='city'] :is(.arena, .library) .subheading {
+  font-family: Comic, var(--speech);
+  font-size: 1.16rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1024px) and (orientation: portrait) {
+  /* Rotating the 2:1 print gives a 1:2 portrait layer, independent of page length. */
+  [data-theme='blueprint'] :is(.arena, .library, .quiz-stage)::before {
+    left: 100%;
+    width: 200%;
+    transform-origin: top left;
+    transform: rotate(90deg);
+    -webkit-mask-image: linear-gradient(to right, #000 83%, transparent);
+    mask-image: linear-gradient(to right, #000 83%, transparent);
+  }
+  [data-theme='blueprint'] :is(.arena, .library, .quiz-stage)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0 0 auto;
+    height: 12rem;
+    background: radial-gradient(ellipse 60% 68% at 50% 38%, #021830f5 18%, #021830bc 58%, transparent);
+  }
+  [data-theme='analytics'] {
+    --sheet: url('/art/themes/analytics-mobile.avif');
+  }
+  [data-theme='city'] {
+    --sheet: url('/art/themes/city-mobile.avif');
+  }
+  [data-theme='analytics'] :is(.arena, .library, .quiz-stage)::before,
+  [data-theme='city'] .library::before {
+    aspect-ratio: 2 / 3;
+  }
+  [data-theme='city'] :is(.arena, .quiz-stage)::before {
+    border-image-width: 45vw 0 37.5vw;
+  }
+}
+@media (max-width: 600px) {
+  .opener {
+    padding-block: 26px 20px;
+  }
+  [data-theme='city'] .subheading {
+    max-width: 88%;
+  }
+}

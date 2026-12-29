@@ -65,6 +65,8 @@ export function guide() {
         <span><b>Meanwhile, in Andrew’s backyard…</b>Jared Reser and Andrew Blackman build a time machine. <strong>Read the comic · Issue #1</strong></span>
       </button>
       <div class="guide-notes">
+        <details><summary>Random fights and themes</summary>
+          <p>Tap the Versus Lab logo to draw a new fight and switch between Blueprint, White analytics and Comic city. Tap Matchups to draw a new fight in the same style. The red die draws two more characters, or two teams in a team battle.</p></details>
         <details><summary>Power rankings</summary>
           <p>Marvel and DC each have a leaderboard. Compare predicted wins with no prep, a week or a year. Sort by one of seven abilities, the total out of 70 or choose Editorial order for our assessment of the comic versions shown.</p></details>
         <details><summary>Team battles</summary>
@@ -89,19 +91,18 @@ export function originStory() {
         <div class="pilot-intro">
           <strong>Versus Lab · Issue #1 · 2015</strong>
           <h3>The Blackman-Reser Bridge</h3>
-          <p>We’re Jared Reser and Andrew Blackman. In 2015 we built a time machine in Andrew’s backyard. We collected all our data that year, watching 50 matchups play out 100 times each. That’s 5,000 battles across 332 universes.</p>
+          <p>We’re Jared Reser and Andrew Blackman. We collected all the data for Versus Lab by watching real fights across the multiverse. How did we get ringside? It started in 2015 with a time machine in Andrew’s backyard. Here’s the story.</p>
           <div class="cover-tools">
             <button type="button" data-action="read-comic" class="small-button">Read the comic</button>
             <button type="button" data-action="read-script" class="text-tool">Read as text</button>
             <a class="text-tool" href="https://raw.githubusercontent.com/jaredreser/MAvDC/main/editions/Versus-Lab-Issue-1.pdf" target="_blank" rel="noopener noreferrer">Print edition (PDF)</a>
           </div>
           <p>We wanted to call the project <i>Multiversus</i>. Warner Bros. later <a href="https://www.ipo.gov.uk/t-challenge-decision-results/o027125.pdf#page=2" target="_blank" rel="noopener noreferrer">registered the name in the UK</a> in 2022. You know us today as <b>Versus Lab</b>.</p>
-          <p class="credits">Adapted from Jared’s unfilmed 2015 YouTube script. The time machine is our origin story. Today’s results come from fan votes and the Versus Lab model.</p>
         </div>
       </div>
       ${comicBook()}
       <details class="transcript" id="transcript">
-        <summary>The unfilmed pilot · Full transcript</summary>
+        <summary>Full comic transcript</summary>
         <div class="speakers"><span><b>J</b> Jared Reser</span><span><b>D</b> Andrew Blackman</span></div>
         <ol class="dialogue" aria-label="2015 script">${lines.map((line, i) => `<li class="voice-${line[0]}"><b>${line.slice(0, 2)}</b> ${i === lines.length - 1 ? `<i>${line.slice(3)}</i>` : line.slice(3)}</li>`).join('')}</ol>
       </details>

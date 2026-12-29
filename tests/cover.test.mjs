@@ -53,7 +53,10 @@ test('the cover has its own counterpart picks and keeps the gallery order', () =
     'Legion of Super-Heroes versus Annihilators',
   ])
   assert.doesNotMatch(home, /quicksilver|poison-ivy|magneto/)
-  assert.ok(home.indexOf('Comic counterparts') < home.indexOf('Featured matchups'))
+  assert.ok(home.includes(promo))
+  assert.equal(home.indexOf(promo), home.lastIndexOf(promo))
+  assert.ok(home.indexOf('Comic counterparts') < home.indexOf(promo))
+  assert.ok(home.indexOf(promo) < home.indexOf('Featured matchups'))
   assert.ok(home.indexOf('Featured matchups') < home.indexOf('More matchups'))
   assert.ok(home.indexOf('More matchups') < home.indexOf('Team battles'))
   assert.match(home, /class="trio" aria-live="polite" aria-atomic="true"/)
@@ -222,12 +225,16 @@ test('team files compare prep times, with fight-specific edges disclosed on the 
     }
   }
 })
-test('the illustrated guide and the complete 2015 unfilmed pilot are both available', async () => {
+test('the illustrated guide introduces the origin comic without giving away the tally', async () => {
   const how = guide(),
     pilot = originStory()
   assert.match(how, /data-action="origin"/)
   assert.match(pilot, /data-action="instructions"/)
   assert.match(pilot, /data-action="share-story"/)
+  const intro = pilot.slice(pilot.indexOf('class="pilot-intro"'), pilot.indexOf('class="cover-tools"'))
+  assert.match(intro, /collected all the data for Versus Lab by watching real fights/)
+  assert.doesNotMatch(intro, /50 matchups|100 times|5,000|332 universes/i)
+  assert.doesNotMatch(pilot, /unfilmed|class="credits"|Adapted from|is our origin story/i)
   for (const slug of ['host', 'pick', 'vote', 'scene', 'compare', 'bridge']) {
     const path = '/art/guide/' + slug + '.avif'
     assert.ok(how.includes(path))
@@ -239,7 +246,7 @@ test('the illustrated guide and the complete 2015 unfilmed pilot are both availa
     'Multiversus',
     'Warner Bros.',
     '2015',
-    'unfilmed',
+    'Full comic transcript',
     '/art/comic/cover.avif',
     '5,000 battles',
     '332 different universes',

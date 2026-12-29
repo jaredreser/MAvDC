@@ -1,3 +1,5 @@
+import { versusMark } from './appearance.js'
+import { quizPromo } from './quiz.js'
 import { publisherLinks } from './comparison.js'
 import { axes, lookup } from './characters.js'
 import { findContender, isTeam, teamAxes } from './teams.js'
@@ -20,6 +22,27 @@ import {
 
 export const openingMatch = [lookup.get(1), lookup.get(40)] // Superman vs Hulk
 
+// Each row contains one contender against everyone else, skipping itself.
+// Draw uniformly, leaving out both orders of the current poll.
+export function drawPair(pool, current, random = Math.random) {
+  const width = pool.length - 1
+  const x = pool.indexOf(current.a)
+  const y = pool.indexOf(current.b)
+  const lo = Math.min(x, y)
+  const hi = Math.max(x, y)
+  const exclude = lo >= 0 && lo !== hi
+  const count = pool.length * width - (exclude ? 2 : 0)
+  if (!count) throw new RangeError('No new matchup available')
+  let slot = Math.floor(random() * count)
+  if (exclude) {
+    if (slot >= lo * width + hi - 1) slot++
+    if (slot >= hi * width + lo) slot++
+  }
+  const row = Math.floor(slot / width)
+  const col = slot % width
+  return [pool[row], pool[col < row ? col : col + 1]]
+}
+
 function fighter(c, side) {
   return `<article class="fighter ${sizeName(c)} ${isTeam(c) ? 'squad-card' : ''}" ${inks(c)} aria-label="${c.name}">
     <div class="print-card">
@@ -38,7 +61,6 @@ function fighter(c, side) {
     </button>
   </article>`
 }
-const versus = `<img class="versus" width="370" height="370" alt="versus" src="/art/vs.webp?v=6">`
 
 function controls(scene, revealed = false) {
   return `<div class="match-controls">
@@ -55,7 +77,7 @@ export function matchup({ a, b, scene }) {
     ${isTeam(a) ? title('Team', 'battle') : title('Who would', 'win?')}
     <p class="subheading">${isTeam(a) ? 'Full teams. ' : ''}Vote to reveal the fan results and the AI pick. No sign-in needed.</p>
     <div class="versus-row">
-      ${fighter(a, 'a')}${versus}${fighter(b, 'b')}
+      ${fighter(a, 'a')}${versusMark()}${fighter(b, 'b')}
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene)}
@@ -99,7 +121,7 @@ export function teamBattles(scene, { onRanking = false, match } = {}) {
 }
 
 export function featured(scene, teamMode = false, match) {
-  if (teamMode) return teamBattles(scene, { match })
+  if (teamMode) return teamBattles(scene, { match }) + quizPromo()
   const items = [[23, 250], [56, 55], [254, 47]]
     .map(([x, y]) => pairFor(lookup.get(x), lookup.get(y)))
     .map(({ a, b }) => twinPanel(a, b, scene))
@@ -109,6 +131,7 @@ export function featured(scene, teamMode = false, match) {
     <div class="trio">${items}</div>
     <a class="text-tool" data-duel href="/?view=counterparts&amp;arena=${scene.arena}&amp;prep=${scene.prep}">Explore all ${counterparts.length} pairs</a>
   </section>
+  ${quizPromo()}
   ${newsstand(scene)}
   <section class="featured new-spread more-duels">
     <h2 class="ruled"><span>More matchups</span></h2>
@@ -136,7 +159,7 @@ function newsstand(scene) {
             ? `<span class="cover-art cover-claws">${head(a)}${head(b)}</span>`
             : `<img class="cover-art" src="/art/covers/${image}.avif" loading="lazy" alt="">`
         return `<a class="cover" data-duel="true" href="${matchURL(a, b, scene)}">
-        <span>${art}${versus}</span>
+        <span>${art}${versusMark()}</span>
         <strong>${a.name} <b>vs</b> ${b.name}</strong>
       </a>`
       })
@@ -239,7 +262,7 @@ export function result({ a, b, scene }, { choice, others, ai }) {
   return `<section class="arena revealed">
     ${title('The', 'verdict')}
     <div class="result-match">
-      ${[a, b].map((c, i) => `<button data-action="change" data-side="${i ? 'b' : 'a'}" aria-label="Change ${c.name}">${head(c, true)}<span class="nameplate" ${inks(c)}>${c.name}</span>${icon('change')}</button>`).join(versus)}
+      ${[a, b].map((c, i) => `<button data-action="change" data-side="${i ? 'b' : 'a'}" aria-label="Change ${c.name}">${head(c, true)}<span class="nameplate" ${inks(c)}>${c.name}</span>${icon('change')}</button>`).join(versusMark())}
     </div>
     <p class="my-pick">${icon('tick')} You picked <strong>${findContender(choice).name}</strong></p>
     <div class="panels">

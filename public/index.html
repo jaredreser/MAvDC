@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="blueprint">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -20,13 +20,14 @@
     <link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=7" />
     <link rel="preload" href="/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/art/blueprint.webp" as="image" />
+    <link rel="modulepreload" href="/client/dev/appearance.js" />
     <link rel="stylesheet" href="/buttons.css" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/edition.css" />
     <link rel="stylesheet" href="/quiz.css" />
     <link rel="stylesheet" href="/lab.css" />
     <link rel="stylesheet" href="/guide.css" />
+    <link rel="stylesheet" href="/appearance.css" />
     <link rel="modulepreload" href="/client/dev/app.js" id="entry" />
     <link rel="modulepreload" href="/client/dev/team-data.js" />
     <link rel="modulepreload" href="/client/dev/characters.js" />
@@ -45,7 +46,7 @@
           ><img src="/art/scoreboard.webp" alt="Versus Lab" width="750" height="174" fetchpriority="high"
         /></a>
         <nav aria-label="Main navigation">
-          <a href="/" data-page="matchups">Matchups</a>
+          <a href="/" data-page="matchups" title="Show a random matchup">Matchups</a>
           <a href="/?view=characters" data-page="characters">Characters</a>
           <a href="/?view=teams" data-page="teams">Teams</a>
           <a

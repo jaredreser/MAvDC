@@ -129,12 +129,6 @@
 .pilot-intro p {
   margin-top: 0.75em;
 }
-.pilot-intro .credits {
-  border-top: var(--hair);
-  margin-top: 1em;
-  padding-top: 0.7em;
-  font: 700 1.06rem/1.28 Comic, sans-serif;
-}
 .pilot-intro a {
   color: #0749a4;
   text-decoration: underline;

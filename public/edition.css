@@ -735,7 +735,7 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   text-align: center;
 }
 .opener {
-  padding-block: 36px 0;
+  padding-block: 36px 26px;
 }
 .cover-claws {
   display: flex;

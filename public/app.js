@@ -5,7 +5,8 @@ import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-l
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
 import { matchURL, modalTop } from './ui.js'
-import { openingMatch, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
+import { cycleAppearance, restoreAppearance } from './appearance.js'
+import { openingMatch, drawPair, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
 import { guide, originStory } from './guide.js'
 import { library, editions, filters, fillBrowser, picker, profile, bothFiles } from './library.js'
 import {
@@ -16,7 +17,6 @@ import {
   guess,
   quizGuide,
   quizMarkup,
-  quizPromo,
   quizURL,
   readRound,
   rememberRound,
@@ -203,7 +203,7 @@ function showPage(scroll = true) {
     if (!round || (parseDeal(requested) && round.code !== requested)) round = readRound(requested)
     drawQuiz()
   } else if (page === 'matchups') {
-    main.innerHTML = matchup(match) + quizPromo() + featured(match.scene, isTeam(match.a), match)
+    main.innerHTML = matchup(match) + featured(match.scene, isTeam(match.a), match)
     readPoll()
   } else {
     const q = queries[page]
@@ -237,14 +237,8 @@ function setMatch(a, b, scene = match.scene) {
   if (!a || !b || a.id === b.id || isTeam(a) !== isTeam(b)) return
   navigate(matchURL(a, b, scene))
 }
-function randomPair() {
-  const pool = page === 'teams' || (page === 'matchups' && isTeam(match.a)) ? teams : roster
-  const draw = () => pool[Math.floor(Math.random() * pool.length)]
-  let a, b
-  do {
-    a = draw()
-    b = draw()
-  } while (a === b || ([match.a, match.b].includes(a) && [match.a, match.b].includes(b)))
+function randomPair(pool = roster) {
+  const [a, b] = drawPair(pool, match)
   setMatch(a, b)
 }
 
@@ -577,6 +571,11 @@ document.addEventListener('click', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
     if (pending !== 'vote') {
+      if (target.dataset.page === 'matchups') {
+        if (target.matches('.home, .seal')) cycleAppearance()
+        randomPair()
+        return
+      }
       if (target.dataset.page === 'rankings' || target.closest('.chart-jump'))
         queries.rankings = filters(target.dataset.publisher || 'Marvel')
       if (target.classList.contains('new-link')) queries.characters = filters()
@@ -611,10 +610,10 @@ document.addEventListener('click', (event) => {
       shareLink({
         url: new URL('/?view=story', location.href).href,
         title: 'The Blackman-Reser Bridge · Versus Lab',
-        text: 'Read the first issue of Versus Lab, adapted from the 2015 pilot.',
+        text: 'See how Jared and Andrew collected the data for Versus Lab.',
         copied: 'Story link copied.',
         heading: 'Share the comic',
-        detail: 'the illustrated 2015 pilot.',
+        detail: 'the Versus Lab origin comic.',
       })
       break
     case 'share-team': {
@@ -664,7 +663,7 @@ document.addEventListener('click', (event) => {
       openPicker('second', c)
       break
     case 'shuffle':
-      randomPair()
+      randomPair(page === 'teams' || (page === 'matchups' && isTeam(match.a)) ? teams : roster)
       break
     case 'more-picks': {
       const trio = target.closest('.more-duels').querySelector('.trio')
@@ -720,4 +719,5 @@ window.addEventListener('popstate', (event) => {
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) showPage(false)
 })
+restoreAppearance()
 showPage(false)

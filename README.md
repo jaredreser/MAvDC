@@ -41,11 +41,13 @@ Open `/?view=quiz` or select **Face quiz** in the masthead. The original deck st
 
 ## Browse profiles and rankings
 
-The logo and **Matchups** return to Superman and Hulk on neutral ground without preparation. An explicit link with `a` and `b` selects a different matchup. The homepage has three comic counterparts, three featured covers, a rotating set of other contests and three team battles. **Show three more** skips the active matchup in either order. The full counterpart index keeps its own order.
+A fresh visit to `/` opens Superman versus Hulk on neutral ground without preparation. The Versus Lab logo draws a new character matchup and cycles through Blueprint, White analytics and Comic city. The browser remembers the theme when local storage is available. **Matchups** draws a new character pair and keeps the current theme. The red die stays in team mode during a team battle. All three controls keep the current arena and preparation settings. A shared link with `a` and `b` opens that exact fight in the reader’s preferred theme.
+
+On the homepage, the navy **Name That Face** strip separates the three comic counterparts from the featured covers. A rotating set of other contests and three team battles follow. **Show three more** skips the active matchup in either order. The full counterpart index keeps its own order.
 
 Both sides’ ratings and their unweighted sums stay visible before and after the vote. Each character has seven grades for a total of up to 70. Each team has six grades for a total of up to 60. Scenario weights and counters apply to the forecast separately.
 
-The question mark opens the illustrated field guide. The [origin comic](https://versus-lab.scalykiwi8.chatgpt.site/?view=story) adapts Jared Reser’s unfilmed 2015 script with Andrew Blackman. In the story, the inventors observe 50 matchups 100 times each across 332 universes. The 32 panel records in `public/comic-pages.js` supply both the speech balloons and the readable transcript. The [print edition](editions/Versus-Lab-Issue-1.pdf) is separate from the Worker bundle.
+The question mark opens the illustrated field guide. The [origin comic](https://versus-lab.scalykiwi8.chatgpt.site/?view=story) tells the story of how Jared Reser and Andrew Blackman collected their data across the multiverse in 2015. The 32 panel records in `public/comic-pages.js` supply both the speech balloons and the readable transcript. The [print edition](editions/Versus-Lab-Issue-1.pdf) is separate from the Worker bundle.
 
 The separate publisher charts live at `/?view=rankings&publisher=marvel` and `/?view=rankings&publisher=dc`. Each entry faces the other 152 in its own field. Rank is one plus the number of competitors with more predicted wins. A tie shares a place. The movement column compares a prepared entry to its rank with no preparation at the same location. Filtering by name or role leaves the denominator and the rank unchanged.
 
