@@ -40,6 +40,14 @@ export const clean = (value) =>
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[^a-z0-9]/g, '')
+// Preserve word starts while allowing punctuation-free queries like
+// "MODOK" and "SpiderMan". "Ice" can find Iceman without finding Justice.
+export function searchKeys(labels) {
+  return labels.flatMap((label) => {
+    const words = label.normalize('NFKD').replace(/\p{M}/gu, '').split(/[^a-z0-9]+/i).filter(Boolean)
+    return words.map((_, i) => words.slice(i).join('').toLowerCase())
+  })
+}
 export const badge = (c) => `<span class="badge ${c.publisher.toLowerCase()}">${c.publisher}</span>`
 export function title(first, last) {
   return `<h1 class="headline"><span>${first} <em>${last}</em></span></h1>`

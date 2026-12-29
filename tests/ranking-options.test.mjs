@@ -11,7 +11,7 @@ import { forecast } from '../worker/predict.js'
 import { teamForecast } from '../worker/team-predict.js'
 
 const publishers = ['Marvel', 'DC']
-const places = Array.from({ length: 175 }, (_, index) => index + 1)
+const places = Array.from({ length: 200 }, (_, index) => index + 1)
 const scene = { arena: 'ocean', prep: 'year' }
 
 test('the home ranking strip links to two publisher charts between the solo and team picks', () => {
@@ -46,7 +46,7 @@ test('each chart has a direct button and each ability can be the second selectio
   }
 })
 
-test('each publisher has 175 distinct popularity places, source notes and direct profile links', () => {
+test('each publisher has 200 distinct popularity places, source notes and direct profile links', () => {
   const leaders = { Marvel: ['Spider-Man', 'Wolverine', 'Captain America'], DC: ['Batman', 'Superman', 'Wonder Woman'] }
   for (const publisher of publishers) {
     const rows = rankings(publisher, 'popularity')
@@ -77,7 +77,7 @@ test('each publisher has 175 distinct popularity places, source notes and direct
     }
     const csv = rankCSV(rows, 'popularity').trimEnd().split('\r\n')
     assert.ok(csv[0].includes('"Popularity rank"'))
-    assert.equal(csv.length, 176)
+    assert.equal(csv.length, 201)
     assert.ok(csv[1].includes('"' + publisher + '",1,'))
   }
 })
@@ -142,14 +142,14 @@ test('Intelligence + Agility shows both columns, combined places and sums in the
     const rows = rankings(publisher, 'stat-5', scene, 'stat-6')
     const top = rows[0]
     assert.deepEqual([top.c.name, top.first, top.second, top.sum],
-      publisher === 'Marvel' ? ['Black Panther', 21, 14, 35] : ['Reverse-Flash', 17, 13, 30])
+      publisher === 'Marvel' ? ['Black Panther', 31, 16, 47] : ['Ozymandias', 16, 11, 27])
     const html = abilityTable(publisher, 'stat-5', rows.slice(0, 3), 'stat-6')
     assert.equal(html.match(/class="sorted"/g).length, 6)
     assert.ok(html.includes('Intelligence + Agility'))
     assert.doesNotMatch(html, /aria-sort="ascending"/)
     assert.ok(html.includes('#1 · Sum ' + top.sum))
     const csv = rankCSV(rows, 'stat-5', 'stat-6').trimEnd().split('\r\n')
-    assert.equal(csv.length, 176)
+    assert.equal(csv.length, 201)
     assert.ok(csv[0].includes('"Combined rank","Intelligence + Agility sum"'))
     assert.ok(csv[1].includes('"' + publisher + '",1,' + top.sum + ','))
   }

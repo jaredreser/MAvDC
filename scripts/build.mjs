@@ -4,10 +4,9 @@ import { mkdir, readdir, readFile, writeFile, copyFile, rm } from 'node:fs/promi
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { entries, typeOf } from './assets.mjs'
+import { roster, portrait } from '../public/characters.js'
 
 const modules = [
-  'public/ability-data.js',
-  'public/characters.js',
   'public/team-data.js',
   'public/teams.js',
   'public/scenes.js',
@@ -33,7 +32,18 @@ const clientRevision = createHash('sha256')
   .update(JSON.stringify(Object.entries(files).filter(([key]) => key.endsWith('.js'))))
   .digest('hex')
   .slice(0, 16)
-let code = ''
+// The browser assets already contain the complete profiles and ability
+// tables. Give the voting worker only the fields its routes and model use.
+const contenders = roster.map((c) => {
+  const { id, slug, name, edge, tags, stats } = c
+  return { id, slug, name, edge, tags, stats, image: portrait(c) }
+})
+let code = `
+const roster = ${JSON.stringify(contenders)}
+const lookup = new Map(roster.map(c => [c.id, c]))
+const bySlug = new Map(roster.map(c => [c.slug, c]))
+const portrait = c => c.image
+`
 for (const file of modules) {
   // Server modules use relative named imports and named declarations only.
   const original = await readFile(file, 'utf8')
@@ -58,7 +68,8 @@ export default {
 }
 `
 const size = gzipSync(code).byteLength
-if (size >= 10 * 1024 * 1024) throw Error('Deployable bundle exceeds 10 MiB compressed.')
+const limit = 10 * 1024 * 1024
+if (size >= limit) throw Error('Deployable bundle exceeds 10 MiB compressed by ' + (size - limit) + ' bytes.')
 await rm('dist', { force: true, recursive: true })
 for (const dir of ['dist/.openai', 'dist/server', 'dist/drizzle']) await mkdir(dir, { recursive: true })
 await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json')

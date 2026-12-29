@@ -149,7 +149,7 @@ test('only valid ballots under same-origin conditions reach storage', async (t) 
     { choice: 5 },
     { choice: '1' },
     { b: -1 },
-    { a: 351 },
+    { a: 401 },
     { a: 2001 },
     { b: 2003 },
     { a: 2001, b: 2001 },

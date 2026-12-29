@@ -1,7 +1,7 @@
 import { arenas, prepTimes } from './scenes.js'
 import { arrivals } from './arrivals.js'
 import { lookup } from './characters.js'
-import { head, nameplate, clean, noMatches, searchBar, selectBox, matchURL, title, icon } from './ui.js'
+import { head, nameplate, clean, searchKeys, noMatches, searchBar, selectBox, matchURL, title, icon } from './ui.js'
 
 // Each influence has an attribution. The other pairings are editorial
 // parallels only. Publication dates alone cannot establish intent.
@@ -28,6 +28,174 @@ const records = [
     'Slade Wilson and Wade Wilson both take contracts and carry swords. Rob Liefeld disputes the idea that one design came from the other.',
     'https://comicbook.com/marvel/news/rob-liefeld-explains-why-deadpool-is-not-deathstroke/',
     'Liefeld’s account',
+  ],
+  [
+    353,
+    376,
+    'A genius in every century',
+    'Lunella builds gadgets from scrap. Querl Dox puts a twelfth-level intellect to work for the Legion. Can Moon Girl crack a force field from the future?',
+    'https://www.dc.com/comics/legion-secret-origin-2011/legion-secret-origin-3',
+    'Querl’s twelfth-level intellect',
+  ],
+  [
+    357,
+    383,
+    'Big hits in miniature',
+    'Hank Pym discovered Pym particles. Ray Palmer fashioned a white dwarf lens. Which scientist can land the heavier punch at the size of an ant?',
+    'https://www.dc.com/characters/atom',
+    'How Ray changes his mass',
+  ],
+  [
+    355,
+    388,
+    'The human experiment',
+    'Herbert Wyndham created the New Men. Niles Caulder engineered the accidents that made the Doom Patrol. Can the Chief turn the geneticist into a test subject?',
+    'https://nerdist.com/article/who-is-high-evolutionary-in-guardians-of-the-galaxy-marvel-comics-history-origins-powers/',
+    'The making of the New Men',
+  ],
+  [
+    359,
+    389,
+    'A penny for your thoughts',
+    'The Mad Thinker calculates a rival’s next move. Clifford DeVoe’s Thinking Cap lets him read minds. Which Thinker can make the other second-guess himself?',
+    'https://www.dc.com/blog/2017/12/05/the-thinker-get-to-know-de-voe',
+    'DeVoe’s Thinking Cap',
+  ],
+  [
+    351,
+    381,
+    'Architects of a better Earth',
+    'The Maker rewrote the origins of a world’s heroes. Alexander Luthor Jr. hunted for a perfect Earth. Which architect gets to choose where the other ends up?',
+    'https://comicbook.com/marvel/news/ultimate-invasion-every-marvel-hero-killed-changed-reed-richards-maker/',
+    'The Maker’s altered timeline',
+  ],
+  [
+    352,
+    51,
+    'Civilizations under glass',
+    'The Supreme Intelligence holds generations of Kree minds. Brainiac bottles whole cities. Can a collector put an empire’s worth of thought on a shelf?',
+    'https://time.com/5537334/captain-marvel-aliens-kree-skrull/',
+    'The Kree collective mind',
+  ],
+  [
+    357,
+    384,
+    'When the inventors fight',
+    'Hank Pym built Ultron. Professor Ivo built Amazo. With both androids sitting this one out, can Giant-Man get a grip on a scientist who conquered death?',
+    'https://share.marvel.com/comics/discover/188/ultron-the-living-automaton',
+    'Pym’s creation of Ultron',
+  ],
+  [
+    356,
+    380,
+    'One last wager',
+    'The Grandmaster once gambled with Death. Adrian Veidt gambled with the future of humanity. Can Ozymandias get a cosmic Elder to play by his rules?',
+    'https://www.denofgeek.com/comics/thor-ragnarok-who-is-the-grandmaster-and-what-is-the-contest-of-champions/',
+    'The Grandmaster’s wager with Death',
+  ],
+  [
+    354,
+    391,
+    'The science fair final',
+    'Valeria Richards grew up in the Baxter Building. Hiro Okamura builds toys fit for Superman. Can a remote-controlled toy get past Val’s force field?',
+    'https://www.dc.com/blog/2022/07/26/power-up-looking-for-mech-pilots-in-the-dc-universe',
+    'Hiro’s robot designs',
+  ],
+  [
+    361,
+    382,
+    'A little stage magic',
+    'Bentley Wittman made a career out of scientific stage tricks. Sivana built weapons to fight a champion of magic. Can a ray gun bring down a flying Wizard?',
+    'https://www.dc.com/characters/doctor-sivana',
+    'Sivana’s scientific arsenal',
+  ],
+  [
+    370,
+    47,
+    'Off the page',
+    'Deathstroke reads a fight from the slightest shift in someone’s stance. Gwenpool reads the page they’re on. Where does a mercenary aim between panels?',
+    'https://retcon-punch.com/2017/11/15/gwen-is-armed-with-head-canon-in-the-unbelievable-gwenpool-22/',
+    'Gwenpool steps outside the panels',
+  ],
+  [
+    366,
+    395,
+    'An inside job',
+    'Jessica Drew turned on Hydra. Stephanie Brown put on a mask to foil her father’s crimes. Can Gotham’s Spoiler get the drop on a trained spy?',
+    'https://nerdist.com/article/spider-woman-comic-book-history-jessica-drew/',
+    'Jessica’s years with Hydra',
+  ],
+  [
+    362,
+    398,
+    'A second opinion',
+    'James Bradley carries hypodermic guns. Surgeon Tommy Elliot favors twin pistols. In a duel between doctors, who spots the first opening?',
+    'https://www.dc.com/characters/hush',
+    'Tommy Elliot’s surgical career',
+  ],
+  [
+    372,
+    399,
+    'High noon in the 31st century',
+    'Yondu guards the galaxy with a bow. Jonah Hex hunted bounties in the Old West. Can the quickest draw beat an arrow that turns on a whistle?',
+    'https://www.dc.com/blog/2026-10-08/gunning-for-trouble-five-things-you-didn-t-know-about-jonah-hex',
+    'The fastest gun in the Old West',
+  ],
+  [
+    373,
+    400,
+    'A sudden thaw',
+    'Alex Summers turns cosmic energy into searing plasma. Tora Olafsdotter raises walls of ice. Who gets the advantage when the first wall turns to steam?',
+    'https://comicbook.com/comics/news/x-men-cyclops-family-ranked-power-scott-summers-jean-grey/',
+    'How Havok generates plasma',
+  ],
+  [
+    371,
+    392,
+    'A footstep ahead',
+    'Heimdall stands watch over the Bifrost. Jay Garrick was the first Flash to patrol Keystone City. Can the keenest ears in Asgard catch a speedster?',
+    'https://www.dc.com/characters/jay-garrick',
+    'Jay Garrick’s first run',
+  ],
+  [
+    369,
+    334,
+    'A dog and a squirrel',
+    'Doreen Green once talked Galactus out of eating Earth. Krypto can hear a call for help from miles away. Can Squirrel Girl talk a Superdog out of a fight?',
+    'https://comicbook.com/comics/news/the-best-avengers-recruit-of-the-last-20-years-puts-the-mcus-og-heroes-to-shame/',
+    'How Doreen handled Galactus',
+  ],
+  [
+    364,
+    345,
+    'A quick study',
+    'David Alleyne absorbs skills from people nearby. Tim Drake deduced Batman’s identity as a kid. Can Red Robin spot his own training in an opponent’s moves?',
+    'https://comicbook.com/comics/news/young-avengers-members-ranked-power-marvel-comics/',
+    'How Prodigy learns new skills',
+  ],
+  [
+    367,
+    394,
+    'A split second of warning',
+    'Cindy Moon senses danger before it lands. Bart Allen grew up racing through a virtual world. Can Silk get a web into the path of Impulse?',
+    'https://comicbook.com/comics/news/cindy-moon-silk-most-underrated-spider-hero-spider-man-marvel-comics/',
+    'Cindy Moon’s spider-sense',
+  ],
+  [
+    368,
+    23,
+    'Nine lives and a lucky streak',
+    'Domino takes jobs with impossible odds. Catwoman slips through impossible security. Can a master thief steal the edge from a mutant who bends luck?',
+    'https://share.marvel.com/comics/discover/934/domino',
+    'Domino’s mercenary career',
+  ],
+  [
+    374,
+    175,
+    'Two ways into darkness',
+    'Cloak opens a door to the Darkforce Dimension. The Shade turns shadows into solid objects. If both step into the dark, who can close the way out?',
+    'https://www.dc.com/blog/2016/11/15/the-flash-who-is-shade',
+    'Richard Swift’s shadow powers',
   ],
   [
     307,
@@ -554,6 +722,11 @@ export const counterparts = records.map(([left, right, topic, text, url, source,
   kind: influence ? 'inspiration' : 'parallel',
 }))
 const recentPairs = counterparts.filter(({ a, b }) => arrivals.has(a.id) || arrivals.has(b.id))
+const pairKeywords = new Map(counterparts.map((pair) => {
+  const { a, b, topic, text } = pair
+  const names = [a, b].flatMap((c) => [c.name, c.identity, c.version, ...c.abilities, ...(c.aliases || [])])
+  return [pair, searchKeys([...names, topic, text, a.name + ' vs ' + b.name, b.name + ' vs ' + a.name])]
+}))
 export const pairKinds = {
   all: 'All connections',
   recent: 'New matchups',
@@ -611,15 +784,9 @@ function pairCard(p, scene, index) {
 export function findPairs(q) {
   const term = clean(q.search)
   const pairs = q.kind === 'recent' ? recentPairs : counterparts
-  return pairs.filter(({ a, b, kind, text, topic }) => {
-    if (q.kind !== 'recent' && q.kind !== 'all' && q.kind !== kind) return false
-    const names = [a, b].flatMap((c) => [c.name, c.identity, c.version, ...c.abilities, ...(c.aliases || [])])
-    return (
-      !term ||
-      clean([...names, topic, text].join(' ')).includes(term) ||
-      clean(a.name + ' vs ' + b.name).includes(term) ||
-      clean(b.name + ' vs ' + a.name).includes(term)
-    )
+  return pairs.filter((pair) => {
+    if (q.kind !== 'recent' && q.kind !== 'all' && q.kind !== pair.kind) return false
+    return !term || pairKeywords.get(pair).some((key) => key.startsWith(term))
   })
 }
 export function fillPairs(root, q, scene) {

@@ -12,10 +12,10 @@ const leaders = {
   DC: [87, 13, 59, 79, 230, 193, 19],
 }
 const publishers = Object.keys(leaders)
-const places = Array.from({ length: 175 }, (_, i) => i + 1)
+const places = Array.from({ length: 200 }, (_, i) => i + 1)
 const scene = { arena: 'ocean', prep: 'year' }
 
-test('all 2,450 ability places are distinct within a chart and independent of the arena and prep', () => {
+test('all 2,800 ability places are distinct within a chart and independent of the arena and prep', () => {
   assert.deepEqual(Object.keys(abilityCriteria), axes)
   let count = 0
   for (const p of publishers) {
@@ -37,8 +37,8 @@ test('all 2,450 ability places are distinct within a chart and independent of th
       count += rows.length
     }
   }
-  assert.equal(count, 2450)
-  assert.equal(lookup.get(292).abilityRanks[5], 40)
+  assert.equal(count, 2800)
+  assert.equal(lookup.get(292).abilityRanks[5], 59)
   assert.ok(lookup.get(292).stats[5] < lookup.get(60).stats[5])
   assert.ok(lookup.get(13).abilityRanks[1] < lookup.get(330).abilityRanks[1])
   assert.ok(lookup.get(19).abilityRanks[6] < lookup.get(13).abilityRanks[6])
@@ -102,7 +102,7 @@ test('the seven columns and CSV use the same original places for every sort and 
       const order = 'stat-' + i
       const full = rankings(publisher, order)
       const csv = rankCSV(full).trimEnd().split('\r\n')
-      assert.equal(csv.length, 176)
+      assert.equal(csv.length, 201)
       assert.ok(csv[0].endsWith(axes.map((s) => '"' + s + '"').join(',')))
       for (const [k, { c }] of full.entries()) {
         assert.ok(csv[k + 1].startsWith('"' + c.name + '",'))

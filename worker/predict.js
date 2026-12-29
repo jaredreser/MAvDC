@@ -4,6 +4,41 @@ import { tactics } from './tactics.js'
 
 const has = (c, tag) => c.tags.includes(tag)
 const plans = { none: 0, week: 0.68, year: 1 }
+// Each idea uses the entrant's own tools. These explanations share the
+// standard planning bonus with other inventors, with no extra points for fame.
+const preparation = {
+  351: 'The Maker can prototype several devices and keep the one that best exploits a gap in his opponent’s defenses.',
+  352: 'Supremor can compare the opening move with generations of Kree battle plans and rehearse several replies at once.',
+  353: 'Lunella can test her gadgets against a model of the first attack and hide the best one inside a decoy.',
+  354: 'Valeria can calculate which part of her shield will take the first hit and concentrate the belt’s power there.',
+  355: 'Wyndham can study the likely attack and adjust the way his armor repairs the damage.',
+  356: 'The Grandmaster can study which risks his opponent accepts and offer a tempting way into a trap.',
+  357: 'Hank can test how small he needs to get to escape the first attack and where to regain his full size.',
+  358: 'The Stranger can design a containment field for a specimen with the abilities he expects to face.',
+  359: 'The Mad Thinker can time a second trap for the instant his opponent escapes the first one.',
+  360: 'Nathaniel can check records from alternate histories for versions of this encounter that went badly.',
+  361: 'Wittman can tune a set of gravity discs to pull in different directions when they attach.',
+  362: 'Bradley can calibrate his enhanced eyes to pick out a small movement that gives away an attack.',
+  363: 'Sage can run several approaches in parallel and memorize the first clue that tells her which to use.',
+  364: 'David can search his store of borrowed skills for a technique his opponent rarely encounters.',
+  365: 'Alyssa can calculate the stresses on a restraint and reinforce the point most likely to break.',
+  376: 'Querl can tune his belt to the first burst he expects and leave power in reserve for a second hit.',
+  377: 'Krona can study a past encounter through his instruments to find the instant an opponent drops their guard.',
+  378: 'Ganthet can plan a sequence of barriers that guides an attacker into a narrowing space.',
+  379: 'Vril can study which targets his rival protects first and disguise his real objective until the last moment.',
+  380: 'Veidt can study past decisions and plant a false lead where his rival is most likely to look.',
+  381: 'Alexander can work out where a dimensional gate will intercept the most likely line of attack.',
+  382: 'Sivana can test the range and spread of his ray weapons against a moving target.',
+  383: 'Ray can calculate exactly when to restore his weight during a miniature approach.',
+  384: 'Ivo can use his work on Amazo’s sensors to build an early warning for the attack he expects.',
+  385: 'Morrow can look ahead for the right invention and work out how to build it with parts available today.',
+  386: 'Rip can consult the historical record for a tactic that worked against a similar opponent.',
+  387: 'Magnus can build a metal restraint around a responsometer that adjusts its grip as a captive moves.',
+  388: 'Caulder can use his experience with artificial bodies to design a brace that locks down a moving joint.',
+  389: 'DeVoe can conceal the Thinking Cap beneath a decoy shell to protect it from the first attempt to disarm him.',
+  390: 'Ted can map a flight path for the Bug that keeps a pickup cable within reach if his first attack fails.',
+  391: 'Hiro can hide the controls for a second machine inside a toy his rival will think is broken.',
+}
 // Directed interactions let A beat B and B beat C without assuming A beats C.
 // Each modifier is in the same log-strength units as the fitted base.
 function factors(c, opp, { arena, prep }) {
@@ -55,7 +90,7 @@ function factors(c, opp, { arena, prep }) {
     )
   if (other('fireRisk') && (own('fire') || (time && own('tactician'))))
     add(0.82, who + ' can use fire to break ' + them + '’s concentration before an attack takes hold.')
-  let prepDetail
+  let prepDetail = preparation[c.id]
   if (other('symbiote')) {
     if (own('sonic')) add(1.18, who + ' can use a sustained sonic attack to separate the symbiote from its host.')
     else if (own('fire')) add(0.95, who + ' can force the symbiote to pull back from its host with intense heat.')
@@ -173,7 +208,37 @@ function factors(c, opp, { arena, prep }) {
     add(2.3, 'Metallo can open his chest plate and expose ' + them + ' to green Kryptonite at close range.')
   if (c.id === 314 && other('brawler') && !other('radar') && !other('mind') && !other('cosmic'))
     add(0.33, 'A charge at a projected target buys Mysterio time to lead his pursuer into a trap.')
+  // Changing size can defeat a suit or a grapple. It gives much less
+  // protection from a room-wide attack or an opponent who can also shrink.
+  if (c.id === 383 && other('tech') && !other('cosmic') && ![263, 264, 357, 231].includes(opp.id))
+    add(0.48, 'Ray can slip inside a housing and pull a contact loose at full weight before the casing opens.')
+  if (c.id === 357 && other('brawler') && !other('fast') && !other('energy'))
+    add(0.36, 'Hank can shrink out of a hold and regain his size behind an opponent who is still reaching for him.')
+  if (c.id === 364 && other('fighter') && !other('machine') && !other('mind') && opp.stats[4] > c.stats[4])
+    add(0.42, 'At close range David can borrow the technique behind a move, though he still has to supply the muscle.')
+  if (c.id === 367 && other('sneak'))
+    add(0.44, 'Cindy’s Silk-Sense gives her a chance to dodge an ambush without seeing her attacker.')
+  if (c.id === 362 && other('sneak'))
+    add(0.36, 'Bradley can scan beyond visible light for a target trying to disappear into the shadows.')
+  if (c.id === 368 && other('weapon') && !other('cosmic'))
+    add(0.36, 'A grip that slips or a shot that glances off a buckle can turn a clean hit into a near miss for Domino.')
+  if (c.id === 355 && other('machine'))
+    add(-0.45, 'Wyndham cannot redirect a machine’s evolution the way he can change living tissue.')
+  if (c.id === 397 && other('machine'))
+    add(-0.58, 'Tetch’s control circuits need a brain that responds to his signals.')
   situational = time > 0
+  if (time && c.id === 351 && !other('warp') && !other('cosmic'))
+    add(0.82 * time, prepDetail)
+  if (time && c.id === 353 && other('tech')) {
+    prepDetail = 'With time to study how the equipment works, Lunella can build a decoy that sends back a false signal.'
+    add(0.69 * time, prepDetail)
+  }
+  if (time && c.id === 376 && (other('tech') || other('energy')))
+    add(0.71 * time, prepDetail)
+  if (time && c.id === 380 && !other('cosmic') && !other('warp'))
+    add(0.93 * time, prepDetail)
+  if (time && c.id === 359 && !other('warp') && opp.id !== 368)
+    add(0.67 * time, prepDetail)
   if (time && c.id === 316 && !other('cosmic') && !other('warp'))
     add(0.78 * time, 'Sterns can program his Humanoid to cut off the escape route his opponent is most likely to take.')
   if (time && c.id === 335 && !other('cosmic') && !other('machine') && !other('warp'))
@@ -197,7 +262,7 @@ function factors(c, opp, { arena, prep }) {
   } else if (time && own('tech')) {
     add(
       0.51 * time,
-      'Preparation gives ' + who + ' a chance to adapt existing technology to this particular opponent.'
+      prepDetail || 'Preparation gives ' + who + ' a chance to adapt existing technology to this particular opponent.'
     )
   }
   if (time && own('adapt') && (own('tech') || own('machine')))
@@ -258,6 +323,8 @@ function factors(c, opp, { arena, prep }) {
     if (c.id === 319) add(-0.76, 'Seawater clumps Sandman’s grains together and slows his changes of shape.')
     if (c.id === 341) add(-1.25, 'The deep seabed puts the stone Terra needs for flight and cover out of reach.')
     if (c.id === 339) add(-0.91, 'A plunge into salt water risks shorting out Livewire’s electrical form.')
+    if (c.id === 400)
+      add(0.65, 'Tora can freeze the surface under her feet and raise fresh cover from the water around her.')
     if (own('storm'))
       add(0.48, who + ' can turn strong winds over the ocean into a weapon in the skies and on the surface.')
     if (
@@ -266,6 +333,7 @@ function factors(c, opp, { arena, prep }) {
       !own('portals') &&
       !own('warp') &&
       !own('cosmic') &&
+      c.id !== 400 &&
       !own('speedster')
     )
       add(-0.55, who + ' loses solid footing in open water.')
@@ -273,12 +341,14 @@ function factors(c, opp, { arena, prep }) {
   if (arena === 'city') {
     if (c.id === 266) add(0.39, 'Kurt can use a rooftop as a new launch point between short jumps.')
     if (c.id === 276) add(0.34, 'A city gives Rocket spare parts for a field repair or a second weapon.')
+    if (c.id === 366) add(0.49, 'Jessica can climb a sheer wall and glide off the roof to strike from above.')
+    if (c.id === 395) add(0.33, 'Stephanie can anchor a grappling line above street level and lift herself out of reach.')
     if (own('sneak')) add(0.4, who + ' can use alleys and rooftops to hide the angle of the next attack.')
     if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')
     if ([317, 339].includes(c.id))
       add(0.68, who + ' can draw a fresh charge directly from the city’s power grid.')
-    if ([12, 201, 221, 307, 323].includes(c.id))
+    if ([12, 201, 221, 307, 323, 367].includes(c.id))
       add(0.73, 'Buildings give ' + who + ' anchors to redirect a swing and attack from unexpected angles.')
   }
   return notes

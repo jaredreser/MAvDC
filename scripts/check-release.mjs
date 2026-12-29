@@ -5,7 +5,9 @@ import { readFile } from 'node:fs/promises'
 import app from '../dist/server/index.js'
 import { entries, typeOf } from './assets.mjs'
 import { openDatabase } from './sqlite.mjs'
-import { roster, portrait } from '../public/characters.js'
+import { forecast } from '../worker/predict.js'
+import { arrivals } from '../public/arrivals.js'
+import { lookup, roster, portrait } from '../public/characters.js'
 
 const url = 'https://app.example'
 const DB = openDatabase()
@@ -62,7 +64,7 @@ for (const path of [
   '/private/master.json',
   '/master.csv',
   '/faces/0.avif',
-  '/faces/351.avif',
+  '/faces/401.avif',
   '/faces/001.avif',
   '/faces/constructor.avif',
   '/faces/1.js',
@@ -142,6 +144,7 @@ for (const [a, b] of [
   [324, 288],
   [328, 350],
   [225, 201],
+  ...Array.from(arrivals, ([id, { rival }]) => [id, rival]).filter(([id, rival]) => id < rival || arrivals.get(rival)?.rival !== id),
 ]) {
   assert.deepEqual(await guestBallot(left, undefined, a, b), { voted: false })
   const receipt = await guestBallot(left, a, a, b)
@@ -149,6 +152,10 @@ for (const [a, b] of [
   assert.deepEqual(receipt.others, { [a]: 0, [b]: 0 })
   assert.ok([a, b].includes(receipt.ai.winner))
   assert.ok(receipt.ai.reason && receipt.ai.counter)
+  if (lookup.has(a)) {
+    const source = forecast(lookup.get(a), lookup.get(b), { arena: 'city', prep: 'week' })
+    assert.deepEqual(receipt.ai, source, 'Packaged forecast diverged for ' + a + ' and ' + b)
+  }
   assert.deepEqual(await guestBallot(right, undefined, b, a), { voted: false })
   const opposite = await guestBallot(right, b, b, a)
   assert.deepEqual(opposite.ai, receipt.ai)

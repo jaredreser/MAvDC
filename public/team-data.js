@@ -46,7 +46,7 @@ export const teamData = [
     publisher: 'Marvel',
     palette: ['#A30928', '#FFFFFF', '#1647AC'],
     era: 'Avengers World · 2012–13',
-    faces: [14, 26, 2, 40, 190, 32, 8, 203, 206, 212, 218, 12, 22, 18],
+    faces: [14, 26, 2, 40, 190, 32, 8, 203, 206, 212, 218, 12, 22, 18, 366],
     stats: [10, 9, 9, 10, 9, 10],
     terrain: {
       neutral: 0,
@@ -544,7 +544,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#9F1131', '#FFF1A1', '#0155AB'],
     era: 'Princes of Darkness · 2003',
-    faces: [139, 233, 39],
+    faces: [139, 233, 39, 392, 393],
     stats: [9, 8, 10, 9, 8, 9],
     terrain: {
       neutral: 0,
@@ -776,7 +776,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#153799', '#fffbd4', '#ef2027'],
     era: 'The Great Darkness Saga · 1982',
-    faces: [],
+    faces: [376],
     stats: [9, 8, 10, 10, 9, 10],
     terrain: {
       neutral: 0,
@@ -1161,7 +1161,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#c33b12', '#ffffff', '#ffd32b'],
     era: 'The Painting That Ate Paris · 1989–90',
-    faces: [],
+    faces: [388],
     stats: [6, 7, 9, 5, 7, 8],
     terrain: {
       neutral: 0,
@@ -1237,7 +1237,7 @@ export const teamData = [
     publisher: 'DC',
     palette: ['#240e60', '#ffdd50', '#a74dec'],
     era: 'The end of the Justice/Doom War · 2020–21',
-    faces: [57, 67, 97],
+    faces: [57, 67, 97, 378],
     stats: [10, 10, 10, 8, 9, 10],
     terrain: {
       neutral: 0,

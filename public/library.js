@@ -12,6 +12,7 @@ import {
   inks,
   nameplate,
   clean,
+  searchKeys,
   searchBar,
   noMatches,
   matchURL,
@@ -33,7 +34,7 @@ import {
   syncRules,
 } from './charts.js'
 import { related } from './counterparts.js'
-import { arrivals, previousArrivals } from './arrivals.js'
+import { arrivals, priorArrivals, previousArrivals } from './arrivals.js'
 import { abilityTable, rankLink, popularityLink, syncAbilityView } from './ability-views.js'
 import { popularityRank } from './popularity.js'
 
@@ -43,12 +44,10 @@ const founders = [1, 11, 3, 330, 346, 15, 37]
 const searchIndex = new Map(
   roster.map((c) => [
     c.id,
-    clean(
-      [
-        c.name, c.identity, c.version, ...(c.aliases || []), ...c.abilities,
-        founders.includes(c.id) ? 'Justice League founders JLA' : '',
-      ].join(' ')
-    ),
+    searchKeys([
+      c.name, c.identity, c.version, ...(c.aliases || []), ...c.abilities,
+      founders.includes(c.id) ? 'Justice League founders JLA' : '',
+    ]),
   ])
 )
 const publishers = { all: 'All publishers', DC: 'DC', Marvel: 'Marvel' }
@@ -62,13 +61,22 @@ const roles = {
 export const editions = {
   all: 'Full roster',
   recent: 'New arrivals',
-  previous: 'Previous 50',
+  minds: 'Great minds',
+  prior: 'Previous 44',
+  previous: 'Fantastic Four collection',
   original: 'Original 36',
   founders: 'Justice League founders',
 }
 const fromIds = (ids) => Array.from(ids, (id) => lookup.get(id))
+// A reading list in alphabetical order. Intelligence ranks stay publisher-specific.
+const minds = fromIds([
+  351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365,
+  376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390,
+]).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
 const shelves = new Map([
   ['recent', fromIds(arrivals.keys())],
+  ['minds', minds],
+  ['prior', fromIds(priorArrivals.keys())],
   ['previous', fromIds(previousArrivals.keys())],
   ['founders', fromIds(founders)],
 ])
@@ -81,8 +89,9 @@ function browseOrder() {
   const rest = roster.filter((c) => !featuredIds.includes(c.id))
   const early = rest.filter((c) => c.id <= 200)
   // Interleave editions in a stable order after the headliners.
-  const middle = rest.filter((c) => c.id > 200 && !arrivals.has(c.id) && !previousArrivals.has(c.id))
-  const groups = [shelves.get('recent'), shelves.get('previous'), middle]
+  const groups = ['recent', 'prior', 'previous'].map((key) => shelves.get(key))
+  const collected = new Set(groups.flat())
+  groups.push(rest.filter((c) => c.id > 200 && !collected.has(c)))
   const expansion = groups
     .flatMap((group) => group.map((c, i) => ({ c, position: i / group.length })))
     .sort((a, b) => a.position - b.position)
@@ -102,14 +111,17 @@ export function filters(publisher = 'all') {
 }
 export function filterRoster(query, skip = []) {
   const find = clean(query.search)
-  return (shelves.get(query.edition) || catalog).filter(
+  const matches = (shelves.get(query.edition) || catalog).filter(
     (c) =>
       !skip.includes(c.id) &&
       (query.publisher === 'all' || query.publisher === c.publisher) &&
       (query.role === 'all' || query.role === c.role) &&
       (!(query.original || query.edition === 'original') || c.original) &&
-      (!find || searchIndex.get(c.id).includes(find))
+      (!find || searchIndex.get(c.id).some((key) => key.startsWith(find)))
   )
+  if (!find) return matches
+  const priority = (c) => clean(c.name) === find ? 0 : clean(c.identity) === find ? 1 : 2
+  return matches.sort((a, b) => priority(a) - priority(b))
 }
 const byName = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true })
 
@@ -165,7 +177,9 @@ function shelfNote(edition, scene) {
   if (scene.prep !== 'none') next.set('prep', scene.prep)
   const lead = {
     recent: arrivals.size + ' new arrivals. Pick a portrait to see powers and a suggested fight.',
-    previous: 'The previous 50 arrivals, starting with the Fantastic Four.',
+    minds: 'Meet 30 inventors and strategists, A–Z. Tap the rank beside Intelligence on a profile to see the full chart.',
+    prior: '44 familiar faces and new rivals, from Spider-Gwen to Firefly.',
+    previous: '50 profiles, starting with the four founding members of the Fantastic Four.',
     founders: 'The seven founding members of the original Justice League of America.',
     original: 'The 36 characters on the list that started Versus Lab.',
   }[edition] || 'Explore all ' + roster.length + ' profiles.'
@@ -283,7 +297,7 @@ export function fillBrowser(el, f, { choosing = false, ranking = false, skip = [
 }
 
 function connections(c, scene) {
-  const suggestion = arrivals.get(c.id) || previousArrivals.get(c.id)
+  const suggestion = arrivals.get(c.id) || priorArrivals.get(c.id) || previousArrivals.get(c.id)
   const rival = suggestion && lookup.get(suggestion.rival)
   const options = related(c).filter((m) => m !== rival)
   const suggested = rival ? `<div class="connections suggested">
