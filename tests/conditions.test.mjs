@@ -1,0 +1,251 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { lookup } from '../public/characters.js'
+import { indexedIds } from '../public/mind-links.js'
+import { entries, topics } from '../public/mind-conditions.js'
+import { conditionRows } from '../public/condition-view.js'
+import {
+  conditionsCSV,
+  psychologyPage,
+  psychologyURL,
+  readMinds,
+  searchConditions,
+} from '../public/psychology.js'
+
+const state = (options) => readMinds(new URLSearchParams({ section: 'dsm', ...options }))
+const render = (options) => psychologyPage(state(options))
+const ids = (options) => conditionRows(options).map((p) => p.c.id)
+const pageIds = (html) => [...html.matchAll(/data-character-id="(\d+)"/g)].map((m) => +m[1])
+const bySlug = new Map(topics.map((t) => [t.slug, t]))
+const bases = ['named', 'creator', 'reading']
+function checkSources(refs) {
+  assert.ok(refs.length)
+  assert.equal(new Set(refs.map(([, href]) => href)).size, refs.length)
+  for (const [title, href] of refs) {
+    assert.ok(title.trim())
+    assert.equal(new URL(href).protocol, 'https:')
+    assert.doesNotMatch(href, /[\s<>"]|example\.(org|com)|localhost/)
+  }
+}
+
+test('The index covers 68 different characters, 100 sourced entries and 17 nonempty lists', () => {
+  assert.equal(bySlug.size, 17)
+  assert.equal(bySlug.size, topics.length)
+  assert.equal(entries.length, 100)
+  assert.deepEqual(
+    bases.map((b) => entries.filter((r) => r.basis === b).length),
+    [40, 11, 49]
+  )
+  assert.equal(indexedIds.size, 68)
+  assert.deepEqual(indexedIds, new Set(entries.map((r) => r.id)))
+  assert.equal(new Set(entries.map((r) => r.id + '/' + r.topic)).size, entries.length)
+  assert.equal(topics.filter((t) => t.chapter === 'traits').length, 3)
+  for (const t of topics) {
+    assert.match(t.slug, /^[a-z-]+$/)
+    assert.ok(t.definition && t.chapter && t.name)
+    checkSources(t.refs)
+    assert.ok(entries.some((e) => e.topic === t.slug))
+  }
+  for (const r of entries) {
+    assert.ok(lookup.has(r.id))
+    assert.ok(r.signal?.trim() && r.note?.trim() && r.version?.trim())
+    assert.ok(bases.includes(r.basis))
+    assert.ok(bySlug.has(r.topic))
+    if (bySlug.get(r.topic).chapter === 'traits') assert.equal(r.basis, 'reading')
+    assert.equal('score' in r || 'rank' in r, false)
+    checkSources(r.refs)
+  }
+  assert.equal(ids({ publisher: 'marvel' }).length, 38)
+  assert.equal(ids({ publisher: 'dc' }).length, 30)
+  assert.equal(ids({ topic: 'multiple' }).length, 24)
+  assert.deepEqual(pageIds(render({})), ids({}))
+  assert.equal(new Set(ids({})).size, 68)
+})
+
+test('The character view shows the right portrayals, explanations, sources and no other identity', () => {
+  for (const id of indexedIds) {
+    const c = lookup.get(id)
+    const data = state({ character: c.slug })
+    const html = psychologyPage(data)
+    const rows = entries.filter((r) => r.id === id)
+    assert.equal(data.conditions.person.c, c)
+    assert.equal((html.match(/class="condition-reason"/g) || []).length, rows.length)
+    assert.ok(linksTo(html, 'character=' + c.slug) || psychologyURL(data).endsWith('character=' + c.slug))
+    for (const r of rows) {
+      assert.match(html, new RegExp('class="condition-kind ' + r.basis + '"'))
+      assert.ok(linksTo(html, 'topic=' + r.topic))
+      assert.ok(html.includes(escape(r.note)))
+      for (const [, src] of r.refs) assert.ok(html.includes(escape(src)))
+    }
+    assert.doesNotMatch(html, /\bundefined\b|class="mind-number"|class="mind-ranking"/)
+  }
+  const norman = render({ character: 'green-goblin' })
+  assert.match(norman, /Thunderbolts #113, #128/)
+  assert.match(norman, /Norman Osborn/)
+  assert.match(norman, /remorse/)
+  assert.deepEqual(
+    entries
+      .filter((r) => r.id === 42)
+      .map((r) => r.topic)
+      .sort(),
+    ['antisocial', 'bipolar', 'narcissism', 'psychopathy']
+  )
+  assert.match(render({ character: 'martian-manhunter' }), /John Jones/)
+  assert.doesNotMatch(render({ character: 'martian-manhunter' }), /J’onn J’onzz/)
+  assert.match(render({ character: 'flash' }), /Absolute Flash/)
+  assert.match(render({ character: 'firestorm' }), /Ronnie Raymond/)
+})
+
+function escape(str) {
+  return str.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+function linksTo(html, part) {
+  return [...html.matchAll(/href="([^"]+)"/g)].some((m) => m[1].includes(part))
+}
+
+test('Combining two lists gives a symmetric intersection of unique names with two sources of evidence', () => {
+  for (const { slug: topic } of topics)
+    for (const { slug: also } of topics) {
+      if (topic === also) continue
+      const secondary = new Set(ids({ topic: also }))
+      const common = ids({ topic }).filter((id) => secondary.has(id))
+      assert.deepEqual(ids({ topic, also }), common)
+      const html = render({ topic, also })
+      assert.deepEqual(pageIds(html), common)
+      assert.equal((html.match(/class="condition-reason"/g) || []).length, common.length * 2)
+      assert.equal(html.includes('Reset filters'), !common.length)
+    }
+  assert.deepEqual(ids({ topic: 'psychopathy', also: 'narcissism' }), [42])
+  assert.deepEqual(ids({ topic: 'schizophrenia' }), [66])
+  assert.deepEqual(ids({ topic: 'agoraphobia', also: 'anxiety' }).sort(), [228, 66])
+  assert.ok(!ids({ topic: 'psychopathy', basis: 'named' }).length)
+  assert.match(render({ topic: 'psychopathy' }), /no separate diagnosis of psychopathy/)
+  const picks = bySlug.get('psychopathy').picks
+  assert.deepEqual(
+    picks.map((id) => lookup.get(id).name),
+    ['Carnage', 'Joker', 'Bullseye', 'Sabretooth']
+  )
+  assert.ok(picks.every((id) => ids({ topic: 'psychopathy' }).includes(id)))
+  assert.match(render({ topic: 'psychopathy' }), /Our clearest picks/)
+  assert.doesNotMatch(render({ topic: 'psychopathy', basis: 'named' }), /Our clearest picks/)
+  assert.doesNotMatch(render({ topic: 'psychopathy', also: 'narcissism' }), /Our clearest picks/)
+  assert.match(render({ topic: 'dissociation' }), /never confirmed DID/)
+})
+
+test('Publisher and evidence filters count distinct characters after filtering and preserve share URLs', () => {
+  const scene = { arena: 'city', prep: 'week' }
+  for (const topic of ['', 'multiple', ...bySlug.keys()]) {
+    for (const basis of ['all', ...bases]) {
+      for (const publisher of ['all', 'marvel', 'dc']) {
+        const options = { topic, basis, publisher }
+        const data = state(options)
+        const url = new URL(psychologyURL(data, scene), 'https://test.invalid')
+        assert.equal(url.searchParams.get('prep'), 'week')
+        assert.equal(url.searchParams.get('arena'), 'city')
+        assert.deepEqual(readMinds(url.searchParams), data)
+        const html = psychologyPage(data)
+        const expected = entries.filter(
+          (e) =>
+            (publisher === 'all' || lookup.get(e.id).publisher.toLowerCase() === publisher) &&
+            (basis === 'all' || e.basis === basis) &&
+            (!topic || topic === 'multiple' || e.topic === topic)
+        )
+        const byPerson = Map.groupBy(expected, (e) => e.id)
+        const unique = new Set(
+          [...byPerson].filter(([, r]) => topic !== 'multiple' || r.length > 1).map(([id]) => id)
+        )
+        const displayed = pageIds(html)
+        assert.equal(displayed.length, unique.size)
+        assert.deepEqual(new Set(displayed), unique)
+        assert.deepEqual(displayed, ids(options))
+        assert.equal((html.match(/id="condition-results"/g) || []).length, 1)
+        assert.doesNotMatch(html, /\bundefined\b|\bNaN\b|class="prediction"/)
+      }
+    }
+  }
+  for (const options of [
+    { topic: 'psychopathy', also: 'narcissism', publisher: 'marvel', basis: 'reading' },
+    { character: 'green-goblin' },
+  ]) {
+    const data = state(options)
+    assert.deepEqual(readMinds(new URL(psychologyURL(data, scene), 'https://test.invalid').searchParams), data)
+  }
+})
+
+test('Search works by name, alias, alternate identity and punctuation without changing the underlying list', () => {
+  const lines = conditionRows().map(({ c, rows }) => ({
+    dataset: { characterId: String(c.id), lists: rows.map((r) => r.topic).join(' ') },
+  }))
+  const count = {},
+    empty = {}
+  const root = {
+    querySelectorAll: () => lines,
+    querySelector: (s) => (s === '.condition-empty' ? empty : count),
+  }
+  function query(value) {
+    searchConditions(root, value)
+    const matches = lines.filter((e) => !e.hidden).map((el) => +el.dataset.characterId)
+    assert.equal(!!matches.length, empty.hidden)
+    assert.equal(parseInt(count.textContent), matches.length)
+    return matches
+  }
+  assert.deepEqual(query('nörman osborn'), [42])
+  assert.deepEqual(query('Green Goblin'), [42])
+  assert.deepEqual(query('Bob Reynolds'), [66])
+  assert.deepEqual(query('John Jones'), [37])
+  assert.deepEqual(query('Dare-devil'), [20])
+  assert.deepEqual(query('ASD'), ids({ topic: 'autism' }))
+  assert.deepEqual(query('psychopathy'), ids({ topic: 'psychopathy' }))
+  assert.deepEqual(query('post traumatic stress'), ids({ topic: 'ptsd' }))
+  assert.deepEqual(query('no match here'), [])
+  assert.equal(query('').length, 68)
+})
+
+test('Only recognized routes can affect catalog links and selected filters', () => {
+  for (const value of [
+    '__proto__',
+    'constructor',
+    '"><img src=x onerror=alert(1)>',
+    'javascript:alert(1)',
+    'toString',
+  ]) {
+    const opts = { character: value, topic: value, also: value, basis: value, publisher: value }
+    assert.deepEqual(state(opts), state({}))
+    assert.equal(psychologyURL(state(opts)), '/?view=psychology&section=dsm')
+    assert.equal(render(opts), render({}))
+  }
+  assert.equal(state({ topic: 'anxiety', also: 'anxiety' }).conditions.also, '')
+  assert.equal(state({ topic: 'multiple', also: 'ptsd' }).conditions.also, '')
+  assert.equal(state({ also: 'autism' }).conditions.also, '')
+})
+
+test('CSV has one row per distinct character and list, with the source and attribution intact', () => {
+  const lines = conditionsCSV().trim().split('\r\n')
+  assert.equal(lines.length, entries.length + 1)
+  assert.ok(lines.shift().includes('"Basis"'))
+  for (const p of conditionRows())
+    for (const row of p.rows) {
+      const line = lines.shift()
+      assert.ok(line.startsWith('"' + p.name + '","' + p.identity + '","' + p.c.publisher + '",'))
+      assert.ok(line.includes(row.note.replaceAll('"', '""')))
+      for (const [, src] of row.refs) assert.ok(line.includes(src))
+      assert.doesNotMatch(line, /(?:^|,)"[=+@-]/)
+    }
+})
+
+test('Menu bars always show the publisher split for the filtered list, including empty lists', () => {
+  for (const publisher of ['all', 'marvel', 'dc'])
+    for (const basis of ['all', ...bases]) {
+      const page = render({ publisher, basis })
+      const labels = [...page.matchAll(/title="(\d+) Marvel · (\d+) DC" aria-label="([^"]+), (\d+) total/g)]
+      assert.equal(labels.length, topics.length)
+      for (const [i, [, m, d, name, total]] of labels.entries()) {
+        const { name: expected, slug: topic } = topics[i]
+        const subset = conditionRows({ publisher, basis, topic })
+        assert.equal(name, escape(expected))
+        assert.equal(+total, subset.length)
+        assert.equal(+m, subset.filter((p) => p.c.publisher === 'Marvel').length)
+        assert.equal(+d, subset.filter((p) => p.c.publisher === 'DC').length)
+      }
+    }
+})

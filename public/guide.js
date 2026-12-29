@@ -66,9 +66,9 @@ export function guide() {
       </button>
       <div class="guide-notes">
         <details><summary>Minds of the Multiverse</summary>
-          <p>What finally got Doctor Doom to admit Reed Richards could have done a better job? In <b>Psychology</b> we look at the choices 25 characters made in the comics. Tap <b>Our take</b> to see where we stand. Use <b>Compare with</b> inside a profile to read two stories together.</p>
+          <p>What finally got Doctor Doom to admit Reed Richards could have done a better job? Open <b>Psychology</b> to read his profile or any of the other 24. Use <b>Compare with</b> to put two profiles side by side.</p>
           <p>Under <b>Intelligence ranks</b> you’ll find our top 25 for each of twelve skills. We picked from both publishers, so the numbers stay the same when you filter. These lists don’t affect the ability charts or fight predictions.</p>
-          <p>Under <b>DSM stories</b> you’ll find what the characters and their writers have said about mental health, with links to the comics and interviews.</p></details>
+          <p>In <b>DSM &amp; traits</b>, choose a list or look up a character. Try Green Goblin to see why the same person can appear on several lists. Choose a second list under <b>Also listed under</b> to see who appears on both. Tap <b>Why &amp; sources</b> for the comic, the writer’s comments or our reasoning.</p></details>
         <details><summary>Random fights and themes</summary>
           <p>Tap the red die for two new opponents. If you’re watching a team battle, you’ll get two new teams. <b>Matchups</b> takes you home to a random fight. The Versus Lab logo does the same thing and changes the artwork each time.</p></details>
         <details><summary>Power rankings</summary>

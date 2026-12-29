@@ -37,7 +37,7 @@ import { related } from './counterparts.js'
 import { arrivals, priorArrivals, previousArrivals } from './arrivals.js'
 import { abilityTable, rankLink, popularityLink, syncAbilityView } from './ability-views.js'
 import { popularityRank } from './popularity.js'
-import { mindOrder, mindURL } from './mind-links.js'
+import { indexedIds, mindOrder, mindURL } from './mind-links.js'
 
 // The classic founding seven are a reading list. The team chart covers the
 // 1997 lineup, which has different people behind two of these mantles.
@@ -362,7 +362,10 @@ export function profile(c, scene = baseScene, back, places = '') {
     ${mindOrder.includes(c.id)
       ? `<a class="mind-file-link" data-duel href="${mindURL(scene, { profile: c.slug })}">
          ${sticker('book')}<span>Minds of the Multiverse<small>Read the psychology profile${c.id === 37 ? ' for John Jones in the Absolute universe' : ''}</small></span></a>`
-      : ''}
+      : indexedIds.has(c.id)
+        ? `<a class="mind-file-link" data-duel href="${mindURL(scene, { section: 'dsm', character: c.slug })}">
+           ${sticker('book')}<span>Minds of the Multiverse<small>See conditions, traits and sources</small></span></a>`
+        : ''}
     ${connections(c, scene)}
     <div class="issue">${sticker('book')}<div><span>Suggested reading</span><strong>${c.reading}</strong>
         <a class="source" target="_blank" rel="noopener noreferrer" href="${escapeRef(c.sourceURL)}">${escapeRef(c.sourceTitle)}</a></div></div>

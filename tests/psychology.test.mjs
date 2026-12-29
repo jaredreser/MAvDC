@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { lookup, roster } from '../public/characters.js'
 import { profile } from '../public/library.js'
-import { mindOrder, mindURL } from '../public/mind-links.js'
-import { stories } from '../public/mind-stories.js'
+import { indexedIds, mindOrder, mindURL } from '../public/mind-links.js'
+import { readings } from '../public/mind-references.js'
 import { profiles } from '../public/mind-profiles.js'
 import { disciplines } from '../public/mind-rankings.js'
 import {
@@ -53,7 +53,9 @@ test('Psychology opens a directory with exactly 25 profiles, also linked from th
   assert.equal(page.match(/class="mind-card"/g).length, 25)
   for (const c of roster) {
     const hasProfile = mindOrder.includes(c.id)
-    assert.equal(profile(c).includes('class="mind-file-link"'), hasProfile)
+    assert.equal(profile(c).includes('class="mind-file-link"'), hasProfile || indexedIds.has(c.id))
+    if (indexedIds.has(c.id) && !hasProfile)
+      assert.ok(links(profile(c)).includes(mindURL(undefined, { section: 'dsm', character: c.slug })))
     if (hasProfile) {
       const url = mindURL(undefined, { profile: c.slug })
       assert.ok(links(profile(c)).includes(url))
@@ -77,13 +79,14 @@ test('Each profile tells its own story once and links back to the relevant comic
       assert.ok(text.trim())
       assert.equal(page.split(escape(text)).length, 2)
     }
-    for (const s of stories) {
-      const note = s.cases.find((c) => c.id === p.id)
-      if (!note) continue
-      assert.ok(!page.includes(escape(note.scene)))
+    assert.ok(readings[p.id]?.length)
+    for (const note of readings[p.id]) {
+      source([note.label, note.href])
+      assert.ok(note.version && note.evidence && note.topic)
       assert.ok(links(page).includes(escape(note.href)))
-      assert.ok(page.includes(escape(s.question)))
     }
+    if (p.further) assert.ok(links(page).includes(escape(p.further[1])))
+    assert.equal(page.includes('section=dsm&character='), indexedIds.has(p.id))
     assert.ok(page.includes('class="mind-source"'))
     assert.equal(page.match(/<option value=/g).length, 25)
   }
@@ -93,34 +96,23 @@ test('Each profile tells its own story once and links back to the relevant comic
   assert.match(alternate, /Justice League’s J’onn J’onzz/)
 })
 
-test('Stories identify the version and evidence for every character, separate from our reading', () => {
-  assert.equal(stories.length, 15)
-  assert.equal(new Set(stories.map((s) => s.slug)).size, 15)
-  const subjects = new Set()
-  for (const s of stories) {
-    assert.ok(s.question && s.name && s.take)
-    assert.ok(s.cases.length === 1 || s.cases.length === 2)
-    if (s.source) source(s.source)
-    if (s.section === 'dsm') assert.ok(s.chapter)
-    const data = state({ section: s.section, topic: s.slug })
-    assert.equal(data.story, s)
-    const markup = psychologyPage(data)
-    assert.match(markup, /Our take/)
-    assert.ok(markup.includes(s.take.replaceAll('&', '&amp;')))
-    for (const c of s.cases) {
-      subjects.add(c.id)
-      source([c.reference, c.href])
-      assert.ok(c.version && c.evidence && c.scene)
-      assert.ok(links(markup).includes(mindURL(null, { profile: lookup.get(c.id).slug })))
-    }
-    assert.equal(markup.includes('Read side by side'), s.cases.length === 2)
-    assert.equal(markup.includes('Where the label comes from'), s.section === 'dsm')
-    assert.equal(markup.includes('class="mind-ranking"'), false)
+test('Psychology keeps the profile and intelligence tabs and replaces the stories with lists', () => {
+  for (const options of [
+    {},
+    { section: 'intelligence' },
+    { section: 'dsm' },
+    { section: 'personality' },
+    { section: 'brain' },
+  ]) {
+    const page = rendered(options)
+    assert.doesNotMatch(
+      page,
+      /DSM stories|Our take|Next story|mind-story-actions|mind-feature|mind-case|Brain &amp; senses|>Personality|section=brain|section=personality/
+    )
+    assert.match(page, /DSM &amp; traits/)
   }
-  assert.deepEqual(subjects, new Set(mindOrder))
-  assert.match(rendered({ section: 'personality', topic: 'psychopathy' }), /no standalone DSM-5-TR diagnosis/)
-  assert.match(rendered({ section: 'dsm' }), /Self-description/)
-  assert.match(rendered({ section: 'dsm' }), /Writer confirmed/)
+  assert.equal(state({ section: 'personality', topic: 'psychopathy' }).conditions.topic, 'psychopathy')
+  assert.deepEqual(state({ section: 'brain', topic: 'movement' }), state({}))
 })
 
 test('Share links preserve all 600 ordered profile comparisons and both matchup conditions', () => {
@@ -218,7 +210,7 @@ test('Malformed, unrelated and injected query strings never supply HTML, IDs or 
     assert.deepEqual(data, state({}))
     assert.equal(psychologyURL(data), '/?view=psychology')
     assert.ok(!psychologyPage(data).includes(value))
-    assert.equal(state({ section: 'brain', topic: value }).story.slug, 'movement')
+    assert.equal(state({ section: 'brain', topic: value }).section, 'profiles')
     assert.equal(state({ section: 'intelligence', by: value }).skill.slug, 'fluid')
   }
 })

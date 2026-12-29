@@ -25,8 +25,13 @@ const html = await (await get('/')).text()
 const revision = html.match(/href="\/client\/([0-9a-f]{16})\/app\.js" id="entry"/)?.[1]
 assert.ok(revision, 'The release is missing a versioned entry')
 assert.equal(await (await get('/?view=psychology&section=intelligence&by=deduction')).text(), html)
-for (const name of ['psychology', 'mind-links', 'mind-profiles', 'mind-stories', 'mind-rankings', 'mind-art'])
+assert.equal(await (await get('/?view=psychology&section=dsm&character=green-goblin')).text(), html)
+for (const name of [
+  'psychology', 'mind-links', 'mind-profiles', 'mind-references',
+  'mind-conditions', 'condition-view', 'mind-rankings', 'mind-art',
+])
   assert.equal((await get('/client/' + revision + '/' + name + '.js')).status, 200, name)
+assert.equal((await get('/client/' + revision + '/mind-stories.js')).status, 404)
 const oldScript = await get('/client/stale/ui.js')
 assert.equal(oldScript.status, 409)
 assert.equal(oldScript.headers.get('cache-control'), 'no-store')

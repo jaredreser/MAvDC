@@ -245,6 +245,11 @@ function showPage(scroll = true) {
     pageTitle = mindState.title + ' · Versus Lab'
     document.title = pageTitle
     main.innerHTML = psychology.psychologyPage(mindState, match.scene)
+    const finder = main.querySelector('.condition-tools input')
+    if (finder && history.state?.conditionSearch) {
+      finder.value = history.state.conditionSearch
+      psychology.searchConditions(main, finder.value)
+    }
     const field = main.querySelector('.mind-find input')
     if (field) {
       field.value = mindSearch
@@ -269,7 +274,10 @@ function showPage(scroll = true) {
     fillMain()
   }
   if (scroll) moveTop()
-  if (page === 'psychology' && /^#(mind-directory|intel-title|place-\d+)$/.test(location.hash)) {
+  if (
+    page === 'psychology' &&
+    /^#(mind-directory|intel-title|place-\d+|condition-lists|condition-results)$/.test(location.hash)
+  ) {
     const target = document.getElementById(location.hash.slice(1))
     target?.scrollIntoView?.({ block: target.id.startsWith('place-') ? 'center' : 'start' })
     if (target?.matches('li')) target.querySelector('button')?.focus({ preventScroll: true })
@@ -291,14 +299,17 @@ function navigate(url, keepFocus) {
   const next = new URL(url, location.href)
   if (next.origin !== location.origin) return
   if (next.href !== location.href) {
-    history.replaceState({ y: window.scrollY }, '', location.href)
-    history.pushState(null, '', next)
+    // A name typed in the index stays in this tab, never in a shared URL.
+    const conditionSearch = page === 'psychology' ? main.querySelector('.condition-tools input')?.value : ''
+    const filterChange = keepFocus && document.getElementById(keepFocus)?.closest('.condition-controls')
+    history.replaceState({ y: window.scrollY, conditionSearch }, '', location.href)
+    history.pushState(filterChange && conditionSearch ? { conditionSearch } : null, '', next)
   }
   showPage(!keepFocus)
   if (keepFocus) {
-    const control = document.getElementById(keepFocus === 'next-story' ? 'reading-title' : keepFocus)
+    const control = document.getElementById(keepFocus)
     control?.focus({ preventScroll: true })
-    control?.scrollIntoView?.({ block: keepFocus === 'next-story' ? 'start' : 'nearest' })
+    control?.scrollIntoView?.({ block: 'nearest' })
     if (control?.closest('.mind-disciplines'))
       main.querySelector('.mind-lead')?.scrollIntoView?.({ block: 'nearest' })
   }
@@ -492,6 +503,7 @@ document.addEventListener('input', (event) => {
     mindSearch = target.value
     psychology.searchMinds(main, mindSearch)
   }
+  if (target.closest('.condition-tools .search')) psychology.searchConditions(main, target.value)
   if (target.closest('.filters')) updateFilters(target)
   if (target.closest('.chart-rules') && target.name === 'arena' && hasOption(arenas, target.value)) {
     updateConditions({ ...match.scene, arena: target.value })
@@ -694,6 +706,16 @@ document.addEventListener('click', (event) => {
   if (action.startsWith('quiz-')) return playQuiz(action, target)
   const c = findContender(Number(target.dataset.id))
   switch (action) {
+    case 'condition-csv':
+      downloadCSV(psychology.conditionsCSV(), 'Versus-Lab-Conditions-and-Traits.csv')
+      break
+    case 'condition-clear': {
+      const input = main.querySelector('.condition-tools input')
+      input.value = ''
+      psychology.searchConditions(main, '')
+      input.focus()
+      break
+    }
     case 'mind-csv':
       downloadCSV(psychology.intelligenceCSV(), 'Versus-Lab-Intelligence-Top-25.csv')
       break

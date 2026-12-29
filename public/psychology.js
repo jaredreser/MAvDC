@@ -1,35 +1,32 @@
 import { lookup } from './characters.js'
 import { head, icon, inks, searchBar, variant, clean } from './ui.js'
 import { brain, symbol } from './mind-art.js'
-import { stories } from './mind-stories.js'
+import { esc, readings, ref } from './mind-references.js'
+import { conditionsPage, conditionURL, listCount, readConditions } from './condition-view.js'
 import { profiles } from './mind-profiles.js'
-import { mindOrder, mindURL } from './mind-links.js'
+import { indexedIds, mindOrder, mindURL } from './mind-links.js'
 import { disciplines } from './mind-rankings.js'
+
+export { conditionsCSV, searchConditions } from './condition-view.js'
 
 const sections = {
   profiles: 'Profiles',
   intelligence: 'Intelligence ranks',
-  personality: 'Personality',
-  brain: 'Brain & senses',
-  dsm: 'DSM stories',
+  dsm: 'DSM & traits',
 }
 const imprints = { all: 'All', marvel: 'Marvel', dc: 'DC' }
 const byId = new Map(profiles.map((entry) => [entry.id, entry]))
 const files = mindOrder.map((id) => {
   const c = lookup.get(id)
   const p = byId.get(id)
-  const scenes = stories.filter((s) => s.cases.some((example) => example.id === id))
+  const sources = readings[id]
   const name = p.name || c.name
   const identity = p.identity || c.identity
-  const terms = [name, identity, p.theme, ...p.tags, ...scenes.map((s) => s.name)]
-  return { ...p, c, name, identity, scenes, terms: terms.map(clean) }
+  const terms = [name, identity, p.theme, ...p.tags, ...sources.map((s) => s.topic)]
+  return { ...p, c, name, identity, sources, terms: terms.map(clean) }
 })
 const findFile = (slug) => files.find((p) => p.c.slug === slug)
 const title = 'Minds of the Multiverse'
-const esc = (s) =>
-  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-const ref = ([label, href]) =>
-  `<a class="mind-source" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${icon('link')}${esc(label)}</a>`
 
 // Only catalog objects can flow into the template, even for a pasted link.
 export function readMinds(params) {
@@ -37,25 +34,29 @@ export function readMinds(params) {
   const partner = findFile(params.get('compare'))
   const compare = profile && profile !== partner ? partner : undefined
   const requested = params.get('section')
-  const section = !profile && Object.hasOwn(sections, requested) ? requested : 'profiles'
-  const choices = stories.filter((s) => s.section === section)
-  const story = choices.find((s) => s.slug === params.get('topic')) || choices[0]
+  // Keep old bookmarks for psychopathy working after retiring the story tabs.
+  const oldTraits = requested === 'personality' && params.get('topic') === 'psychopathy'
+  const section = profile
+    ? 'profiles'
+    : oldTraits
+      ? 'dsm'
+      : Object.hasOwn(sections, requested)
+        ? requested
+        : 'profiles'
   const skill = disciplines.find((d) => d.slug === params.get('by')) || disciplines[0]
   const filter = params.get('publisher')?.toLowerCase()
   const publisher = Object.hasOwn(imprints, filter) ? filter : 'all'
+  const conditions = section === 'dsm' ? readConditions(params, publisher) : undefined
   const subject = profile
     ? profile.name + (compare ? ' & ' + compare.name : '')
     : section === 'intelligence'
       ? skill.name + ' · Top 25'
-      : section === 'profiles' && story === choices[0]
-        ? ''
-        : story.name
+      : conditions?.title || ''
   return {
     section,
     profile,
     compare,
-    choices,
-    story,
+    conditions,
     skill,
     publisher,
     title: subject ? subject + ' · ' + title : title,
@@ -63,17 +64,19 @@ export function readMinds(params) {
 }
 
 export function psychologyURL(state, scene) {
-  const { section, profile, compare, story, skill, publisher } = state
+  const { section, profile, compare, conditions, skill, publisher } = state
   if (profile) return mindURL(scene, { profile: profile.c.slug, compare: compare?.c.slug })
+  if (conditions) return conditionURL(scene, conditions)
   const params = section === 'profiles' ? {} : { section }
   if (section === 'intelligence') {
     params.by = skill.slug
     if (publisher !== 'all') params.publisher = publisher
-  } else if (story !== state.choices[0]) params.topic = story.slug
+  }
   return mindURL(scene, params)
 }
 
 function masthead(state, scene) {
+  const totals = { profiles: files.length, intelligence: disciplines.length, dsm: listCount }
   return `<div class="mind-cover">
     <div class="mind-banner">
       <div class="mind-brand">
@@ -89,68 +92,13 @@ function masthead(state, scene) {
       .map(
         ([key, label]) =>
           `<a data-duel href="${mindURL(scene, key === 'profiles' ? {} : { section: key })}"
-        ${state.section === key ? 'aria-current="page"' : ''}>${esc(label)}${key === 'profiles' ? '<b>25</b>' : key === 'intelligence' ? '<b>12</b>' : ''}</a>`
+        ${state.section === key ? 'aria-current="page"' : ''}>${esc(label)}<b>${totals[key]}</b></a>`
       )
       .join('')}
   </div></div>`
 }
 
-const chapterLink = 'https://www.psychiatry.org/psychiatrists/practice/dsm/about-dsm'
 const fileURL = (file, scene) => mindURL(scene, { profile: file.c.slug })
-const storyURL = (story, scene) =>
-  mindURL(scene, { section: story.section === 'profiles' ? '' : story.section, topic: story.slug })
-
-function chapterNote() {
-  return `<div class="mind-note"><h3>Where the label comes from</h3>
-    <p>We use the chapter headings in the <a href="${chapterLink}" rel="noopener noreferrer" target="_blank">DSM-5-TR</a> to group these stories. Sometimes a character talks about a diagnosis in the comic. In other cases the writer only mentions it in an interview. The links under each story tell you where to look.</p>
-    <p>We don’t diagnose the characters or factor mental health conditions into our fight predictions.</p>
-  </div>`
-}
-
-function casePanel(example, scene) {
-  const { id, version, evidence, scene: description, reference, href } = example
-  const file = files.find((p) => p.id === id)
-  return `<article class="mind-case" ${inks(file.c)}>
-    <a class="case-art" data-duel href="${fileURL(file, scene)}" aria-label="Read ${esc(file.name)}’s psychology profile">
-      ${head(file.c, true)}<span>Read profile</span>
-    </a>
-    <div>
-      <p class="mind-kicker">${file.c.publisher} · ${esc(version)}</p>
-      <h3><a data-duel href="${fileURL(file, scene)}">${esc(file.name)}</a></h3>
-      <p>${esc(description)}</p>
-      <span class="mind-credit">${esc(evidence)}</span>
-      ${ref([reference, href])}
-    </div>
-  </article>`
-}
-
-function feature(state, scene) {
-  const { story, choices, section } = state
-  const next = choices[(choices.indexOf(story) + 1) % choices.length]
-  const [first, second] = story.cases.map((item) => lookup.get(item.id))
-  return `<section class="mind-feature" aria-labelledby="reading-title">
-    <div class="mind-topics" role="group" aria-label="Story topics">
-      ${choices
-        .map(
-          (s) => `<a data-duel id="topic-${s.slug}" data-stay href="${storyURL(s, scene)}"
-        ${story === s ? 'aria-current="true"' : ''}>${esc(s.name)}</a>`
-        )
-        .join('')}
-      ${section === 'profiles' ? `<a class="mind-skip" data-duel href="${mindURL(scene)}#mind-directory">Browse all 25</a>` : ''}
-    </div>
-    ${story.chapter ? `<p class="mind-chapter">DSM-5-TR · ${esc(story.chapter)}</p>` : ''}
-    <h2 id="reading-title" tabindex="-1">${esc(story.question)}</h2>
-    <div class="mind-cases">${story.cases.map((item) => casePanel(item, scene)).join('')}</div>
-    <div class="mind-story-actions">
-      <details>
-        <summary>Our take</summary>
-        <div class="mind-reading"><p>${esc(story.take)}</p>${story.source ? ref(story.source) : ''}</div>
-      </details>
-      ${second ? `<a class="mind-text" data-duel href="${mindURL(scene, { profile: first.slug, compare: second.slug })}">Read side by side</a>` : ''}
-      <a class="mind-next" id="next-story" data-stay data-duel href="${storyURL(next, scene)}">Next story</a>
-    </div>
-  </section>`
-}
 
 function directoryCard(file, scene) {
   const { c, name, theme } = file
@@ -160,21 +108,16 @@ function directoryCard(file, scene) {
   </a>`
 }
 
-function directory(state, scene) {
-  const all = state.section === 'profiles'
-  const shelf = all ? files : files.filter((p) => p.scenes.some((s) => s.section === state.section))
+function directory(scene) {
   return `<section class="mind-directory" id="mind-directory" tabindex="-1" aria-labelledby="directory-title">
     <div class="mind-section-head">
-      <h2 id="directory-title">${all ? 'Psychology profiles' : 'Meet the characters'}</h2>
-      ${
-        all
-          ? `<div class="mind-find">${searchBar('Name or trait', 'Search psychology profiles by name or trait')}
-        <span role="status" aria-live="polite" class="mind-count"></span></div>`
-          : `<a class="mind-text" data-duel href="${mindURL(scene)}#mind-directory">All 25 profiles</a>`
-      }
+      <h2 id="directory-title">Psychology profiles</h2>
+      <div class="mind-find">${searchBar('Name or trait', 'Search psychology profiles by name or trait')}
+        <span role="status" aria-live="polite" class="mind-count"></span>
+      </div>
     </div>
-    <div class="mind-grid">${shelf.map((p) => directoryCard(p, scene)).join('')}</div>
-    ${all ? '<div class="mind-empty" hidden><p>No profiles match. Try “trust”, “memory” or “Reed”.</p><button class="mind-text" data-action="mind-clear">Clear search</button></div>' : ''}
+    <div class="mind-grid">${files.map((p) => directoryCard(p, scene)).join('')}</div>
+    <div class="mind-empty" hidden><p>No profiles match. Try “trust”, “memory” or “Reed”.</p><button class="mind-text" data-action="mind-clear">Clear search</button></div>
   </section>`
 }
 
@@ -209,17 +152,18 @@ function mindFileHeader(file) {
 }
 
 function mindFileEvidence(file, scene) {
-  return file.scenes
-    .map((s) => {
-      const note = s.cases.find((example) => example.id === file.id)
-      return `<article class="mind-scene">
-      <span class="mind-credit">${esc(note.evidence)} · ${esc(note.version)}</span>
-      ${ref([note.reference, note.href])}
-      ${file.further ? ref(file.further) : ''}
-      <a class="mind-text" data-duel href="${storyURL(s, scene)}">${esc(s.question)}</a>
-    </article>`
-    })
+  const notes = file.sources
+    .map(
+      ({ version, evidence, label, href }) => `<article class="mind-scene">
+    <span class="mind-credit">${esc(evidence)} · ${esc(version)}</span>
+    ${ref([label, href])}
+  </article>`
+    )
     .join('')
+  const index = indexedIds.has(file.id)
+    ? `<a class="mind-text" data-duel href="${mindURL(scene, { section: 'dsm', character: file.c.slug })}#condition-results">Conditions &amp; traits · ${esc(file.name)}</a>`
+    : ''
+  return notes + (file.further ? ref(file.further) : '') + index
 }
 
 export function intelligencePlaces(id, scene) {
@@ -309,17 +253,6 @@ function intel(state, scene) {
   const leader = lookup.get(skill.rows[0][0])
   const href = (by, imprint) =>
     mindURL(scene, { section: 'intelligence', by, publisher: imprint === 'all' ? '' : imprint })
-  const topic = {
-    fluid: 'reasoning',
-    knowledge: 'reasoning',
-    creativity: 'invention',
-    strategy: 'strategy',
-    social: 'empathy',
-    metacognition: 'pride',
-    memory: 'movement',
-    speed: 'perception',
-  }[skill.slug]
-  const related = stories.find((s) => s.slug === topic)
   return `<section class="mind-intel" aria-labelledby="intel-title">
     <div class="mind-section-head">
       <h2 id="intel-title" tabindex="-1">Twelve kinds of intelligence</h2>
@@ -366,7 +299,6 @@ function intel(state, scene) {
     <ol class="mind-ranking" aria-label="${esc(skill.name)} · ${imprints[publisher]}">${rows.map((row) => rankRow(row, scene)).join('')}</ol>
     <div class="mind-ending">
       <a class="mind-text" data-duel href="${href(skill.slug, publisher)}#intel-title">Choose another skill</a>
-      ${related ? `<a class="mind-text" data-duel href="${storyURL(related, scene)}">${esc(related.question)}</a>` : ''}
     </div>
   </section>`
 }
@@ -377,7 +309,9 @@ export function psychologyPage(state, scene) {
     ? study(state, scene)
     : section === 'intelligence'
       ? intel(state, scene)
-      : feature(state, scene) + directory(state, scene) + (section === 'dsm' ? chapterNote() : '')
+      : section === 'dsm'
+        ? conditionsPage(state.conditions, scene)
+        : directory(scene)
   return `<section class="minds">
     ${masthead(state, scene)}
     <div class="mind-body">${content}</div>
