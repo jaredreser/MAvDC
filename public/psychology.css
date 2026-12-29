@@ -318,7 +318,7 @@
 }
 .mind-case p:not(.mind-kicker),
 .mind-reading,
-.mind-line p:not(.mind-kicker, .mind-subject, .mind-question),
+.mind-line p:not(.mind-kicker, .mind-subject, .mind-lede),
 .mind-notes p,
 .mind-ranking p,
 .mind-note p {
@@ -412,14 +412,11 @@
   margin-top: 1rem;
   color: #8f1834;
 }
-.mind-note,
-.mind-footnote {
+.mind-note {
   margin-top: 1.9rem;
   color: var(--slate);
   max-width: 75ch;
   font-size: 0.94rem;
-}
-.mind-note {
   border-left: 5px solid var(--coral);
   padding-left: 1rem;
 }
@@ -609,10 +606,18 @@
   font-weight: 650;
   color: var(--slate);
 }
-.mind-question {
+.mind-lede {
+  max-width: 46ch;
   font: 700 clamp(1.5rem, 2.2vw, 1.91rem) / 1.12 var(--narrow);
   margin: 1.2rem 0 0.75rem;
   text-wrap: pretty;
+}
+.mind-copy {
+  max-width: 65ch;
+  margin-bottom: 1.1rem;
+}
+.mind-copy p + p {
+  margin-top: 0.84em;
 }
 .mind-tags {
   gap: 0.36rem;

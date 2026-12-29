@@ -32,7 +32,7 @@ This runs the tests, produces a self-contained ES module and validates its publi
 
 ## Minds of the Multiverse
 
-Select **Psychology** in the masthead or open `/?view=psychology`. The directory searches 25 character studies by name, identity, topic and trait. Choose **Read alongside** inside a profile to compare motives, methods, choices under pressure and published evidence. **Share** preserves the current story, comparison or chart.
+Select **Psychology** in the masthead or open `/?view=psychology`. Search 25 profiles by name, identity, topic or trait. Open a profile and use **Compare with** to read two stories side by side. Each profile links to its sources. **Share** preserves the current story, comparison or chart.
 
 | View | Example |
 | --- | --- |

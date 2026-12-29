@@ -122,8 +122,8 @@ export function chartTools(forTeams = false) {
     <summary><span>How we rank</span></summary>
     ${
       forTeams
-        ? `<p><b>Who fights?</b> Each entry covers a team as it operated in a named comic run. We count the force it could deploy on one mission, including members without portraits. No outside help or one-off boosts. A side wins by incapacitation, surrender or removal from the fight.</p>
-        <p><b>Team power.</b> We read the team’s record and grade six abilities from 1 to 10. A 5 is competent, an 8 exceptional, and a 10 among the best in this field. These are Versus Lab judgments. Open a team for its evidence, limitations and issue references.</p>
+        ? `<p><b>Who fights?</b> We picked one run of each comic and included everyone the team could send on a mission together. Nobody gets outside help or a temporary power boost. A team wins if the other side gives up, can’t fight or gets taken out of the arena.</p>
+        <p><b>Team power.</b> We gave each team six grades based on what they’ve done in the comics. A 5 means they can handle the job, an 8 is exceptional and a 10 puts them among the best on the list. Open a team to see which issues we used.</p>
         <table class="weight-table"><caption>How much each ability counts</caption><thead><tr><th scope="col">Ability</th>${Object.values(
           prepTimes
         )
@@ -137,17 +137,18 @@ export function chartTools(forTeams = false) {
                 .join('')}</tr>`
           )
           .join('')}</tbody></table>
-        <p>Multiply each grade by its weight and add the results on a 100-point scale. A 9 in Impact earns 27 of 30 points with no prep. Neutral ground adds zero. A city or open ocean can shift the result by −8 to +4 points depending on cover, mobility and access to resources.</p>
-        <p><b>Match wins.</b> Each team faces all ${teams.length - 1} rivals. Each side gets up to one +${teamBonus} bonus when a tactic exploits a specific weakness, such as magic against physical defenses. Prepared traps require planning time. Equal fight totals go to the higher grade in ${teamTieOrder.map((i) => teamAxes[i].toLowerCase()).join(', then ')}. A win by three points or less is narrow.</p>`
-        : `<p>Each character faces all ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others in the same universe. Match wins counts how often our model picks that character under the selected conditions. A win can be a knockout, surrender or removal from the fight.</p>
-       <p><b>Ability ranks.</b> For each ability we place every character once within their publisher, from #1 to #${roster.filter((c) => c.publisher === 'Marvel').length}. We use the version on the card and its regular equipment. In close calls, repeated feats under pressure carry more weight than a single exceptional showing. These are our editorial judgments. Open the notes on each chart for examples and sources.</p>
-       <p><b>Grades.</b> Many characters can earn the same grade out of 10. Their ranks show the order within that grade. Attribute total adds all seven grades with equal weight, up to 70. The matchup model also considers how opponents counter one another.</p>
-       <p><b>Combine two.</b> Pick one ability in each row. We add the two places, with the lowest sum first. If sums match, we favor the more balanced pair, then use editorial order.</p>
-       <p><b>Popularity.</b> We weigh reader polls, lasting fan interest and reach in films and TV. Each version has its own place. The popularity chart includes sources. A–Z sorts by the name on the card.</p>
-       <p>Editorial order is our assessment of the comic versions shown, with standard gear on neutral ground.</p>`
+        <p>With no prep time, Impact is worth 30 points. A team with 9 out of 10 for Impact gets 27 of them. We do the same for the other five grades and add up the points. Fighting in the city or at sea can cost a team up to 8 points or earn it up to 4 more. Neutral ground leaves the score alone.</p>
+        <p><b>Match wins.</b> Each team faces all ${teams.length - 1} rivals. Both sides can earn a ${teamBonus}-point bonus once per fight. A little magic might get past a team that relies on armor, for instance. Traps only count if there’s time to set them. A win by three points or less is narrow.</p>
+        <p>If the scores tie, we compare ${teamTieOrder.map((i) => teamAxes[i].toLowerCase()).join(', then ')}. The first higher grade wins.</p>`
+        : `<p><b>Match wins.</b> Each character fights the ${roster.filter((c) => c.publisher === 'Marvel').length - 1} others from the same publisher. We count how often the model picks them to win by a knockout, a surrender or getting the other fighter out of the arena.</p>
+       <p><b>Ability ranks.</b> We ranked each character from #1 to #${roster.filter((c) => c.publisher === 'Marvel').length} for each skill. We used the version on the card with their usual gear. In a close call, we went with what we’d seen them do several times over a feat they pulled off once. The notes on each chart explain our picks.</p>
+       <p><b>Grades.</b> Two characters can both have a 10 for strength and still be ranked first and second. Add the seven grades to get a total out of 70. A higher total doesn’t guarantee a win.</p>
+       <p><b>Combine two.</b> Pick two abilities and we’ll add the ranks. The lowest total wins. In a tie, the closer pair of ranks wins. If it’s still even, we use editorial order.</p>
+       <p><b>Popularity.</b> We used reader polls and considered how well fans know each version from comics, movies and TV. The chart links to the polls. Looking for someone by name? Choose A–Z.</p>
+       <p><b>Editorial order</b> is our own ranking for a fight on neutral ground with everyone’s usual gear.</p>`
     }
-    <p>No prep means a surprise encounter. With a week or a year, both sides get advance knowledge and time to plan. Movement is relative to no prep at the same location.</p>
-    <p>${forTeams ? 'Equal totals share a rank.' : 'Only match wins and grade totals can tie.'} Filters keep the original positions. Fan votes stay separate.</p>
+    <p><b>No prep</b> means neither side knows who’s coming. Give them a week or a year and both can study their opponent. “Up” and “down” show the change from a surprise fight in the same place.</p>
+    <p>${forTeams ? 'Equal totals share a rank.' : 'Only match wins and grade totals can tie.'} Filtering keeps the original ranks. Fan votes don’t change them.</p>
   </details>
   ${forTeams ? '' : '<button type="button" class="layout-switch" data-action="rank-layout">All 7 ranks</button>'}
   <button class="text-tool share-chart" data-action="share">${icon('share')} Share rankings</button></div>`

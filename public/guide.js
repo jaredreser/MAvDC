@@ -20,22 +20,22 @@ export function guide() {
     [
       'pick',
       'Pick two',
-      'Tap Change to choose a hero or villain. Open a portrait to see powers and weaknesses.',
+      'Tap either portrait to read about the character. Want someone else? Tap Change.',
     ],
     [
       'scene',
       'Set the scene',
-      'Tap the location below the cards to change the arena or give both sides time to plan.',
+      'Where are they fighting? Tap the location to pick a spot and decide how much warning they get.',
     ],
     [
       'vote',
       'Cast your vote',
-      'Pick a winner. Your first vote counts once per matchup and set of conditions.',
+      'Vote for whoever you think would win. You can vote again if you change the location or prep time.',
     ],
     [
       'compare',
       'See the verdict',
-      'Compare your pick with the other fans and the model. Change the rules for a rematch.',
+      'See how everyone else voted and why the AI picked its winner. Tap either portrait for more about the character.',
     ],
   ]
   return `${guideTop()}
@@ -50,14 +50,14 @@ export function guide() {
       <div class="host">
         <img src="/art/guide/host.avif" alt="The Versus Lab host holding a comic book in her lab">
         <div>
-          <h3>Who makes the call?</h3>
-          <p class="quote">Give Batman a year to plan. Still picking Superman?</p>
+          <h3>What goes into a verdict?</h3>
+          <p class="quote">Give Batman a year to plan. Would you still pick Superman?</p>
           <h4>${sticker('ballot')}Other fans</h4>
-          <p>The fan tally leaves out your own vote. We count one pick per account or guest browser. Flipping the sides keeps the same poll.</p>
+          <p>The percentages show how everyone else voted. We leave your pick out so you can see where you stand. Each account or guest browser gets one vote, even if you switch sides.</p>
           <h4>${sticker('dial')}The AI pick</h4>
-          <p>Our model weighs AI assessments of powers, counters, terrain and prep time. A magnetic attack against metal can matter more than raw strength. Fan votes never change this prediction.</p>
+          <p>Our model starts with the power rankings and adjusts for location, prep time and how the fighters’ powers work against each other. Take Wolverine. An adamantium skeleton usually comes in handy, unless you’re fighting Magneto. The model never sees the votes.</p>
           <h4>${sticker('book')}In the comics</h4>
-          <p>Look for the issue behind a fight. Did someone have help? Was a different person wearing the mask?</p>
+          <p>When two characters have met in print, we’ll often point you to the issue. Check who’s wearing the mask. The Green Lantern who fought Silver Surfer was Kyle Rayner.</p>
         </div>
       </div>
       <button type="button" class="story-teaser" data-action="origin">
@@ -66,24 +66,24 @@ export function guide() {
       </button>
       <div class="guide-notes">
         <details><summary>Minds of the Multiverse</summary>
-          <p>Choose <b>Psychology</b> for 25 profiles. Pick a character, then choose a second to read them side by side. In a story, open <b>Our reading</b> for the editors’ interpretation.</p>
-          <p><b>Intelligence ranks</b> has twelve top 25 lists. Each place compares one skill across the roster. Marvel and DC filters keep those places intact. The specialty lists are independent of the publisher charts and fight predictions.</p>
-          <p>Our DSM stories trace what a particular comic, publisher or writer says. We do not diagnose characters or rate mental health conditions.</p></details>
+          <p>What finally got Doctor Doom to admit Reed Richards could have done a better job? In <b>Psychology</b> we look at the choices 25 characters made in the comics. Tap <b>Our take</b> to see where we stand. Use <b>Compare with</b> inside a profile to read two stories together.</p>
+          <p>Under <b>Intelligence ranks</b> you’ll find our top 25 for each of twelve skills. We picked from both publishers, so the numbers stay the same when you filter. These lists don’t affect the ability charts or fight predictions.</p>
+          <p>Under <b>DSM stories</b> you’ll find what the characters and their writers have said about mental health, with links to the comics and interviews.</p></details>
         <details><summary>Random fights and themes</summary>
-          <p>Tap the Versus Lab logo to draw a new fight and switch between Blueprint, White analytics and Comic city. Tap Matchups to draw a new fight in the same style. The red die draws two more characters, or two teams in a team battle.</p></details>
+          <p>Tap the red die for two new opponents. If you’re watching a team battle, you’ll get two new teams. <b>Matchups</b> takes you home to a random fight. The Versus Lab logo does the same thing and changes the artwork each time.</p></details>
         <details><summary>Power rankings</summary>
-          <p>Choose Marvel ranks or DC ranks. Tap <b>All 7 ranks</b> to compare every ability, then select a column to sort. Each ability has 200 distinct places. Tap a rank on a character’s profile to jump to that place and open the chart notes to see how we chose the leader.</p>
-          <p>Looking for inventors and strategists? In <b>Characters</b>, choose <b>Great minds</b> from the edition menu. Open a profile and try its suggested matchup.</p>
-          <p>Tap <b>Combine two</b> and pick one ability in each row. The lowest sum of the two ranks wins. Try Intelligence and Agility. <b>Popularity</b> shows our picks based on reader polls and audience reach. <b>A–Z</b> lists characters by name.</p>
-          <p>Grades out of 10 add up to a maximum of 70. You can also compare predicted wins with no prep, a week or a year, or choose Editorial order for our overall assessment.</p></details>
+          <p>Choose Marvel or DC. Tap <b>All 7 ranks</b> to see how the 200 characters stack up in each ability. Pick a column to sort by it. If you’re already reading a profile, tap a rank to jump straight to that spot.</p>
+          <p>For inventors and strategists, go to <b>Characters</b> and choose <b>Great minds</b> from the edition menu.</p>
+          <p>Want somebody who’s both smart and agile? Choose <b>Combine two</b>, then Intelligence and Agility. We add the two ranks and put the lowest total first.</p>
+          <p>The seven grades are out of 10, for a total of 70. <b>Match wins</b> counts how many fights we think each character would win. Try changing the prep time to see who moves up.</p></details>
         <details><summary>After you vote</summary>
-          <p>Tap a portrait on the verdict to read the character’s biography and powers. Close the file to return to the same result. Use <b>Change</b> to swap one side of the matchup.</p></details>
+          <p>Tap a portrait to read about a character’s powers. When you close the profile, your verdict will still be there. Tap <b>Change</b> to replace just one fighter.</p></details>
         <details><summary>Team battles</summary>
-          <p>We pick a specific era and assess the whole team. Open a team to see its roster, feats, limits and references. The portraits illustrate selected members. Every team faces every other team under the same conditions.</p></details>
+          <p>The portraits show a few familiar faces. We count everyone the team could send on a mission in that run of the comic. Open a team to see who’s on it and which issues we used.</p></details>
         <details><summary>Name that face</summary>
-          <p>Identify ten portraits. Each question has three real names and one invented name. Share a round to challenge a friend. Your guesses stay in your tab.</p></details>
+          <p>You get ten faces and four names for each. We made up one name in every set. Send a friend the same round and see who gets more right.</p></details>
         <details><summary>Guest voting</summary>
-          <p>A random ID in your browser remembers your ballot. We store a one-way code with your pick. Clearing site data or changing browsers can give you a new ballot.</p></details>
+          <p>Your browser keeps a random ID so we can recognize your vote next time. We save a one-way code with your pick. If you clear your site data or switch browsers, we might not recognize you.</p></details>
       </div>
       <div class="guide-foot">${action('start', 'Pick two', 'cards')}${action('shuffle', 'Surprise me', 'die', 'sky')}</div>
     </div>`
@@ -100,13 +100,13 @@ export function originStory() {
         <div class="pilot-intro">
           <strong>Versus Lab · Issue #1 · 2015</strong>
           <h3>The Blackman-Reser Bridge</h3>
-          <p>We’re Jared Reser and Andrew Blackman. We collected all the data for Versus Lab by watching real fights across the multiverse. How did we get ringside? It started in 2015 with a time machine in Andrew’s backyard. Here’s the story.</p>
+          <p>We’re Jared Reser and Andrew Blackman. Back in 2015 we built a time machine in Andrew’s backyard and collected all the data for Versus Lab by watching real fights across the multiverse. This is how we did it.</p>
           <div class="cover-tools">
             <button type="button" data-action="read-comic" class="small-button">Read the comic</button>
             <button type="button" data-action="read-script" class="text-tool">Read as text</button>
             <a class="text-tool" href="https://raw.githubusercontent.com/jaredreser/MAvDC/main/editions/Versus-Lab-Issue-1.pdf" target="_blank" rel="noopener noreferrer">Print edition (PDF)</a>
           </div>
-          <p>We wanted to call the project <i>Multiversus</i>. Warner Bros. later <a href="https://www.ipo.gov.uk/t-challenge-decision-results/o027125.pdf#page=2" target="_blank" rel="noopener noreferrer">registered the name in the UK</a> in 2022. You know us today as <b>Versus Lab</b>.</p>
+          <p>We were going to call it <i>Multiversus</i>. Warner Bros. <a href="https://www.ipo.gov.uk/t-challenge-decision-results/o027125.pdf#page=2" target="_blank" rel="noopener noreferrer">registered the name in the UK</a> in 2022, so we went with <b>Versus Lab</b>.</p>
         </div>
       </div>
       ${comicBook()}

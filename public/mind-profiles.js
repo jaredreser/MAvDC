@@ -1,307 +1,287 @@
-// Character IDs point to the roster for portraits. These are editorial readings
-// of the particular stories in mind-stories.js, including alternate universes.
+// Each entry follows one story. The ID supplies the portrait and links back to the roster.
 export const profiles = [
   {
     id: 257,
-    theme: 'Curiosity and duty',
-    question: 'What could make Reed leave a room full of answers?',
-    drive:
-      'Reed wants a solution big enough for everyone. A council of his other selves offers him exactly the kind of company he rarely finds at home.',
-    method:
-      'He builds a bridge to other worlds and gets to see the long-term results of choices he has yet to make. Other people have to imagine their futures. Reed gets to interview his.',
-    tension:
-      'His counterparts have paid for their freedom to work with time away from their families. Going home looks like a retreat until you ask who gets left behind when every Reed goes to work.',
+    theme: 'The Council of Reeds',
+    lead: 'Reed finally meets some people who work the same hours he does.',
+    paragraphs: [
+      'The Council of Reeds wants to recruit one more Reed Richards. It’s easy to see the appeal. His counterparts from other universes have already figured out how to kill a Galactus. Reed has a long list of problems he’d like to run by them.',
+      'Then Reed finds out how the others made time for all that work. They left their families. As far as the Council is concerned, Sue, Franklin and Valeria will have to get along without him.',
+      'Sue has probably heard a thousand perfectly good reasons why Reed needs another hour in the lab. For once he gets to see where all those extra hours go. He turns down the offer.',
+    ],
     tags: ['Curiosity', 'Attachment', 'Judgment'],
   },
   {
     id: 351,
-    theme: 'Control over possibility',
-    question: 'Who gets to choose a world’s future?',
-    drive:
-      'The Maker wants a world whose future he can predict. A hero with a will of his own represents an uncertainty that even Reed Richards cannot calculate away.',
-    method:
-      'He looks upstream. Neutralizing an adult Spider-Man might require an army. Intercepting one spider at exactly the right moment takes a sample tube.',
-    tension:
-      'His efficiency depends on treating people as variables. Peter Parker has ambitions and loyalties long before he has powers. Those relationships can change the outcome again.',
+    theme: 'The Maker’s experiment',
+    lead: 'On Earth-6160, Peter Parker goes home from a science exhibit without a scratch.',
+    paragraphs: [
+      'The Maker has gone back to the day Peter was supposed to become Spider-Man. He catches the spider just before it bites Peter and puts it in a tube.',
+      'The Maker is another universe’s Reed Richards, and he wants to decide who gets to be a superhero on this Earth. You’d think he’d at least be curious about Peter. For all the trouble he’s gone to, he never stops to talk to him.',
+    ],
     tags: ['Control', 'Foresight', 'Agency'],
   },
   {
     id: 353,
-    theme: 'Reasoning from scratch',
-    question: 'How do you test someone who keeps surprising the adults?',
-    drive:
-      'Lunella wants the freedom to follow a problem wherever it takes her. Adults often decide what she should be able to do before they see her work.',
-    method:
-      'A puzzle built by Bruce Banner gives her an unusual opportunity. Her solution is quick enough to surprise the person administering the test, and the result is visible to both of them.',
-    tension:
-      'One extraordinary result can turn into a new kind of box. Calling a child the smartest person on Earth leaves very little room for asking for help, making mistakes or changing interests.',
+    theme: 'The Banner Box',
+    lead: 'Amadeus Cho is still explaining the test when Lunella solves it.',
+    paragraphs: [
+      'For a fourth grader who spends a good part of the school day waiting for the rest of the class to catch up, this is quite a treat. Somebody has finally brought her a problem that even the adults can’t solve.',
+      'Bruce Banner designed the puzzle box. He never managed to pass his own test. So now nine-year-old Lunella Lafayette has the answer to a question that’s been giving the Hulk trouble.',
+      'If we could have one more page, we’d have her walk Cho through it. We know how fast she got the answer. We’d love to see what she noticed first.',
+    ],
     tags: ['Curiosity', 'Problem solving', 'Independence'],
   },
   {
     id: 193,
-    theme: 'A mind with an archive',
-    question: 'How much of Metron’s knowledge belongs to the chair?',
-    drive:
-      'For Metron, an unanswered question is a reason to cross the universe. He often takes the position of an observer while other people are deciding how to intervene.',
-    method:
-      'The Mobius Chair extends what he can find out. When Batman sits down in his place, we get a rare chance to watch someone else use the same source of information.',
-    tension:
-      'A bigger archive can answer more questions. It cannot tell its user which question deserves attention first or when the cost of waiting has become too high.',
+    theme: 'The Mobius Chair',
+    lead: 'How smart is Metron without the chair?',
+    paragraphs: [
+      'We get a pretty good idea of what the chair can do when Batman sits in it. Bruce starts with a question he knows the answer to. Who killed his parents? The chair gets Joe Chill right. Then he asks for the Joker’s real name.',
+      'Bruce has had the chair for about a minute and he’s already using it to work on two of his oldest cases. Metron has spent ages taking it to other worlds to see what he can learn there.',
+      'If you took the chair away, you’d still have the man who figured out how to travel from one world to another through a Boom Tube. We’d put him pretty high on the list of inventors for that alone.',
+    ],
     tags: ['Curiosity', 'Knowledge', 'Judgment'],
   },
   {
     id: 26,
-    theme: 'Invention under pressure',
-    question: 'What does Tony build when he cannot wait for a better workshop?',
-    drive:
-      'Tony needs to stay alive and escape captivity. He also has to convince his captors that the work in front of them serves their interests.',
-    method:
-      'Working with Ho Yinsen, he folds life support and escape into one design. Each piece has to earn its place in a suit that can be built with what the two men have.',
-    tension:
-      'The finished armor makes the story look like a triumph of individual genius. Yinsen contributes ideas and buys the time Tony needs to survive. Crediting both changes what we learn from the invention.',
+    theme: 'Building the first Iron Man suit',
+    lead: 'In Tales of Suspense #39, there are two people working on the first Iron Man suit.',
+    paragraphs: [
+      'Tony Stark is a prisoner with shrapnel working its way toward his heart. The one bright spot is the man sharing his cell. Tony read Professor Ho Yinsen’s work back in college.',
+      'Their captor wants a weapon. What the two men actually build is a chest plate to keep Tony alive and a suit of armor to get him out.',
+      'When the guards come, Tony is stuck inside the suit waiting for the batteries to charge. Yinsen goes out to distract them. He doesn’t make it back.',
+    ],
     tags: ['Improvisation', 'Collaboration', 'Risk'],
   },
   {
     id: 11,
-    theme: 'Preparation and trust',
-    question: 'Who keeps the contingency plans safe from Batman?',
-    drive:
-      'Bruce wants a way to protect the world if a member of the Justice League loses control. Friendship makes the question painful and the answers unusually specific.',
-    method:
-      'He imagines the worst case for each teammate and works backward to a countermeasure. The plans are so precise that an enemy can put them to work without Bruce in the room.',
-    tension:
-      'Secrecy protects a plan from the people it targets. It also leaves them unable to spot its flaws. When Ra’s gets the files, the League has to reckon with both kinds of risk.',
+    theme: 'Keeping secrets from the League',
+    lead: 'Would you let Batman stay on the team?',
+    paragraphs: [
+      'There are plenty of reasons to worry about a mind-controlled Superman. Bruce has also thought about what he’d do if he had to take down Green Lantern. His plan for Kyle Rayner, a professional artist, involves making him think he’s blind.',
+      'Ra’s al Ghul has the bodies of Bruce’s parents dug up. While Batman is out looking for them, Ra’s puts the plans he stole from the Batcave to use. Kyle wakes up blind.',
+      'When the League votes on whether to kick Batman out, Kyle votes to let him stay. Of all the people willing to give Bruce the benefit of the doubt, Kyle’s the one who surprises us.',
+    ],
     tags: ['Control', 'Foresight', 'Trust'],
   },
   {
     id: 16,
-    theme: 'The cost of leadership',
-    question: 'What is a king willing to lose to keep his people safe?',
-    drive:
-      'T’Challa has to protect Wakanda from an enemy who can turn its most valuable resource against it. Every available answer will have consequences beyond the battle.',
-    method:
-      'He changes the terms of the conflict. Once Doom can exploit processed vibranium anywhere, denying him its use matters more than recovering any one stolen shipment.',
-    tension:
-      'He can decide in a moment to sacrifice a national advantage. The people who depend on it will live with that decision for years. Leadership includes answering to them afterward.',
+    theme: 'Wakanda’s vibranium',
+    lead: 'Doctor Doom has a use for every piece of processed Wakandan vibranium on Earth.',
+    paragraphs: [
+      'By the end of Doomwar, the metal is already out in the world. Doom can control it wherever it is. Even if T’Challa could get every stolen ounce back to Wakanda, he’d still have the same problem.',
+      'T’Challa figures out how to make the metal useless. He knows exactly what that will do to Doom’s plans. He also knows how much of Wakanda’s wealth he’s about to wipe out.',
+      'It’s an easier call for Tony Stark, who urges him to stop Doom at any cost. T’Challa has to go home and answer to the people footing the bill.',
+    ],
     tags: ['Leadership', 'Risk', 'Responsibility'],
   },
   {
     id: 380,
-    theme: 'Certainty and sacrifice',
-    question: 'What would count as evidence that Adrian was wrong?',
-    drive:
-      'Adrian Veidt believes a nuclear exchange is approaching. He becomes convinced that only a shock shared by both sides can change their course.',
-    method:
-      'He anticipates what governments, newsrooms and even his former colleagues will believe. By the time they understand the plan, they can only decide what to do about its consequences.',
-    tension:
-      'Every safeguard against interference also blocks a second opinion. A temporary peace leaves his most consequential prediction untested. Could the same people have survived another way?',
+    theme: 'The last chapter of Watchmen',
+    lead: 'Why tell anyone about the plan at all?',
+    paragraphs: [
+      'Adrian Veidt thinks the United States and the Soviet Union are about to start a nuclear war. He figures they’ll cooperate if they believe something from another world has attacked Earth.',
+      'By the time Veidt explains all this to his old friends, millions of New Yorkers are dead. If they tell the world who really did it, the two countries might go right back to planning a war.',
+      'For all that confidence, Adrian still wants to hear that he did the right thing. He asks Doctor Manhattan whether it all worked out in the end. Of all the people he could ask, he picks the one guy who experiences every moment of his life at once.',
+    ],
     tags: ['Foresight', 'Control', 'Moral judgment'],
   },
   {
     id: 1,
-    theme: 'Attention and compassion',
-    question: 'How does Superman decide which voice to hear?',
-    drive:
-      'In All-Star Superman, Clark is running out of time. That makes it especially revealing when he pauses for one person whose distress could easily disappear into the sounds of the city.',
-    method:
-      'He connects the delay of a doctor with the fear of the person waiting for him. He offers the missing information, reassurance and his presence.',
-    tension:
-      'He cannot make every loss go away. This scene turns on his willingness to stay for a moment when the useful thing he can offer is company.',
+    theme: 'Superman on the rooftop',
+    lead: 'There’s a phone call in All-Star Superman #10 that’s easy to miss.',
+    paragraphs: [
+      'Superman has just saved a train. One of the passengers is on the phone trying to explain why she’s late. Clark is already waving goodbye.',
+      'Five pages later a girl named Regan is standing on a ledge. The woman on the train is her doctor. Clark lands behind Regan and lets her know that her doctor really did get held up. She turns around and hugs him.',
+      'Clark can hear a conversation from miles away. We like that he was still listening once everyone on the train was safe.',
+    ],
     tags: ['Empathy', 'Attention', 'Compassion'],
+    further: [
+      'The phone call on the train · The Beat',
+      'https://www.comicsbeat.com/dc-round-up-how-one-page-from-all-star-superman-saved-my-life/',
+    ],
   },
   {
     id: 166,
-    theme: 'Empathy and consent',
-    question: 'When does protecting a student become controlling him?',
-    drive:
-      'Charles sees Scott’s pain after a failed rescue and knows he can change how much of it Scott remembers. He also has a powerful personal stake in what the survivors know.',
-    method:
-      'Telepathy gives Charles extraordinary access to another person’s experience. The decision that follows is ethical. Who gets to decide which parts of Scott’s own history he can bear?',
-    tension:
-      'Erasing the memory spares Scott immediate anguish and shields Charles from scrutiny. When the story comes out, Scott must reassess his trust in a teacher as well as his own memories.',
+    theme: 'The brother Scott forgot',
+    lead: 'Scott Summers has a brother he can’t remember meeting.',
+    paragraphs: [
+      'The original X-Men are stranded on Krakoa. Charles Xavier sends in a rescue team that includes Gabriel. Scott makes it off the island believing his brother died saving him.',
+      'Charles needs Scott to lead a second team back to rescue the others. He erases Scott’s memory of Gabriel and the first rescue attempt.',
+      'It’s easy to believe Charles wanted to spare him the grief. It’s also awfully convenient that Scott can no longer ask who sent those kids in the first place.',
+    ],
     tags: ['Control', 'Empathy', 'Trust'],
   },
   {
     id: 44,
-    theme: 'Pride and self-correction',
-    question: 'What would it cost Doom to give Reed credit?',
-    drive:
-      'Victor wants the world he saved to recognize him as its rightful architect. Reed’s return threatens his claim to be the one person capable of holding it together.',
-    method:
-      'He can impose order on the remains of broken realities. In their confrontation, Reed asks Victor to imagine what someone else might have built with the same power.',
-    tension:
-      'The hardest concession is a small one. Admitting that a rival might have done better means evaluating his own work by a standard other than victory over that rival.',
+    theme: 'Doom’s second thoughts',
+    lead: 'For once, Victor has a very good reason to think he’s better than Reed.',
+    paragraphs: [
+      'When the multiverse collapsed, Doom managed to save pieces of dying worlds and put them together as Battleworld. As he points out to Reed, millions of people are alive because of him.',
+      'In Secret Wars #9, Victor makes a pretty convincing case for himself right up to the moment he asks Reed whether he could have done a better job.',
+      'Reed thinks he could have.',
+      'So does Victor. We’ve been waiting a long time to hear him say that.',
+    ],
     tags: ['Pride', 'Self-awareness', 'Rivalry'],
   },
   {
     id: 43,
-    theme: 'Rivalry and attribution',
-    question: 'What excuse remains when Lex has Superman’s powers?',
-    drive:
-      'In All-Star Superman, Lex sees himself as humanity’s great unrealized benefactor. The existence of Superman gives him a rival and an explanation for everything he has yet to accomplish.',
-    method:
-      'Borrowed powers give him a sudden, overwhelming glimpse of how living things fit together. For once he can look through the eyes of the person he resents.',
-    tension:
-      'Insight can arrive in seconds. Taking responsibility for years of choices is slower. Clark asks the uncomfortable question of what Lex could have done with the time he already had.',
+    theme: 'Lex gets his wish',
+    lead: 'Lex Luthor has Superman’s powers for 24 hours.',
+    paragraphs: [
+      'For years Lex has insisted he could solve humanity’s problems if Superman would just get out of his way. In the last issue of All-Star Superman, he gets to see the world the way Clark does.',
+      'He can actually see how everything fits together, right down to the forces holding matter in place. For a moment he’s so moved by it that he stops fighting.',
+      'Then he blames Superman for taking away his chance to save the world. Clark has a fair objection. Lex has been one of the smartest men on the planet for years. What was he waiting for?',
+    ],
     tags: ['Rivalry', 'Pride', 'Self-awareness'],
   },
   {
     id: 282,
-    theme: 'A theory put to the test',
-    question: 'What if Gordon refuses to prove the Joker right?',
-    drive:
-      'The Joker wants Jim Gordon to confirm that a single terrible day can strip anyone of their principles. If everyone would do what he did, his own choices look inevitable.',
-    method:
-      'He stages a cruel experiment and chooses the subject, the ordeal and the outcome he expects. He understands where Gordon is vulnerable but underestimates Gordon’s commitment to the law.',
-    tension:
-      'Gordon gives him an answer he did not expect. The Joker’s willingness to harm others is visible in this story. A clinical label would add certainty the scene cannot support.',
+    theme: 'Jim Gordon and the Joker',
+    lead: 'The Joker picked the wrong man to prove his point.',
+    paragraphs: [
+      'In The Killing Joke, the Joker is betting he can get Jim Gordon to abandon everything he believes in by putting him through one horrible day. He shoots Barbara Gordon in front of her father and takes Jim to an abandoned amusement park.',
+      'By the time Batman finds him, Gordon has every reason to want revenge. He’s worried about what Batman might do to the Joker. He wants the arrest made by the book.',
+      'It’s easy to see why the Joker wants to believe anyone would have ended up like him. It lets him off the hook for everything he’s done since.',
+    ],
     tags: ['Manipulation', 'Callousness', 'Confirmation bias'],
   },
   {
     id: 291,
-    theme: 'Fear as leverage',
-    question: 'Does knowing what scares someone mean knowing them?',
-    drive:
-      'Jonathan Crane wants to command the very experience that once made him feel powerless. Controlling the setting lets him choose who feels afraid and when.',
-    method:
-      'He combines psychological observation with a fictional toxin. The chemical amplifies the response, making it difficult to tell how well he predicted what a person would do without it.',
-    tension:
-      'Crane can provoke fear more reliably than he can predict the choice that follows. Someone who is frightened can still protect a friend, resist an order or seek help.',
+    theme: 'Scarecrow’s fear toxin',
+    lead: 'Jonathan Crane knows exactly how to frighten somebody. Then what?',
+    paragraphs: [
+      'In DC’s account of his childhood, Crane’s father used him in experiments on fear. As an adult Jonathan makes a career of putting other people through much the same thing.',
+      'His toxin does a lot of the work for him. He can make a perfectly safe room seem terrifying to the person standing in it.',
+      'Suppose two people in that room see the same fire. One runs for the exit. The other goes back for a friend. Crane has a pretty good handle on what they’ll see and a much poorer idea of what they’ll do about it.',
+    ],
     tags: ['Fear', 'Coercion', 'Callousness'],
   },
   {
     id: 230,
-    theme: 'Reading intentions',
-    question: 'Can a mother lie with her shoulders?',
-    drive:
-      'Cassandra wants to know whether she can trust Lady Shiva. Her mother’s words and movements can offer different answers to the same question.',
-    method:
-      'She notices small changes in posture and timing before an attack. When the person moving is her mother, those same details carry emotional information as well.',
-    tension:
-      'Shiva knows exactly what Cass can read and can plant a misleading signal. Anticipating the next strike is easier than knowing what her mother wants from the relationship.',
+    theme: 'Reading Lady Shiva',
+    lead: 'Cass can tell when her mother’s lying. Usually.',
+    paragraphs: [
+      'In the opening pages of Batgirl #1, Cassandra Cain and Lady Shiva are having a family argument. While her mother talks, Cass is watching her move.',
+      'Cass learned to read bodies before she learned to speak. She can often tell which punch is coming while her opponent is still shifting their weight. It’s usually just as easy to spot a lie. But Shiva knows that language as well as Cass does, right down to the little tells that give everyone else away.',
+    ],
     tags: ['Body language', 'Trust', 'Perception'],
   },
   {
     id: 311,
-    theme: 'Skill and memory',
-    question: 'What if your body remembers more than you do?',
-    drive:
-      'A man who can teach almost anyone to fight wants a reliable account of his own past. The clues that keep him alive rarely tell him who he used to be.',
-    method:
-      'Tony can watch a sequence of movements and reproduce it with startling precision. The comic imagines this exceptional skill alongside gaps in the memories of his own life.',
-    tension:
-      'Knowing how to perform a move and remembering who taught it are different kinds of memory. The comic turns their separation into a personal cost. Real learning does not demand that trade.',
+    theme: 'The woman Taskmaster forgot',
+    lead: 'Tony Masters can copy a whole fight after watching it once.',
+    paragraphs: [
+      'In Taskmaster’s 2010 series, Tony is trying to find out who hired him and why half the criminal underworld is after him. Mercedes Merced gets caught up in the chase. She knows a great deal more about him than he realizes.',
+      'The serum Tony took as a S.H.I.E.L.D. agent gave him an extraordinary memory for how to do things. As he picks up new skills, he loses memories of his own life.',
+      'Mercedes is his wife. She’s had to get used to meeting her husband all over again.',
+    ],
     tags: ['Motor learning', 'Procedural memory', 'Identity'],
   },
   {
     id: 8,
-    theme: 'Trusting a memory',
-    question: 'How can Logan check a memory that feels completely real?',
-    drive:
-      'Logan wants to know which parts of his past belong to him. Weapon X has given him reason to distrust even the moments that feel familiar.',
-    method:
-      'He follows associations between people, places and sensations, then looks for something outside his own recollection that could confirm the story.',
-    tension:
-      'A vivid image can feel like proof. An ally who remembers the same event differently might be lying, mistaken or the first real clue that Logan’s own account was changed.',
+    theme: 'Logan and Silver Fox',
+    lead: 'In Wolverine #49, Logan recognizes a door.',
+    paragraphs: [
+      'Charles Xavier and Jean Grey are helping him search his memories. Each door he opens takes him back to a different day in his life. He knows exactly where this one leads. It’s the door to the cabin he shared with Silver Fox in Canada.',
+      'He opens it. There’s nothing there.',
+      'By now Logan knows Weapon X could have made him forget a whole chapter of his life or planted one that never happened. He needs a second witness. Silver Fox would be the obvious person to ask, if only Weapon X hadn’t gotten to her too.',
+    ],
     tags: ['Recall', 'Identity', 'Trust'],
+    further: ['Wolverine #49 · Uncanny X-Men', 'https://uncannyxmen.net/comics/issue/wolverine-2nd-series-49'],
   },
   {
     id: 280,
-    theme: 'Identity after coercion',
-    question: 'Who is Bucky when his memories return?',
-    drive:
-      'Steve Rogers wants his friend back. Bucky has to decide which parts of a life shaped by other people’s orders he can claim as his own.',
-    method:
-      'The Cosmic Cube reconnects him to memories of an earlier life. That gives him a point of comparison for what others made him do as the Winter Soldier.',
-    tension:
-      'Recognition is only the beginning. Bucky can care about the people he hurt while questioning how much freedom he had at the time. Choosing what to do next is a way to reclaim that freedom.',
+    theme: 'Bucky remembers',
+    lead: 'Steve Rogers has spent months trying to get through to his best friend.',
+    paragraphs: [
+      'Steve finally gets his hands on a Cosmic Cube, a device that can make almost anything happen. He uses it to give Bucky Barnes his memories back.',
+      'From Steve’s side, the reunion is long overdue. Bucky has just found out that the kid who fought beside Captain America and the man who carried out all those assassinations were the same person.',
+      'Bucky smashes the Cube and disappears. When we see him again, he’s back at Camp Lehigh, where he trained to fight alongside Captain America.',
+    ],
     tags: ['Agency', 'Identity', 'Responsibility'],
   },
   {
     id: 20,
-    theme: 'Signal and inference',
-    question: 'How many things can a racing heart mean?',
-    drive:
-      'Matt has to decide when to trust a witness and when to keep asking questions. Exceptional hearing gives him access to clues almost everyone else misses.',
-    method:
-      'He can compare a person’s pulse across a conversation and notice exactly when it shifts. The timing gives him a reason to revisit a particular word or subject.',
-    tension:
-      'A frightened witness and a confident liar can both surprise him. Reading a physical signal requires context, and no single change in heart rate establishes deception.',
+    theme: 'The human lie detector',
+    lead: 'What would your pulse do if Daredevil showed up at your window?',
+    paragraphs: [
+      'Matt Murdock can hear your heart beating from across a room. You could be telling him the absolute truth and still be pretty nervous about the whole situation.',
+      'Say a witness has been talking for ten minutes without a hitch. Matt mentions an address and hears the man’s pulse jump. Maybe the witness lied about being there. Maybe he’s scared of somebody who lives there. Either way, Matt knows which address to ask about next.',
+    ],
     tags: ['Attention', 'Perception', 'Inference'],
   },
   {
     id: 13,
-    theme: 'Decisions at speed',
-    question: 'What has to happen between one rescue and the next?',
-    drive:
-      'Wally West tries to save everyone in the path of a nuclear explosion. With a whole city at stake, each trip has to leave him ready for the next.',
-    method:
-      'The rescue combines finding people, choosing a path, moving them to safety and returning for more. His Speed Force powers stretch what is possible inside one fleeting interval.',
-    tension:
-      'The feat tells us a great deal about action under time pressure. It tells us much less about what Wally would do with a diplomatic dispute or a puzzle with no obvious goal.',
+    theme: 'One city, half a million people',
+    lead: 'In JLA #89, a nuclear bomb goes off in Chongjin.',
+    paragraphs: [
+      'Wally West gets all 532,000 residents out. The comic tells us he carries them to a spot 35 miles away, one or two at a time.',
+      'Readers have worked out how fast he’d have to run to do that. We’re still trying to figure out how he kept track of which apartments he’d already checked. Even if he could cover every street in the blink of an eye, how did he know when it was safe to stop?',
+    ],
     tags: ['Processing speed', 'Attention', 'Improvisation'],
   },
   {
     id: 37,
-    identity: 'John Jones',
     name: 'Absolute Martian Manhunter',
-    theme: 'A family finding words',
-    question: 'What can John recognize in his son before he sees it in himself?',
-    drive:
-      'In the Absolute universe, FBI agent John Jones is a father trying to understand his son Tyler while making sense of an alien presence in his own mind.',
-    method:
-      'Writer Deniz Camp describes a gap between what John accepts about Tyler and what he is ready to consider about himself. A family conversation can be harder for this investigator than an external mystery.',
-    tension:
-      'The Martian is a separate fictional presence. Camp’s account of autism concerns John and Tyler. It applies to this story, without extending to the Justice League’s J’onn J’onzz.',
+    identity: 'John Jones',
+    theme: 'John Jones and his son',
+    lead: 'An alien has taken up residence in FBI agent John Jones’s head. We’re interested in what’s going on at home.',
+    paragraphs: [
+      'John and his wife Bridget know their son Tyler is autistic. It may take a few issues of Absolute Martian Manhunter to notice how much John and Tyler have in common.',
+      'Writer Deniz Camp talked about the two of them at San Diego Comic-Con. Tyler has a diagnosis. John, Camp said, hasn’t been willing to ask the same questions about himself.',
+      'At the time of the interview, Camp had written both father and son as autistic without once using the word on the page.',
+    ],
     tags: ['Family', 'Self-awareness', 'Communication'],
   },
   {
     id: 66,
-    theme: 'The need to be believed',
-    question: 'Who remembers Bob Reynolds when the world forgets him?',
-    drive:
-      'Bob wants someone else to remember the years he spent as a hero. Finding an old friend who remembers him would mean he no longer has to carry that history alone.',
-    method:
-      'He looks for witnesses and traces of past relationships. His search makes the reader ask what it would feel like to lose the shared memories that usually hold a friendship together.',
-    tension:
-      'The story gives memory loss a cosmic mechanism. Bob’s struggles with mental health are a separate part of his characterization. His powers and the Void cannot stand in for a real person’s symptoms.',
+    theme: 'The friend nobody remembers',
+    lead: 'Bob Reynolds remembers being one of Reed Richards’ closest friends. Reed has no idea who he is.',
+    paragraphs: [
+      'In the first Sentry series, Bob starts to remember his life as a superhero. If even half of it happened, somebody else ought to remember him too. So he goes looking for his old friends.',
+      'Reed needs convincing. The Hulk remembers his friend the Golden Man right away. It’s one of the few happy reunions Bob gets, because as people remember the Sentry, his old enemy the Void starts to come back too.',
+    ],
     tags: ['Identity', 'Trust', 'Support'],
     further: ['Marvel · The Sentry (2000)', 'https://share.marvel.com/comics/discover/2463/sentry'],
   },
   {
     id: 279,
-    theme: 'Sharing responsibility',
-    question: 'Who gets a voice in Marc’s decisions?',
-    drive:
-      'Marc wants to prove that he can handle a crisis. In trying to control how people see Moon Knight, he stops listening to Steven Grant and Jake Lockley.',
-    method:
-      'A conversation between the three lets each offer a different explanation for a decision. Steven asks Marc to separate the choices he made from the diagnosis he blames.',
-    tension:
-      'The scene invites us to take all three perspectives seriously. Dissociative identity disorder is distinct from schizophrenia, and the story’s supernatural relationship with Khonshu is its own thread.',
+    theme: 'Steven and Jake get a say',
+    lead: 'Steven Grant has a few things to say about Marc Spector’s judgment.',
+    paragraphs: [
+      'When Steven turns up in the middle of a fight, Marc’s worried about what people will think of Moon Knight. He’s been trying hard to convince them they can count on him.',
+      'In Moon Knight #14, Marc finally talks it over with Steven and Jake Lockley. Marc brings up their dissociative identity disorder. Steven has a much more specific complaint about who’s been making all the bad decisions around here.',
+      'It’s funny, and Marc has it coming. He’s so concerned about his reputation with strangers that he’s barely consulted the two people who have to live with every call he makes.',
+    ],
     tags: ['Identity', 'Collaboration', 'Responsibility'],
   },
   {
     id: 228,
-    theme: 'Courage with anxiety',
-    question: 'What does willpower look like on the way back to a frightening place?',
-    drive:
-      'Jessica wants answers about the friends she lost. Returning to the scene brings her closer to those answers and to a memory she has good reason to fear.',
-    method:
-      'She goes with Simon Baz. Sharing the task with someone she trusts gives her a way to take the next step even as anxiety comes along.',
-    tension:
-      'A power ring makes bravery look easy to measure. The meaningful decision happens before any display of power, when Jessica chooses where to go and whom to bring.',
+    theme: 'Breakfast with Simon Baz',
+    lead: 'Jessica and Simon are trying to get a plate of pancakes.',
+    paragraphs: [
+      'At the diner, Jessica is already running through all the ways a conversation with Simon about her anxiety could go wrong. He might take it personally. Then she’d feel guilty. She hasn’t said a word yet.',
+      'The Justice League calls. Over the course of the day she helps catch a falling submarine and saves people from a flood. She finds it easier to concentrate when somebody needs her help. Later, in a fight with the Gambler, she has a panic attack.',
+      'By the time the two Lanterns sit down together again, we’ve spent most of the issue listening to Jessica rehearse this conversation. Simon’s hearing it for the first time.',
+    ],
     tags: ['Fear', 'Courage', 'Support'],
+    further: [
+      'Jessica and Simon’s day · DC Comics News',
+      'https://dccomicsnews.com/2017/01/19/review-green-lanterns-15/',
+    ],
   },
   {
     id: 338,
-    theme: 'Recovery and belonging',
-    question: 'Who sees Roy Harper beyond his worst day?',
-    drive:
-      'Roy wants a place in the world outside his mentor’s shadow. The discovery of his heroin use threatens an important relationship precisely when he needs support.',
-    method:
-      'His story continues through recovery, a new identity as Arsenal and renewed ties with teammates. Other people’s responses matter as much as the resolve he brings to the work.',
-    tension:
-      'The famous cover captures a moment of discovery. It takes years of stories to show the quieter work of rebuilding trust and deciding what kind of teammate Roy wants to be.',
+    theme: 'Roy Harper after Speedy',
+    lead: 'You might know the cover even if you’ve never read the issue.',
+    paragraphs: [
+      'On Green Lantern #85, a furious Oliver Queen has just found out that his teenage sidekick is using heroin. By the time you get to the end of the issue you know a good deal about how Ollie feels. Roy gets more of a say in #86.',
+      'When Ollie throws him out, Hal Jordan takes Roy to Dinah Lance. She stays with him through withdrawal.',
+      'Years later Roy has a daughter of his own, Lian. Some of our favorite Titans stories are the ones where he’s figuring out how to be a dad.',
+    ],
     tags: ['Recovery', 'Support', 'Independence'],
+    further: ['DC · Roy Harper’s history', 'https://www.dc.com/characters/arsenal'],
   },
 ]

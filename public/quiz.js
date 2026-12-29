@@ -69,7 +69,7 @@ export function quizPromo() {
   return `<aside class="quiz-promo">
     <a href="${quizURL()}" data-page="quiz">
       <span class="quiz-fan" aria-hidden="true">${[8, 28, 4].map((id) => head(lookup.get(id))).join('')}</span>
-      <span class="quiz-invite"><strong>Name that face</strong><span>Ten portraits. Four names each. Can you get all ten?</span></span>
+      <span class="quiz-invite"><strong>Name that face</strong><span>How many of these ten faces do you recognize?</span></span>
       <span class="big-button">Play face quiz</span>
     </a>
   </aside>`
@@ -109,7 +109,7 @@ function answerStrip({ at, cards, picks }) {
   const picked = picks[at]
   if (picked === undefined)
     return `<div class="quiz-note">
-    <p>Pick the name that matches the portrait. One name is made up.</p>${shareRound}
+    <p>Who’s in the picture? One name is made up.</p>${shareRound}
   </div>`
   const correct = picked === key
   return `<div class="quiz-note answered">
@@ -135,9 +135,9 @@ function scoreCard(round) {
   return `<section class="quiz-stage quiz-finish">
     ${title(verdict, points + '/' + cards.length)}
     <div class="quiz-actions"><button class="big-button" data-action="quiz-new">Play again ${sticker('die')}</button>${shareRound}</div>
-    <p class="quiz-prompt">Share the same ten faces with a friend. Your answers stay private.</p>
+    <p class="quiz-prompt">Send a friend the same ten faces. They won’t see your answers.</p>
     <div class="quiz-review">
-      <h2>Round recap</h2><p>Tap a portrait to open the character’s file.</p>
+      <h2>Round recap</h2><p>Tap a face to read about the character.</p>
       <ol>${cards
         .map(({ c, choices, key }, i) => {
           const right = picks[i] === key

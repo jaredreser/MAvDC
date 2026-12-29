@@ -265,7 +265,7 @@ test('whole-team matchups show their era and protect the verdict until the vote'
 
 test('counterparts include both examples and separate influences from similarities', () => {
   assert.equal(counterparts.length, 100)
-  assert.equal(tactics.size, 2 * counterparts.length)
+  assert.equal(tactics.size, 2 * (counterparts.length + 18))
   const documented = findPairs({ ...pairFilter(), kind: 'inspiration' })
   assert.equal(documented.length, 5)
   assert.ok(documented.every((p) => p.source && p.url?.startsWith('https://')))

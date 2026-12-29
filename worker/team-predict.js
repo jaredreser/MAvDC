@@ -3,15 +3,15 @@ import { teamAxes, teamPower, teamTieOrder, teamBonus } from '../public/teams.js
 // One situational advantage per side. Only an explicitly identified
 // vulnerability can be exploited. Plans that need intel require preparation.
 const teamMethods = {
-  rush: 'a fast opening against a slow setup',
-  mind: 'psychic pressure on an exposed mind',
-  breach: 'a route past the first line of defense',
-  trap: 'a prepared trap for a known weakness',
-  siege: 'ranged fire against a close-range team',
-  scatter: 'isolating teammates who need to stay together',
-  machines: 'disruption of critical technology',
-  drain: 'disruption of a key energy supply',
-  arcane: 'magic that bypasses physical defenses',
+  rush: 'attacking before the other side is ready',
+  mind: 'reaching a teammate who has no defense against telepathy',
+  breach: 'getting past the front line',
+  trap: 'setting a trap for a weakness they know about',
+  siege: 'firing from beyond the other team’s reach',
+  scatter: 'splitting up a team that needs to stick together',
+  machines: 'shutting down equipment the other team needs',
+  drain: 'cutting off the other team’s power supply',
+  arcane: 'using magic to get through armor',
 }
 function teamEdge(t, other, scene) {
   const score = teamPower(t, scene)
@@ -32,7 +32,7 @@ export function teamForecast(first, second, scene) {
   const deciding = tieBreak
     ? ' The totals are even. ' + tieBreak + ' breaks the tie.'
     : lead.bonus && Math.abs(diff) <= lead.bonus && A.bonus !== B.bonus
-      ? ' The difference here is ' + lead.label + '.'
+      ? ' The bonus for ' + lead.label + ' puts them ahead.'
       : ''
   return {
     winner: winner.id,

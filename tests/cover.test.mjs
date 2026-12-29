@@ -13,9 +13,32 @@ import { teamFile } from '../public/team-library.js'
 import { baseScene, teamBoard, metricFrom, metricSlug } from '../public/charts.js'
 import { attributeTotal } from '../public/ui.js'
 import { forecast } from '../worker/predict.js'
+import { tactics } from '../worker/tactics.js'
 import { teamForecast } from '../worker/team-predict.js'
 
 const contests = (html) => [...html.matchAll(/aria-label="Vote on ([^"]+)"/g)].map((m) => m[1])
+
+test('the front page has a case for each fighter, shown only after the vote', () => {
+  const rows = featured(baseScene) + Array.from({ length: 6 }, (_, i) => morePicks(baseScene, null, i)).join('')
+  const matchups = new Set(['superman&b=hulk', ...Array.from(rows.matchAll(/\?a=([\w-]+&b=[\w-]+)/g), (m) => m[1])])
+  let solo = 0
+  for (const pair of matchups) {
+    const [a, b] = pair.split('&b=').map((slug) => roster.find((c) => c.slug === slug))
+    if (!a && !b) continue // Team battles have their own verdicts.
+    assert.ok(a && b)
+    solo++
+    const before = matchup({ a, b, scene: baseScene })
+    for (const prep of ['none', 'week', 'year']) {
+      const ai = forecast(a, b, { ...baseScene, prep })
+      const other = ai.winner === a.id ? b.id : a.id
+      const reason = tactics.get(ai.winner + '-' + other)
+      assert.ok(reason && ai.reason.startsWith(reason), pair)
+      assert.equal(ai.counter, tactics.get(other + '-' + ai.winner))
+      assert.ok(!before.includes(reason) && !before.includes(ai.counter))
+    }
+  }
+  assert.equal(solo, 25)
+})
 
 test('the cover has its own counterpart picks and keeps the gallery order', () => {
   const [a, b] = openingMatch

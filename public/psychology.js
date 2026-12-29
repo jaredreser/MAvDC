@@ -102,8 +102,8 @@ const storyURL = (story, scene) =>
 
 function chapterNote() {
   return `<div class="mind-note"><h3>Where the label comes from</h3>
-    <p>We group stories by <a href="${chapterLink}" rel="noopener noreferrer" target="_blank">DSM-5-TR</a> chapter. The source line distinguishes a character’s own description from a writer’s comment or a publisher’s account. A theme can fit a chapter without establishing a diagnosis.</p>
-    <p>These readings belong to specific comics. They carry no scores and have no effect on fight predictions.</p>
+    <p>We use the chapter headings in the <a href="${chapterLink}" rel="noopener noreferrer" target="_blank">DSM-5-TR</a> to group these stories. Sometimes a character talks about a diagnosis in the comic. In other cases the writer only mentions it in an interview. The links under each story tell you where to look.</p>
+    <p>We don’t diagnose the characters or factor mental health conditions into our fight predictions.</p>
   </div>`
 }
 
@@ -143,7 +143,7 @@ function feature(state, scene) {
     <div class="mind-cases">${story.cases.map((item) => casePanel(item, scene)).join('')}</div>
     <div class="mind-story-actions">
       <details>
-        <summary>Our reading</summary>
+        <summary>Our take</summary>
         <div class="mind-reading"><p>${esc(story.take)}</p>${story.source ? ref(story.source) : ''}</div>
       </details>
       ${second ? `<a class="mind-text" data-duel href="${mindURL(scene, { profile: first.slug, compare: second.slug })}">Read side by side</a>` : ''}
@@ -191,7 +191,7 @@ export function searchMinds(root, value) {
 }
 
 function mindFileHeader(file) {
-  const { name, identity, c, question, theme } = file
+  const { name, identity, c, lead, paragraphs, theme } = file
   return `<div class="mind-person" ${inks(c)}>
     <div class="mind-person-head">
       ${head(c, true)}
@@ -201,7 +201,8 @@ function mindFileHeader(file) {
         <p class="mind-subject">${esc(theme)}</p>
       </div>
     </div>
-    <p class="mind-question">${esc(question)}</p>
+    <p class="mind-lede">${esc(lead)}</p>
+    <div class="mind-copy">${paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="mind-tags">${file.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     <button class="mind-text" data-action="profile" data-id="${file.id}">${file.id === 37 ? 'Justice League character file' : 'Biography &amp; powers'}</button>
   </div>`
@@ -213,10 +214,9 @@ function mindFileEvidence(file, scene) {
       const note = s.cases.find((example) => example.id === file.id)
       return `<article class="mind-scene">
       <span class="mind-credit">${esc(note.evidence)} · ${esc(note.version)}</span>
-      <p>${esc(note.scene)}</p>
       ${ref([note.reference, note.href])}
       ${file.further ? ref(file.further) : ''}
-      <a class="mind-text" data-duel href="${storyURL(s, scene)}">Explore ${esc(s.name.toLowerCase())}</a>
+      <a class="mind-text" data-duel href="${storyURL(s, scene)}">${esc(s.question)}</a>
     </article>`
     })
     .join('')
@@ -242,10 +242,10 @@ export function intelligencePlaces(id, scene) {
 function placements(file, scene) {
   // The Absolute and Justice League incarnations share a roster portrait.
   if (file.id === 37)
-    return '<p>This profile follows John Jones. The ranked Martian Manhunter is the Justice League’s J’onn J’onzz.</p>'
+    return '<p>The rankings cover the Justice League’s J’onn J’onzz. This story follows John Jones in Absolute Martian Manhunter.</p>'
   return (
     intelligencePlaces(file.id, scene) ||
-    `<p>This character didn’t make a top 25.</p><a class="mind-text" data-duel href="${mindURL(scene, { section: 'intelligence' })}">See the rankings</a>`
+    `<p>${esc(file.name)} doesn’t appear on any of the twelve lists.</p><a class="mind-text" data-duel href="${mindURL(scene, { section: 'intelligence' })}">See the rankings</a>`
   )
 }
 
@@ -259,7 +259,7 @@ function study(state, scene) {
   return `<div class="mind-study${compare ? ' mind-paired' : ''}">
     <div class="mind-study-tools">
       <a class="mind-text" data-duel href="${mindURL(scene)}#mind-directory">All 25 profiles</a>
-      <label>Read alongside
+      <label>Compare with
         <select id="mind-compare" name="mind-compare" aria-label="Compare with another profile">
           <option value="${fileURL(profile, scene)}">Single profile</option>
           ${options.map((p) => `<option value="${mindURL(scene, { profile: profile.c.slug, compare: p.c.slug })}" ${p === compare ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
@@ -268,13 +268,9 @@ function study(state, scene) {
     </div>
     <article class="mind-sheet">
       ${columns('', (p) => mindFileHeader(p))}
-      ${columns('What drives them', (p) => `<p>${esc(p.drive)}</p>`)}
-      ${columns('How they think', (p) => `<p>${esc(p.method)}</p>`)}
-      ${columns('Under pressure', (p) => `<p>${esc(p.tension)}</p>`)}
-      ${columns('In the story', (p) => mindFileEvidence(p, scene))}
+      ${columns('Further reading', (p) => mindFileEvidence(p, scene))}
       ${columns('Intelligence ranks', (p) => placements(p, scene))}
     </article>
-    <p class="mind-footnote">Our profiles interpret particular stories. Follow the source links to see where a reading comes from. The portraits come from the character roster.</p>
   </div>`
 }
 
@@ -347,8 +343,8 @@ function intel(state, scene) {
           <div>${skill.sources.map(ref).join('')}</div>
         </details>
         <details><summary>How we ranked</summary>
-          <p>The editors picked 25 examples of each skill across the 400 characters. We look at what problem a character faced, what they did themselves and where equipment or powers helped. Specific feats carry more weight than a reputation for genius.</p>
-          <p>Each order is a judgment call. These lists don’t measure IQ, replace the seven ability charts or affect the match predictions.</p>
+          <p>We picked 25 characters from the full roster of 400 for each skill. They get to use their powers and usual gear. Wally West took first place for processing speed because he kept track of half a million people while he was getting them out of a city.</p>
+          <p>The numbers tell you where we’d put each character on the list. They don’t measure IQ or affect the ability charts or fights.</p>
         </details>
       </div>
     </div>
@@ -363,8 +359,8 @@ function intel(state, scene) {
       </div>
       <p role="status">${
         publisher === 'all'
-          ? '25 characters · Select a portrait for details'
-          : rows.length + ' of 25 · Original places shown'
+          ? 'Select a portrait to see powers and stats'
+          : rows.length + ' of 25 · Ranks include both publishers'
       }</p>
     </div>
     <ol class="mind-ranking" aria-label="${esc(skill.name)} · ${imprints[publisher]}">${rows.map((row) => rankRow(row, scene)).join('')}</ol>

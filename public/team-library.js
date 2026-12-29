@@ -47,7 +47,7 @@ function teamBrowser(q, scene) {
 export function teamPage(q, scene) {
   return `<section class="library ranking teams-page">
     ${title('Team', 'rankings')}
-    <p class="subheading">${teams.length} teams, each at full strength in one comic era. Portraits show selected members. Open a team for the roster, the evidence and the score.</p>
+    <p class="subheading">We ranked ${teams.length} full teams. Tap a name to see who was on the team at the time and how we scored them.</p>
     <div class="team-spotlight"></div>
     <button type="button" data-action="pick-teams" class="small-button choose-teams">${icon('change')} Choose two teams</button>
     ${chartTools(true)}${teamBrowser(q, scene)}
@@ -130,7 +130,7 @@ function teamRecord(t, scene) {
     <thead><tr><th scope="col">Prep</th><th scope="col">Power rank</th><th scope="col">Power</th><th scope="col">Wins</th><th scope="col">Narrow wins</th></tr></thead>
     <tbody>${rows.join('')}</tbody>
   </table>
-  <p>Power sets the rank above. Wins include matchup advantages against each of ${teams.length - 1} rivals. A margin of three points or less counts as a narrow win.</p></div>`
+  <p>Team power sets the rank above. For match wins, we also check how each team’s strengths play against its ${teams.length - 1} rivals. Wins by three points or less count as narrow.</p></div>`
 }
 function teamGrades(t, scene, score) {
   const weights = teamWeights[scene.prep]
@@ -138,7 +138,7 @@ function teamGrades(t, scene, score) {
   return `<div class="team-grades">
     <h3>How they score</h3>
     <p>${t.assessment}</p>
-    <p>${prepTimes[scene.prep].label} · Each grade is out of 10. Its weight sets the most points it can earn.</p>
+    <p>${prepTimes[scene.prep].label} · Grades are out of 10. The weight tells you how many points a perfect 10 earns.</p>
     <dl>${teamAxes
       .map(
         (axis, i) => `<div>
@@ -179,7 +179,7 @@ export function teamFile(t, scene = baseScene) {
         faces.length
           ? `<div class="squad-gallery">
         <h3>In the gallery</h3>
-        <p>Selected members with portraits. Individual profiles may cover a different era. The whole team earns the score.</p>
+        <p>Here are a few members with their own profiles. Some portraits show them at a different point in their careers. We scored the whole team.</p>
         <div class="members">${faces.map((m) => `<button type="button" data-id="${m.id}" data-team="${t.id}" data-action="profile">${head(m)}${nameplate(m)}</button>`).join('')}</div>
       </div>`
           : ''

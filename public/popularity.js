@@ -52,7 +52,7 @@ export const popularityRank = (c) => places.get(c.id)
 
 export const popularityNotes = {
   Marvel: {
-    rationale: "Peter Parker won all four CBR reader polls in the comparison and led YouGov’s survey of Stan Lee creations. CBR readers favored Steve Rogers over Logan, but Wolverine’s runner-up finishes in two other fan rankings and his film audience give him a narrow edge here. Doctor Doom leads the villains on the strength of repeated reader support.",
+    rationale: "Spider-Man won all four CBR reader polls we checked. Peter also came first when YouGov asked about Stan Lee’s characters. The harder call was second place. CBR readers preferred Captain America, but Wolverine finished second in two other fan polls and has a big following from the movies. Doctor Doom was the most consistent favorite among the villains.",
     sources: [
       {
         label: "Four CBR reader polls · 2011–2023",
@@ -97,7 +97,7 @@ export const popularityNotes = {
     ],
   },
   DC: {
-    rationale: "Batman led both CBR reader polls and Ranker’s hero vote. Wonder Woman’s broad appeal and Joker’s lead among Gotham villains put them just ahead of Nightwing, a perennial reader favorite. Barry Allen edges Wally West here because of his nine seasons on TV and stronger Ranker showing. Wally led Barry in both CBR polls.",
+    rationale: "Batman won both CBR reader polls and Ranker’s vote for favorite hero. Nightwing did well with comic readers, but we think Wonder Woman and the Joker are a little better known outside the comics. The two Flashes were a close call. CBR readers picked Wally twice. We went with Barry after nine seasons on TV and a stronger showing on Ranker.",
     sources: [
       {
         label: "CBR’s 2023 reader poll",

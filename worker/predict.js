@@ -7,36 +7,36 @@ const plans = { none: 0, week: 0.68, year: 1 }
 // Each idea uses the entrant's own tools. These explanations share the
 // standard planning bonus with other inventors, with no extra points for fame.
 const preparation = {
-  351: 'The Maker can prototype several devices and keep the one that best exploits a gap in his opponent’s defenses.',
-  352: 'Supremor can compare the opening move with generations of Kree battle plans and rehearse several replies at once.',
-  353: 'Lunella can test her gadgets against a model of the first attack and hide the best one inside a decoy.',
-  354: 'Valeria can calculate which part of her shield will take the first hit and concentrate the belt’s power there.',
-  355: 'Wyndham can study the likely attack and adjust the way his armor repairs the damage.',
-  356: 'The Grandmaster can study which risks his opponent accepts and offer a tempting way into a trap.',
-  357: 'Hank can test how small he needs to get to escape the first attack and where to regain his full size.',
-  358: 'The Stranger can design a containment field for a specimen with the abilities he expects to face.',
+  351: 'The Maker can build a replica of his opponent in the lab and try out his weapons on it first.',
+  352: 'Supremor can go through generations of Kree battle plans before picking one. Some of the generals who drew them up are part of him now.',
+  353: 'Lunella has time to build a replica of her favorite gadget and rig the copy to blow.',
+  354: 'If Valeria knows where the first hit is coming from, she can send most of her belt’s power to that part of the shield.',
+  355: 'Wyndham has time to teach his armor how to repair the kind of damage he’s expecting.',
+  356: 'The Grandmaster has time to find out what kind of bet his opponent can’t resist.',
+  357: 'Hank can scout the place at ant size and pick out a good spot to grow back.',
+  358: 'The Stranger likes to collect specimens. He’s had time to build a cage for this one.',
   359: 'The Mad Thinker can time a second trap for the instant his opponent escapes the first one.',
   360: 'Nathaniel can check records from alternate histories for versions of this encounter that went badly.',
-  361: 'Wittman can tune a set of gravity discs to pull in different directions when they attach.',
-  362: 'Bradley can calibrate his enhanced eyes to pick out a small movement that gives away an attack.',
-  363: 'Sage can run several approaches in parallel and memorize the first clue that tells her which to use.',
-  364: 'David can search his store of borrowed skills for a technique his opponent rarely encounters.',
-  365: 'Alyssa can calculate the stresses on a restraint and reinforce the point most likely to break.',
-  376: 'Querl can tune his belt to the first burst he expects and leave power in reserve for a second hit.',
-  377: 'Krona can study a past encounter through his instruments to find the instant an opponent drops their guard.',
-  378: 'Ganthet can plan a sequence of barriers that guides an attacker into a narrowing space.',
-  379: 'Vril can study which targets his rival protects first and disguise his real objective until the last moment.',
-  380: 'Veidt can study past decisions and plant a false lead where his rival is most likely to look.',
-  381: 'Alexander can work out where a dimensional gate will intercept the most likely line of attack.',
+  361: 'Wittman can set up two gravity discs so one pulls up and the other pulls down.',
+  362: 'Bradley has time to study the little movements that give away a punch. His eyes can pick them out from across the room.',
+  363: 'Sage can play out several versions of the fight in her head at once and see where she gets into trouble.',
+  364: 'David has time to pick out a move from one of the thousands of people he’s learned from.',
+  365: 'Alyssa can work out how much force it would take to break out of a set of restraints and build a stronger set.',
+  376: 'Querl can tune his force field belt for the first hit without using up the whole charge.',
+  377: 'Krona can look back through time for a fight his opponent lost and see how it happened.',
+  378: 'Ganthet has time to plan a maze of green walls with a very small room at the end.',
+  379: 'Vril can find out what his opponent would rush to protect, then send a decoy there.',
+  380: 'Veidt has time to plant clues that lead his opponent to exactly the wrong place.',
+  381: 'Alexander can work out where to put a gate so the first charge ends in another dimension.',
   382: 'Sivana can test the range and spread of his ray weapons against a moving target.',
-  383: 'Ray can calculate exactly when to restore his weight during a miniature approach.',
-  384: 'Ivo can use his work on Amazo’s sensors to build an early warning for the attack he expects.',
+  383: 'Ray can practice the timing on a punch that lands with his full weight while he’s still tiny.',
+  384: 'Ivo can borrow a trick from Amazo and set a sensor to warn him the moment a power kicks in.',
   385: 'Morrow can look ahead for the right invention and work out how to build it with parts available today.',
-  386: 'Rip can consult the historical record for a tactic that worked against a similar opponent.',
-  387: 'Magnus can build a metal restraint around a responsometer that adjusts its grip as a captive moves.',
-  388: 'Caulder can use his experience with artificial bodies to design a brace that locks down a moving joint.',
-  389: 'DeVoe can conceal the Thinking Cap beneath a decoy shell to protect it from the first attempt to disarm him.',
-  390: 'Ted can map a flight path for the Bug that keeps a pickup cable within reach if his first attack fails.',
+  386: 'Somewhere in Rip’s files there’s probably an account of a fight like this one. Now he’s got time to look it up.',
+  387: 'Magnus can build a set of cuffs with a mind of their own. Try to slip out and they’ll tighten up.',
+  388: 'Caulder knows how to make a mechanical knee bend. With a little time he could build a brace that does the opposite.',
+  389: 'DeVoe can fit a fake shell over his Thinking Cap. Knock it off and the real thing is still there.',
+  390: 'Ted can program the Bug to fly by with a cable dangling just where he’ll need a lift.',
   391: 'Hiro can hide the controls for a second machine inside a toy his rival will think is broken.',
 }
 // Directed interactions let A beat B and B beat C without assuming A beats C.
@@ -55,125 +55,113 @@ function factors(c, opp, { arena, prep }) {
   if (own('magnet') && other('metal') && !other('cosmic'))
     add(
       c.id === 225 ? 0.98 : 2.2,
-      who + ' can immobilize the metal in ' + them + '’s body or armor without having to break through it.'
+      who + ' can hold ' + them + ' in place by pulling on the metal alone.'
     )
   if (own('spell') && other('magicRisk'))
     add(
       0.34,
-      who + ' has a magical route past the protection a Kryptonian normally enjoys against physical blows.'
+      them + ' can shrug off a lot of punches. The magic ' + who + ' brings to this fight is a different problem.'
     )
   // Energy control cannot soak up a change to the timeline or laws of physics.
   if (own('absorb') && other('energy') && !other('warp'))
     add(
       0.37,
-      who +
-        ' can draw power from some of ' +
-        them +
-        '’s energy attacks. A direct exchange of blasts favors the absorber.'
+      'If ' + them + ' opens fire, ' + who + ' can put some of that energy to use. Firing again could make things worse.'
     )
   if (own('machine') && (other('poison') || other('drain') || other('mind')))
     add(
       0.83,
-      'A machine’s body makes ' +
-        them +
-        '’s usual biological or mental attack less reliable against ' +
-        who +
-        '.'
+      other('poison')
+        ? 'A dose of poison that would put a person out cold may do very little to ' + who + '’s machinery.'
+        : other('mind')
+          ? them + ' would have to get inside a mind that runs at least partly on circuitry.'
+          : 'There’s less life for ' + them + ' to drain from an opponent made largely of machinery.'
     )
   if (own('phase') && (other('brawler') || other('blade') || other('force')) && !other('spell'))
     add(
       0.49,
-      who +
-        ' can phase through a direct hit. ' +
-        them +
-        ' needs a way to attack without making physical contact.'
+      who + ' can let a punch go right through. ' + them + ' has to wait for the split second when ' + who + ' turns solid to hit back.'
     )
   if (other('fireRisk') && (own('fire') || (time && own('tactician'))))
-    add(0.82, who + ' can use fire to break ' + them + '’s concentration before an attack takes hold.')
+    add(0.82, who + ' can bring fire into the fight. Even a little flame can break ' + them + '’s concentration.')
   let prepDetail = preparation[c.id]
   if (other('symbiote')) {
-    if (own('sonic')) add(1.18, who + ' can use a sustained sonic attack to separate the symbiote from its host.')
+    if (own('sonic')) add(1.18, who + ' can use sound to drive the symbiote off its host.')
     else if (own('fire')) add(0.95, who + ' can force the symbiote to pull back from its host with intense heat.')
     else if (time && own('tech') && own('tactician')) {
-      prepDetail = who + ' can prepare a sonic emitter to disrupt the bond between host and symbiote.'
+      prepDetail = who + ' has time to build a sonic weapon that could separate the symbiote from its host.'
       add(0.84 * time, prepDetail)
     }
   }
   if (own('freeze') && [187, 257, 296].includes(opp.id))
     add(0.93, who + ' can freeze ' + them + ' in one shape and take away the ability to squeeze free.')
   if (c.id === 289 && other('speedster') && !other('time'))
-    add(0.87, 'Snart can set a cold field across a speedster’s approach instead of trying to hit a moving target.')
+    add(0.87, 'Snart can freeze the whole path ahead of a speedster. That’s a much easier shot.')
   if (c.id === 304 && [212, 253, 259].includes(opp.id))
     add(0.81, 'Caitlin can draw heat directly from ' + them + ' and use that energy to stay on the offensive.')
   if (c.id === 187 && opp.id === 257)
-    add(0.65, 'Eel can flow through a gap in Reed’s grip. A tighter hold alone cannot keep him contained.')
+    add(0.65, 'If Reed leaves so much as a finger’s width of space in that grip, Eel can slip through.')
   if (c.id === 260 && other('brawler') && other('force') && opp.stats[4] <= 6)
-    add(0.21, 'Ben’s boxing footwork lets him step inside a wide swing and land a short, accurate counter.')
+    add(0.21, 'Ben knows how to step inside a big swing and land a short hook.')
   if (c.id === 269 && other('tech') && !other('cosmic'))
-    add(0.57, 'Kitty can pass through the casing and disrupt the circuitry inside it.')
+    add(0.57, 'Kitty can reach right through the casing. Just passing a hand through the circuits can short them out.')
   if (c.id === 266 && other('ranged') && !other('fast'))
-    add(0.39, 'Kurt can teleport behind a shooter before the next shot lines up.')
+    add(0.39, 'By the time the second shot goes off, Kurt could be standing behind the shooter.')
   if (c.id === 258 && !other('radar') && !other('mind') && !other('cosmic') && !other('warp'))
-    add(0.29, 'Sue can hide herself while projecting a second, invisible barrier behind ' + them + '.')
+    add(0.29, 'Sue can put an invisible wall right behind ' + them + '.')
   if (c.id === 262 && opp.id === 12)
     add(0.72, 'The suit’s earlier bond with Peter lets Eddie ambush him without setting off his spider-sense.')
   if (own('matter') && other('brawler') && !other('cosmic'))
     add(
       0.52,
-      who +
-        ' can alter the material around ' +
-        them +
-        ' to contain a charge. More muscle will not help if there is nowhere to plant a foot.'
+      who + ' can change what ' + them + ' is standing on. It’s hard to throw a good punch with nothing solid underfoot.'
     )
   if (own('rage') && other('brawler') && c.id === 40)
     add(
       0.19,
-      who + ' can turn a long exchange of heavy blows into a strength advantage as the fight escalates.'
+      'Every hit makes the Hulk angrier. Stay in punching range long enough and ' + them + ' will be fighting a much stronger Hulk.'
     )
   if (own('ranged') && other('blade') && !other('fast'))
-    add(0.36, who + ' can keep pressure on ' + them + ' while staying out of reach of the blades.')
+    add(0.36, who + ' can keep firing from well beyond the reach of ' + them + '’s blades.')
   if (own('shield') && other('ranged'))
     add(
       0.36,
-      who + ' can intercept incoming projectiles with a barrier. ' + them + ' needs a second angle of attack.'
+      who + ' can block the first shot. ' + them + ' needs to get around the shield before trying again.'
     )
   if (own('mind') && !other('mind') && !other('machine') && !other('cosmic') && !other('spell'))
     add(
       0.47,
-      who + ' can attack the mind directly. Physical resilience alone will not keep ' + them + ' safe.'
+      who + ' can get into ' + them + '’s head before either of them has to throw a punch.'
     )
   if (own('bind') && other('heal'))
-    add(0.31, 'Restraint gives ' + who + ' a way to win without having to outrun ' + them + '’s healing.')
+    add(0.31, who + ' can tie ' + them + ' up and wait. Healing doesn’t loosen the restraints.')
   if (own('portals') && other('adapt') && !other('portals'))
-    add(0.61, who + ' can remove ' + them + ' from the arena before adaptation becomes decisive.')
+    add(0.61, who + ' can send ' + them + ' through a portal before there’s time to adapt.')
   if (own('speedster') && !other('time') && !other('warp') && !other('cosmic') && !other('mind'))
-    add(0.5, who + ' can cross the gap before ' + them + ' completes an opening attack.')
+    add(0.5, who + ' could be across the arena and back before ' + them + ' finishes the first swing.')
   if (own('fast') && other('glass') && !time)
-    add(0.48, who + ' can cross the distance before ' + them + ' establishes a defense.')
+    add(0.48, who + ' can get to ' + them + ' before the defenses go up.')
   if (own('sonic') && (other('radar') || other('voice')))
     add(1.13, who + '’s sonic attack can disrupt the concentration ' + them + ' depends on.')
   if (c.id === 68 && other('mutant'))
-    add(0.43, who + ' can identify a repeated mutant attack and adjust defenses during the exchange.')
+    add(0.43, who + ' learns from every mutant attack. Trying the same thing twice may get you nowhere.')
   if (own('drain') && other('brawler') && !other('machine') && !other('cosmic'))
     add(0.48, 'A charge by ' + them + ' puts ' + who + ' within reach. ' + c.edge)
   if (own('hacker') && other('tech') && !other('hacker'))
     add(0.27, who + ' can attack the systems running ' + them + '’s equipment.')
   if (own('emp') && other('tech'))
-    add(0.28, 'An electrical disruption gives ' + who + ' a chance to interrupt ' + them + '’s equipment.')
+    add(0.28, who + ' could knock out ' + them + '’s gear with an electrical pulse.')
   if (own('fly') && !other('fly') && !other('energy') && !other('warp') && !other('mind') && opp.stats[1] < 7)
-    add(0.23, who + ' can attack from above and make ' + them + ' fight for every opening.')
+    add(0.23, who + ' can fly out of reach and pick the moment to dive. ' + them + ' has to wait for that pass.')
   if (own('radar') && other('sneak'))
     add(0.41, who + ' can track movement by sound, even if ' + them + ' drops out of sight.')
   if (own('warp') && !other('warp') && !other('cosmic'))
     add(
       0.54,
-      who +
-        ' can change the conditions of the fight itself. A conventional defense gives ' +
-        them +
-        ' little protection.'
+      who + ' can rewrite the little piece of reality ' + them + ' is standing in. Finding cover won’t do much good.'
     )
   if (own('force') && opp.stats[2] <= 5 && !other('phase') && !other('dodge'))
-    add(0.28, who + ' needs only one clean impact to overwhelm ' + them + '’s physical defenses.')
+    add(0.28, who + ' hits hard enough to put ' + them + ' down with one clean shot.')
   // Keeping one's balance or changing direction in a tight space can matter
   // even against someone who can move faster in a straight line.
   if (
@@ -184,22 +172,22 @@ function factors(c, opp, { arena, prep }) {
     !other('warp') &&
     c.stats[1] + 2 >= opp.stats[1]
   )
-    add(0.16, who + ' can change direction at close range and make ' + them + ' overcommit to a strike.')
+    add(0.16, who + ' can sidestep at the last second and catch ' + them + ' off balance after a missed swing.')
   if (c.id === 235 && (other('brawler') || other('force')) && !other('energy'))
     add(0.48, 'Rocket’s belt can redirect the energy of a hard hit into a stronger shield.')
   if (c.id === 201 && other('machine'))
-    add(0.25, 'Miles can deliver a bioelectric shock on contact and disrupt a mechanical opponent.')
+    add(0.25, 'Miles has a good chance of shorting out the machinery with a venom strike.')
   if (c.id === 218 && !other('portals') && !other('warp') && !other('cosmic') && !other('speedster'))
-    add(0.37, 'Manifold can send a rival off the field by bringing a distant location within arm’s reach.')
+    add(0.37, 'Manifold can fold space so that one more step takes his opponent right out of the arena.')
   if (c.id === 230 && other('fighter') && !other('machine') && !other('speedster'))
-    add(0.26, 'Cassandra reads changes in posture as a fighter commits to an attack.')
+    add(0.26, 'Cass can tell where a punch is going from the way the other fighter plants a foot.')
   if (c.id === 250 && (other('tech') || other('weapon') || other('ranged')) && !other('cosmic'))
     add(
       0.19,
-      'Felicia can nudge the odds toward a jammed weapon or a malfunction at the worst possible moment.'
+      'Weapons have a habit of jamming just when they’re pointed at Felicia.'
     )
   if (c.id === 256 && !other('machine') && !other('cosmic') && other('brawler'))
-    add(0.2, 'Panic at close range can turn Man-Thing’s touch into a burn.')
+    add(0.2, 'If you’re scared when Man-Thing touches you, you burn.')
   if (c.id === 311 && other('fighter') && !other('machine') && opp.stats[1] <= 6)
     add(0.42, 'Once Taskmaster has seen a combination, he can recognize its first move and counter the last.')
   // The core is green Kryptonite from this Earth. Do not assume that it
@@ -207,19 +195,19 @@ function factors(c, opp, { arena, prep }) {
   if (c.id === 332 && [1, 31, 137, 143, 334].includes(opp.id))
     add(2.3, 'Metallo can open his chest plate and expose ' + them + ' to green Kryptonite at close range.')
   if (c.id === 314 && other('brawler') && !other('radar') && !other('mind') && !other('cosmic'))
-    add(0.33, 'A charge at a projected target buys Mysterio time to lead his pursuer into a trap.')
+    add(0.33, 'Mysterio can put an image of himself right where he wants someone to charge.')
   // Changing size can defeat a suit or a grapple. It gives much less
   // protection from a room-wide attack or an opponent who can also shrink.
   if (c.id === 383 && other('tech') && !other('cosmic') && ![263, 264, 357, 231].includes(opp.id))
-    add(0.48, 'Ray can slip inside a housing and pull a contact loose at full weight before the casing opens.')
+    add(0.48, 'Ray can slip inside a piece of equipment and put his full weight on one little wire.')
   if (c.id === 357 && other('brawler') && !other('fast') && !other('energy'))
     add(0.36, 'Hank can shrink out of a hold and regain his size behind an opponent who is still reaching for him.')
   if (c.id === 364 && other('fighter') && !other('machine') && !other('mind') && opp.stats[4] > c.stats[4])
-    add(0.42, 'At close range David can borrow the technique behind a move, though he still has to supply the muscle.')
+    add(0.42, 'Get too close to David and he can borrow your training. He’ll have to supply his own muscle.')
   if (c.id === 367 && other('sneak'))
     add(0.44, 'Cindy’s Silk-Sense gives her a chance to dodge an ambush without seeing her attacker.')
   if (c.id === 362 && other('sneak'))
-    add(0.36, 'Bradley can scan beyond visible light for a target trying to disappear into the shadows.')
+    add(0.36, 'Bradley’s eyes pick up more than visible light. Hiding in the dark is a long shot.')
   if (c.id === 368 && other('weapon') && !other('cosmic'))
     add(0.36, 'A grip that slips or a shot that glances off a buckle can turn a clean hit into a near miss for Domino.')
   if (c.id === 355 && other('machine'))
@@ -242,46 +230,40 @@ function factors(c, opp, { arena, prep }) {
   if (time && c.id === 316 && !other('cosmic') && !other('warp'))
     add(0.78 * time, 'Sterns can program his Humanoid to cut off the escape route his opponent is most likely to take.')
   if (time && c.id === 335 && !other('cosmic') && !other('machine') && !other('warp'))
-    add(0.61 * time, 'Waller can use the dossier to plan a confrontation where her target has a reason to surrender.')
+    add(0.61 * time, 'Give Amanda Waller a file on somebody and she’s likely to find a reason they’d take a deal.')
   if (time && c.id === 257 && !other('cosmic') && !other('warp'))
     add(0.92 * time, opp.id === 187
-      ? 'Given lab time, Reed can design a cooling trap to hold Plastic Man in one shape.'
-      : 'Reed can test ways to contain ' + them + ' in the Baxter Building lab before the encounter.')
+      ? 'Reed can build a trap cold enough to keep Plastic Man stuck in one shape.'
+      : 'With a little time in his lab, Reed can build a cell specifically for ' + them + '.')
   if (time && c.id === 214 && !other('cosmic'))
-    add(0.66 * time, 'Forge can design a device for this specific fight and test it before the encounter.')
+    add(0.66 * time, 'Forge has time to invent a new weapon and find out if it works before he needs it.')
   if (own('tactician') && time) {
     const gear = own('tech') || own('spell') || own('scholar')
     add(
       (gear ? 1.12 : 0.65) * time,
-      prepDetail || who +
-        ' can study ' +
-        them +
-        '’s limitations in advance and prepare ' +
-        (gear ? 'a tailored countermeasure.' : 'a trap for the opening exchange.')
+      prepDetail || (gear
+        ? who + ' has time to study ' + them + '’s favorite attack and test a defense against it.'
+        : who + ' can study how ' + them + ' usually starts a fight and have a trap waiting.')
     )
   } else if (time && own('tech')) {
     add(
       0.51 * time,
-      prepDetail || 'Preparation gives ' + who + ' a chance to adapt existing technology to this particular opponent.'
+      prepDetail || who + ' can rework the usual gear after a look at what ' + them + ' can do.'
     )
   }
   if (time && own('adapt') && (own('tech') || own('machine')))
-    add(0.38 * time, who + ' gets a head start on adapting to ' + them + '’s abilities.')
+    add(0.38 * time, who + ' can start adapting to ' + them + '’s powers before the fight even begins.')
   if (time && other('kryptonian') && [11, 43, 44].includes(c.id))
     add(
       4.02 * time,
-      'With enough research, ' +
-        who +
-        ' can set up a red-sun trap. Catching ' +
-        them +
-        ' in it is the hard part.'
+      who + ' has time to rig up a red sun lamp. The trick is keeping ' + them + ' under it long enough to lose those powers.'
     )
   if (time && c.id === 54 && opp.id === 2)
-    add(1.42 * time, 'Apocalypse can reinforce his Celestial armor specifically against an Asgardian attack.')
+    add(1.42 * time, 'Apocalypse knows what an enchanted Asgardian weapon can do to his armor. He’s got time to reinforce it.')
   if (time && c.id === 26 && opp.id === 40)
     add(
       0.86 * time,
-      'Stark can bring specialized Hulkbuster equipment instead of relying on his regular suit.'
+      'Tony has time to get the Hulkbuster armor out of storage.'
     )
   if (time && c.id === 51 && opp.id === 52)
     add(
@@ -290,20 +272,16 @@ function factors(c, opp, { arena, prep }) {
     )
   situational = false
   if (!time && own('fast') && other('tactician'))
-    add(0.28, 'No warning gives ' + who + ' the first move before ' + them + ' can prepare a countermeasure.')
+    add(0.28, who + ' is quick enough to get the first shot in. That leaves ' + them + ' very little time to come up with a plan.')
   if (c.id === 89 && !other('cosmic') && (other('fighter') || other('brawler')))
     add(
       0.45,
-      'Amazo can add ' +
-        them +
-        '’s physical gifts to a set of copied League powers. A contest of brute force only gives the android more options.'
+      'Amazo can copy ' + them + '’s strength and still use the powers it picked up from the Justice League.'
     )
   if (c.id === 131 && (other('fast') || other('speedster')) && !other('time'))
     add(
       0.47,
-      'Zoom speeds up his own timeline. Matching his running speed alone leaves ' +
-        them +
-        ' exposed to the next blow.'
+      'Time passes faster for Zoom. Even if ' + them + ' keeps up with him on foot, Hunter has longer to think about the next punch.'
     )
   if (c.id === 160 && other('metal') && !other('cosmic'))
     add(-1.23, 'Proteus risks losing his host if he comes into contact with metal.')
@@ -314,10 +292,10 @@ function factors(c, opp, { arena, prep }) {
     if (c.id === 15 && opp.id === 188)
       add(
         0.96,
-        'Arthur can track Namor through the life in the surrounding water and time a trident strike as he dives.'
+        'In the ocean, Arthur can ask the local fish where Namor is coming from.'
       )
     if (own('aquatic'))
-      add(2.1, 'The open ocean lets ' + who + ' maneuver and attack from below, using the water as cover.')
+      add(2.1, who + ' can dive deep enough to disappear from view, then come straight up under ' + them + '.')
     if (c.id === 259)
       add(-0.33, 'A dive below the surface could smother Johnny’s flames and keep him from taking off again.')
     if (c.id === 319) add(-0.76, 'Seawater clumps Sandman’s grains together and slows his changes of shape.')
@@ -326,7 +304,7 @@ function factors(c, opp, { arena, prep }) {
     if (c.id === 400)
       add(0.65, 'Tora can freeze the surface under her feet and raise fresh cover from the water around her.')
     if (own('storm'))
-      add(0.48, who + ' can turn strong winds over the ocean into a weapon in the skies and on the surface.')
+      add(0.48, who + ' can whip up a gale over open water. Bad news for anyone trying to swim or fly through it.')
     if (
       !own('fly') &&
       !own('aquatic') &&
@@ -339,17 +317,17 @@ function factors(c, opp, { arena, prep }) {
       add(-0.55, who + ' loses solid footing in open water.')
   }
   if (arena === 'city') {
-    if (c.id === 266) add(0.39, 'Kurt can use a rooftop as a new launch point between short jumps.')
+    if (c.id === 266) add(0.39, 'Kurt can get across town in a few short jumps from rooftop to rooftop.')
     if (c.id === 276) add(0.34, 'A city gives Rocket spare parts for a field repair or a second weapon.')
     if (c.id === 366) add(0.49, 'Jessica can climb a sheer wall and glide off the roof to strike from above.')
     if (c.id === 395) add(0.33, 'Stephanie can anchor a grappling line above street level and lift herself out of reach.')
-    if (own('sneak')) add(0.4, who + ' can use alleys and rooftops to hide the angle of the next attack.')
-    if (own('magnet')) add(0.85, 'Steel beams and metal debris put an arsenal within ' + who + '’s reach.')
+    if (own('sneak')) add(0.4, who + ' can duck down an alley and be on the roof before anyone thinks to look up.')
+    if (own('magnet')) add(0.85, 'In a city, ' + who + ' can put every steel beam and parked car to work.')
     if (own('hacker')) add(0.28, who + ' has a city’s worth of electronics to use.')
     if ([317, 339].includes(c.id))
       add(0.68, who + ' can draw a fresh charge directly from the city’s power grid.')
     if ([12, 201, 221, 307, 323, 367].includes(c.id))
-      add(0.73, 'Buildings give ' + who + ' anchors to redirect a swing and attack from unexpected angles.')
+      add(0.73, 'Buildings give ' + who + ' plenty of places to anchor a web and swing in from above.')
   }
   return notes
 }
@@ -390,17 +368,17 @@ const cases = {
   '210-236': [
     210,
     0.09,
-    'Riri can challenge the systems that guide the hammer. John needs to cut the distance before she can interfere with his armor.',
+    'Riri can try to jam the signal that calls John’s hammer back. John’s better off hanging on to it.',
   ],
   '62-77': [
     62,
     0.18,
-    'Lucifer can give raw creation a new shape. The original Beyonder already operates beyond the universe they are fighting over, giving him a chance to change its terms first.',
+    'Lucifer once shaped a universe out of the energy Michael released. The original Beyonder could change that universe from the outside while Lucifer was still working on it.',
   ],
   '78-82': [
     78,
     0.09,
-    'The Tribunal can intervene across universes. This Eternity speaks for one universe, which puts his whole domain inside the Tribunal’s jurisdiction.',
+    'In this version, Eternity is one universe. The Living Tribunal can pass judgment on that entire universe.',
   ],
   '77-79': [
     77,
@@ -415,17 +393,17 @@ const cases = {
   '60-86': [
     86,
     0.17,
-    'Adult Franklin can move an opponent out of the fight by folding space. That gives him a way past Galactus’s ability to feed on a direct blast.',
+    'Firing an energy blast at Galactus might just feed him. Franklin would be better off folding space and leaving him on the other side of the universe.',
   ],
   '1-87': [
     87,
     0.15,
-    'Prime can match Clark in flight and keep fighting after extraordinary punishment. Clark’s best escape is a change in sunlight, hard to arrange without warning.',
+    'It took two Supermen to fly Prime through a red sun and slow him down. Under a yellow sun, our money’s on Prime.',
   ],
   '1-109': [
     109,
     0.1,
-    'Alpheus can strand Superman in another reality. Clark once reached the Forge after flying through a string of suns, a boost he lacks here.',
+    'Last time Clark hit the World Forger that hard, he’d just flown through a string of suns. Here the Forger can strand him in another reality before he gets a chance to recharge.',
   ],
   '30-85': [
     30,
@@ -435,12 +413,12 @@ const cases = {
   '13-129': [
     13,
     0.09,
-    'Wally can change the pace by lending or taking speed. Thawne’s connection to a different force makes that a dangerous opening gambit.',
+    'Wally can steal speed from other runners. The catch with Thawne is that he draws on a Speed Force of his own.',
   ],
   '13-131': [
     13,
     0.07,
-    'Hunter changes his personal clock. Wally’s best answer is to phase through the first strike and use the moment Hunter reappears to counter.',
+    'Zoom changes how fast time passes for him. Wally can let the first punch pass right through him while he works out the timing.',
   ],
   '13-137': [
     13,
@@ -455,22 +433,22 @@ const cases = {
   '40-192': [
     40,
     0.23,
-    'Ross heats up under pressure. If Bruce can force a long exchange, his growing strength matters just as the Red Hulk starts to overheat.',
+    'When the two Hulks get mad, Bruce gets stronger and Ross gets hotter. Sooner or later Ross has to stop and cool off.',
   ],
   '2-136': [
     2,
     0.15,
-    'Jane can steer her hammer around a block. The Odinson has fought with Mjolnir for centuries and knows how to press the attack while it returns.',
+    'Jane can make Mjolnir turn corners that would surprise even Thor. He’s had centuries of practice fighting with his bare hands while he waits for the hammer to come back.',
   ],
   '7-117': [
     7,
     0.1,
-    'Sinestro attacks through fear. John can use several interlocking constructs to keep a second line of defense after the first breaks.',
+    'John was an architect. He can build a shield that stays up even if Sinestro punches a hole through the middle of it.',
   ],
   '1-199': [
     1,
     0.13,
-    'Icon can meet Clark in the air. Superman’s advantage is a quicker change of direction as Icon lines up an energy blast.',
+    'Icon can keep up with Clark in a straight sprint. We’d give Superman the edge on the turn, particularly if Icon has to stop and aim.',
   ],
   '80-86': [
     80,
@@ -485,17 +463,17 @@ const cases = {
   '1-3': [
     1,
     0.02,
-    'Clark has the speed to keep this at range. Diana’s most dangerous opening is getting the lasso around him before he can break contact.',
+    'Clark can stay well out of reach and use his heat vision. If he comes in for a punch, Diana has a shot at getting the lasso around his wrist.',
   ],
   '1-11': [
     1,
     0,
-    'Batman has little time to react to a high-speed disarm. Clark can take away the utility belt before Bruce can reach for it.',
+    'Bruce has to get a hand to his utility belt. Clark could have the belt off him before he gets that far.',
   ],
   '1-12': [
     1,
     0.02,
-    'Spider-sense may warn Peter of the first blow. Superman can keep up with every dodge and tear through ordinary webbing.',
+    'Peter will feel the first punch coming. The trouble is finding a place to dodge that Superman can’t get to first.',
   ],
   '1-40': [
     1,
@@ -510,22 +488,22 @@ const cases = {
   '1-58': [
     58,
     0.31,
-    'The Surfer can manipulate the solar energy behind Superman’s strength. That gives him a path to victory without testing Clark’s chin.',
+    'Clark stores energy from the sun in his cells. The Surfer can try to draw it out of him from a safe distance.',
   ],
   '2-40': [
     2,
     0.06,
-    'Thor can keep Hulk at hammer range and use a storm to limit his approach. A prolonged clinch would take away both advantages.',
+    'We like Thor’s chances if he stays in the air and keeps throwing Mjolnir. If the Hulk gets a grip on his cape, we’re less sure.',
   ],
   '2-39': [
     2,
     0.15,
-    'Both can call down lightning. Thor can use Mjolnir to control the exchange and his experience to turn an opening into a decisive grapple.',
+    'Thor knows a fair bit about redirecting lightning. Billy might regret calling for a bolt with Mjolnir that close.',
   ],
   '2-54': [
     2,
     0.05,
-    'A fully experienced Thor can use the weather and Mjolnir to keep Apocalypse off balance while he looks for a gap in the armor.',
+    'Thor learned the hard way how tough that Celestial armor is. This time around he’s got Mjolnir and a few more centuries of practice.',
   ],
   '3-4': [
     3,
@@ -535,12 +513,12 @@ const cases = {
   '5-6': [
     6,
     0.18,
-    'Magneto can strike from above the vines and move metal without touching Ivy. Airborne toxins could still slip past an ordinary magnetic barrier.',
+    'Magneto can fly above the vines and pin Ivy down with a piece of scrap metal. He’ll want to stay upwind of the pollen.',
   ],
   '6-8': [
     6,
     0.65,
-    'Logan’s adamantium is the decisive liability. Magneto can pin his skeleton in place without having to overcome his healing factor.',
+    'Logan has adamantium on every bone in his body. Magneto could hold him six inches off the ground all afternoon.',
   ],
   '7-58': [
     58,
@@ -550,7 +528,7 @@ const cases = {
   '8-12': [
     12,
     0.27,
-    'Spider-sense and webs let Peter keep the claws at a distance. If Logan gets a hold of him, the fight changes immediately.',
+    'Logan can cut through webbing, so Peter has to stick his arms down separately and keep those claws pointed away from the webs.',
   ],
   '11-14': [
     14,
@@ -560,12 +538,12 @@ const cases = {
   '11-20': [
     11,
     0.53,
-    'Smoke alone will not fool radar sense. Batman’s sonic gear gives him a more promising way to interrupt Matt’s timing.',
+    'Matt could pick Bruce out of a smoke cloud by his heartbeat. A sonic blast from the utility belt would give him a lot more trouble.',
   ],
   '11-43': [
     43,
     0.03,
-    'The warsuit gives Lex the reach to fight from above. Bruce has to disable it before he can exploit his advantage in hand-to-hand combat.',
+    'Lex can stay a few hundred feet up and fire away. Bruce needs a way to get that suit on the ground.',
   ],
   '13-40': [
     13,
@@ -575,17 +553,17 @@ const cases = {
   '36-57': [
     57,
     0.06,
-    'The Spectre can challenge the spirit of a host directly. Whether divine authority extends to the full Phoenix Force is the biggest uncertainty.',
+    'The Spectre can go after the soul of the host. It’s less clear what he could do to the Phoenix Force once it left the host behind.',
   ],
   '40-66': [
     66,
     0.04,
-    'Sentry has options at the molecular level that Hulk cannot match. His ability to stay in control under pressure is the deciding question.',
+    'Bob managed to put himself back together after the Molecule Man tore him apart. Even the Hulk has a hard time keeping someone like that down.',
   ],
   '51-52': [
     52,
     0.08,
-    'Ultron’s armored frame is ready for a direct confrontation. Brainiac has a stronger case if he gets time to isolate the network first.',
+    'Brainiac might wreck the first body. We’d give him better odds if he had time to find out how many more Ultrons were waiting.',
   ],
   '55-56': [
     55,
@@ -600,28 +578,28 @@ const cases = {
   '57-59': [
     59,
     0.06,
-    'The Anti-Monitor brings his own power to the fight. Without the help of Earth’s sorcerers, the Spectre has less freedom to match it.',
+    'The last time the Spectre held off the Anti-Monitor at the dawn of time, Earth’s sorcerers were helping him. This time he’s on his own.',
   ],
   '57-62': [
     62,
     0.18,
-    'The original Beyonder can alter the rules of the confrontation from outside the multiverse. The Spectre’s authority to retaliate depends on his divine mandate.',
+    'The original Beyonder could reach into the multiverse and change it. The question for the Spectre is whether his authority goes far enough to reach back.',
   ],
   '59-62': [
     62,
     0.12,
-    'The original Beyonder can rewrite the reality in which an antimatter wave travels. The Anti-Monitor needs to act before that happens.',
+    'The Anti-Monitor can send a wave of antimatter through a universe. The original Beyonder can change what happens when it hits matter.',
   ],
 }
 
 const fallback = [
-  (n, m) => n + ' can break ' + m + '’s guard in a direct exchange.',
-  (n, m) => n + ' can act first and keep ' + m + ' from getting into position.',
-  (n, m) => n + ' has a better chance of surviving the first exchange and wearing ' + m + ' down.',
-  (n, m) => n + ' has a wider range of powers to bring to bear before ' + m + ' can respond.',
-  (n, m) => n + ' has the combat training to punish a mistake in ' + m + '’s timing.',
-  (n, m) => n + ' can adapt the plan as soon as ' + m + ' reveals a weakness.',
-  (n, m) => n + ' can pivot out of reach and attack while ' + m + ' is still turning.',
+  (n, m) => n + ' has the strength to push right through ' + m + '’s guard.',
+  (n, m) => n + ' can get to ' + m + ' before the first attack is ready.',
+  (n, m) => n + ' can take more punishment than ' + m + '.',
+  (n, m) => n + ' has more ways to get past ' + m + '’s defenses.',
+  (n, m) => n + ' has more training to fall back on if ' + m + ' gets close.',
+  (n, m) => n + ' has a good chance of figuring out what works against ' + m + ' on the fly.',
+  (n, m) => n + ' can dodge a swing and hit back while ' + m + ' is still turning.',
 ]
 function evaluate(a, b, scene) {
   const key = a.id + '-' + b.id

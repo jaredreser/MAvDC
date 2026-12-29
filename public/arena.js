@@ -75,7 +75,7 @@ function controls(scene, revealed = false) {
 export function matchup({ a, b, scene }) {
   return `<section class="arena">
     ${isTeam(a) ? title('Team', 'battle') : title('Who would', 'win?')}
-    <p class="subheading">${isTeam(a) ? 'Full teams. ' : ''}Vote to reveal the fan results and the AI pick. No sign-in needed.</p>
+    <p class="subheading">${isTeam(a) ? 'Vote for the whole team' : 'Pick a winner'} to see how everyone else voted and who the AI picked. No sign-in needed.</p>
     <div class="versus-row">
       ${fighter(a, 'a')}${versusMark()}${fighter(b, 'b')}
     </div>
@@ -116,7 +116,7 @@ export function teamBattles(scene, { onRanking = false, match } = {}) {
     <div class="trio">${items}</div>
     ${onRanking
       ? '<button class="text-tool" type="button" data-action="pick-teams">Choose two teams</button>'
-      : `<a class="text-tool" data-duel href="/?view=teams&amp;arena=${scene.arena}&amp;prep=${scene.prep}">Explore team rankings</a>`}
+      : `<a class="text-tool" data-duel href="/?view=teams&amp;arena=${scene.arena}&amp;prep=${scene.prep}">See team rankings</a>`}
   </section>`
 }
 
@@ -132,7 +132,7 @@ function rankingPromo(scene) {
   return `<section class="rank-promo" aria-labelledby="rank-invite">
     <div>${sticker('trophy')}
       <div><h2 id="rank-invite">Character rankings</h2>
-        <p>Who’s the smartest, the fastest, or both? Compare abilities, match wins and popularity.</p>
+        <p>Who’s fastest? Who wins the most fights? See our top 200 for each publisher.</p>
       </div>
       <div class="rank-links">${links.join('')}</div>
     </div>
@@ -148,7 +148,7 @@ export function featured(scene, teamMode = false, match) {
   return `<section class="featured new-spread opener">
     <h2 class="ruled"><span>Comic counterparts</span></h2>
     <div class="trio">${items}</div>
-    <a class="text-tool" data-duel href="/?view=counterparts&amp;arena=${scene.arena}&amp;prep=${scene.prep}">Explore all ${counterparts.length} pairs</a>
+    <a class="text-tool" data-duel href="/?view=counterparts&amp;arena=${scene.arena}&amp;prep=${scene.prep}">See all ${counterparts.length} pairs</a>
   </section>
   ${quizPromo()}
   ${newsstand(scene)}
@@ -204,8 +204,8 @@ function fanPanel(a, b, others) {
     <div class="poll-body">
       ${
         total
-          ? `<p class="other-count">${countWord(total, 'other vote')} under these conditions</p>${line(a, first)}${line(b, 100 - first)}`
-          : `<div class="empty-poll"><strong>You’re first!</strong><p>No other fans have voted on this matchup under these conditions yet.</p></div>`
+          ? `<p class="other-count">${countWord(total, 'other vote')} for these rules</p>${line(a, first)}${line(b, 100 - first)}`
+          : `<div class="empty-poll"><strong>You’re first!</strong><p>Send this matchup to a friend and see if they agree.</p></div>`
       }
       <div class="fan-tools">
         <button data-action="refresh" class="text-tool">${icon('change')}Refresh</button>
@@ -227,9 +227,9 @@ function teamEdges(edges, a, b) {
         })
         .join('')}</tbody>
     </table>
-    ${[a, b].map((t) => (edges[t.id].bonus ? `<p><b>${t.name}</b> earns +${edges[t.id].bonus} for ${edges[t.id].label}.</p>` : '')).join('')}
+    ${[a, b].map((t) => (edges[t.id].bonus ? `<p><b>${t.name}</b> +${edges[t.id].bonus} for ${edges[t.id].label}.</p>` : '')).join('')}
     ${edges.tieBreak ? `<p>${edges.tieBreak} breaks the tie.</p>` : ''}
-    <p>Power includes the selected terrain and prep. Each side can earn one bonus for exploiting a weakness.</p>
+    <p>Power already includes location and prep time. Each team gets at most one bonus for taking advantage of a weakness.</p>
   </details>`
 }
 function aiPanel(a, b, ai) {
@@ -279,7 +279,7 @@ function statTable(a, b) {
       <span>Attribute total</span>
       <b><span class="sr-only">${b.name} </span>${attributeTotal(b)} / ${maximum}</b>
     </div>
-    <p>${group ? 'The total adds six team grades. Team power also weighs the grades for prep time and adjusts for terrain.' : 'Each grade is out of 10. The number below it is the character’s rank within their publisher. Only grades count toward the total.'}</p>
+    <p>${group ? 'This total adds up the six grades. Team power also takes location and prep time into account.' : 'The seven grades add up to 70 possible points. The smaller numbers show each character’s rank among Marvel or DC characters.'}</p>
   </section>`
 }
 export function result({ a, b, scene }, { choice, others, ai }) {
@@ -317,7 +317,7 @@ function radioGroup(label, name, options, chosen) {
 }
 export function settings({ arena, prep }, group = false) {
   return `${modalTop('Set the scene', 'dial')}<form id="settings">
-    <p>${group === 'teams' ? 'Each team fights as a unit in its featured era. Standard gear, no outside help. Win by incapacitation, surrender or removal from the fight.' : rules}</p>
+    <p>${group === 'teams' ? 'Use the full lineup from each team’s era, with their usual gear and no outside help. A team wins if the other side surrenders, can’t keep fighting or gets taken out of the arena.' : rules}</p>
     <div class="radio-pair">${radioGroup('Location', 'arena', arenas, arena)}${radioGroup('Preparation', 'prep', prepTimes, prep)}</div>
     <div class="dialog-actions"><button type="reset" data-action="reset-rules" class="text-tool">Reset to defaults</button>
     <button type="submit" class="big-button">Apply rules</button></div>

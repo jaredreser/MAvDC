@@ -13,12 +13,12 @@ export const representatives = (t) => t.faces.map((id) => lookup.get(id))
 // the standings, profile breakdown and ballot server.
 export const teamAxes = ['Impact', 'Defense', 'Control', 'Depth', 'Teamwork', 'Planning']
 export const teamCriteria = [
-  'How much damage can they inflict or avert in one attack?',
+  'How much damage can they do or prevent with one move?',
   'Can they protect one another and stay in the fight?',
-  'Can they contain, displace or disable a superior force?',
-  'How many fronts can they cover if someone falls?',
-  'How reliably can they coordinate under pressure?',
-  'What can they learn, build and put into action with time?',
+  'Can they trap a stronger opponent or take them out of the fight?',
+  'If a key member goes down, who can take over?',
+  'How well do they work together when the plan goes wrong?',
+  'What could they do with a week or a year to get ready?',
 ]
 export const teamWeights = {
   none: [30, 15, 20, 10, 20, 5],

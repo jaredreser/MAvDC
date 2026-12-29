@@ -19,12 +19,12 @@ export const teamData = [
     attacks: ['rush', 'mind', 'breach'],
     risks: ['arcane', 'trap'],
     gamePlan:
-      'Wally West can move first while J’onn links the seven telepathically. That lets Superman and Diana hit the same opening before it closes.',
-    setup: 'Batman can plan around a target’s weakness and assign Kyle and Wally to protect the first move.',
+      'By the time J’onn gets all seven talking telepathically, Wally could already be behind the other team. Superman and Wonder Woman can hit from the front together.',
+    setup: 'Give Batman a week with a list of names and he’ll know who to go after first. Kyle can shield the team while Wally gets everyone into position.',
     scope:
-      'Superman, Wonder Woman and Batman fight alongside Aquaman, Martian Manhunter, Wally West’s Flash and Kyle Rayner’s Green Lantern.',
+      'We’re using the seven from Grant Morrison’s first JLA story. Superman, Wonder Woman, Batman, Aquaman and Martian Manhunter fight alongside Wally West as the Flash and Kyle Rayner as Green Lantern.',
     feat: 'The Hyperclan beat the League in separate fights. Batman exposed their Martian weakness, and the League turned fire against an invasion force.',
-    limit: 'Split them up early and Batman may have a solution he can’t get to his teammates in time.',
+    limit: 'Separate Bruce from J’onn early and the rest of the League may never hear the plan.',
     reading: 'JLA (1997) #1–4, New World Order',
     links: [
       {
@@ -37,7 +37,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'J’onn can relay a discovery from Batman to the whole League, earning a 10 for teamwork. The seven have fewer reserves than the Avengers.',
+      'Batman only had to figure out the Hyperclan’s secret once. With J’onn there, all seven can know what Bruce knows in an instant. That’s a 10 for teamwork. If the first seven go down, though, they have fewer people to call than the Avengers.',
   },
   {
     id: 2002,
@@ -56,14 +56,14 @@ export const teamData = [
     attacks: ['siege', 'breach', 'rush'],
     risks: ['mind', 'scatter'],
     gamePlan:
-      'With Thor, Hulk and Hyperion holding the line, Manifold can deliver a second strike team behind it. Losing the first wave still leaves a dozen options.',
+      'It’s easy to lose track of Manifold when you’ve got Thor, Hulk and Hyperion coming at you. That’s how a second group of Avengers ends up behind you.',
     setup:
-      'Stark can equip several specialist squads, and Rogers can rehearse a rescue in case one gets cut off.',
+      'Steve can divide the 18 Avengers into squads and Tony can equip each one for a different job. They can even have a rescue party ready if the first group gets stuck.',
     scope:
-      'The first six to land on Mars are Captain America, Iron Man, Thor, Hulk, Black Widow and Hawkeye. Captain Universe, Hyperion, Captain Marvel, Smasher, Manifold, Falcon, Spider-Man, Spider-Woman, Wolverine, Shang-Chi, Sunspot and Cannonball bring the roster to 18.',
+      'Six Avengers go to Mars first. That’s Captain America, Iron Man, Thor, Hulk, Black Widow and Hawkeye. We count the twelve who come to the rescue too. They’re Captain Universe, Hyperion, Captain Marvel, Smasher, Manifold, Falcon, Spider-Man, Spider-Woman, Wolverine, Shang-Chi, Sunspot and Cannonball.',
     feat: 'On Mars, Hyperion checked a mind-controlled Hulk while Spider-Man and Wolverine freed their teammates. Captain Universe destroyed Aleph and persuaded Ex Nihilo and Abyss to spare Earth.',
     limit:
-      'Captain Universe acted on her own judgment, so even Captain America cannot count on a cosmic intervention on command.',
+      'Captain Universe makes up her own mind about when to intervene. Even Steve Rogers can’t give her orders.',
     reading: 'Avengers (2012) #1–3',
     links: [
       {
@@ -76,7 +76,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The 18 Avengers earn a 10 for depth. They could lose the first six on Mars and still field two equally large rescue teams.',
+      'We gave them a 10 for depth. Lose six Avengers on Mars and you still have enough people to send two more teams the same size.',
   },
   {
     id: 2003,
@@ -95,13 +95,13 @@ export const teamData = [
     attacks: ['mind', 'breach'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Raven can carry teammates through danger while Nightwing directs two fronts. They win by pulling one opponent out of position.',
-    setup: 'Cyborg can map an escape route so Nightwing can commit the team without leaving anyone behind.',
+      'Raven can take a few Titans with her when she teleports. Dick can use that to catch an opponent alone and bring the team right to them.',
+    setup: 'Cyborg can work out several ways in and out. That gives Nightwing the freedom to split up the team and bring everyone back together for a rescue.',
     scope:
-      'Nightwing leads Starfire, Cyborg, Donna Troy as Wonder Girl, Changeling, Jericho and Raven. We count Raven acting freely, without Trigon controlling her.',
+      'Nightwing leads Starfire, Cyborg, Donna Troy as Wonder Girl, Changeling, Jericho and Raven. We’re counting Raven while she’s free of Trigon’s control.',
     feat: 'Trigon conquered Earth and turned Raven against her friends. The Titans fought to free both Raven and the planet, with help from Lilith and Arella.',
     limit:
-      'Freeing Raven depended on her unique bond with Trigon. Against another sorcerer, the Titans have to find a different opening.',
+      'The Titans have gone up against Trigon, but they won that fight with help they won’t have here.',
     reading: 'The New Teen Titans (1984) #1–5, The Terror of Trigon',
     links: [
       {
@@ -114,7 +114,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Titans earn 9 for teamwork. They can coordinate a rescue even with their most powerful ally fighting against them.',
+      'Think of the trouble it took to get Raven back. The Titans pulled off the rescue with one of their most powerful friends on the other side. That earned them a 9 for teamwork.',
   },
   {
     id: 2004,
@@ -133,14 +133,14 @@ export const teamData = [
     attacks: ['mind', 'siege'],
     risks: ['scatter', 'trap'],
     gamePlan:
-      'Jean Grey can keep the two squads in contact while Storm and Iceman reshape the battlefield. Cyclops can then direct fire into the only clear lane.',
+      'Storm and Iceman can leave exactly one safe route through a blizzard. Jean can tell both teams where it is and Scott can aim straight down it.',
     setup:
-      'Danger Room drills let the Blue and Gold teams practice swapping roles when an opponent shuts down one power.',
+      'A few rehearsals in the Danger Room give Scott and Ororo a chance to find out who can take over if someone’s powers stop working.',
     scope:
-      'Cyclops leads Wolverine, Rogue, Gambit, Beast and Betsy Braddock as Psylocke. Storm commands Jean Grey, Iceman, Colossus and Archangel, with Forge and Banshee joining the rescue.',
+      'Cyclops leads the Blue team with Wolverine, Rogue, Gambit, Beast and Betsy Braddock as Psylocke. Storm’s Gold team includes Jean Grey, Iceman, Colossus and Archangel. Forge and Banshee join the rescue too.',
     feat: 'Storm’s squad infiltrated Asteroid M to rescue Professor X and the Blue team. Both groups escaped as Magneto held off a plasma cannon.',
     limit:
-      'When the Blue team fell under enemy control, their rescuers had to fight friends as well as foes.',
+      'Get control of one X-Man’s mind and the others may have to spend the fight trying to save a friend.',
     reading: 'X-Men (1991) #1–3',
     links: [
       {
@@ -153,7 +153,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Blue and Gold can trade command, flank an enemy and rescue each other. That gives the X-Men top marks for teamwork and a 9 for depth.',
+      'There’s a whole second team ready to come for the first. Blue and Gold know each other’s moves well enough to swap jobs halfway through a fight. We gave them 9 for depth and 10 for teamwork.',
   },
   {
     id: 2005,
@@ -172,13 +172,13 @@ export const teamData = [
     attacks: ['arcane', 'breach'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Diana buys the casters time. Zatanna and Fate can end a contest by binding or removing a foe who could take a punch from a god.',
+      'Get past Wonder Woman fast or Zatanna and Doctor Fate have time to put you in chains, or in another dimension.',
     setup:
-      'Constantine and Detective Chimp can identify the rule behind a curse and prepare a way around it.',
+      'Constantine and Detective Chimp have a knack for finding the one thing that will break a curse. Zatanna and Fate can have the spell ready before the fight starts.',
     scope:
-      'Wonder Woman, Zatanna, Swamp Thing, Detective Chimp, Khalid Nassour as Doctor Fate and Man-Bat draw John Constantine into their war against the Otherkind.',
+      'Wonder Woman, Zatanna, Swamp Thing, Detective Chimp, Man-Bat and Khalid Nassour as Doctor Fate are fighting the Otherkind. We’re including John Constantine, who gets pulled into it too.',
     feat: 'The Upside-Down Man overwhelmed Diana, Zatanna and Swamp Thing together. The team bought Zatanna another chance to work a spell against him.',
-    limit: 'Their biggest spells demand time and sacrifice, which leaves an opening for a fast attack.',
+    limit: 'Their biggest spells take time. A fast opponent can get to the magician before the magic starts.',
     reading: 'Justice League Dark (2018) #25–28',
     links: [
       {
@@ -191,7 +191,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The team earns 10 for control. Banishing a threat or breaking the spell that sustains it can end a fight even when Diana’s strongest blow fails.',
+      'A fight Diana can’t win with her fists might be over as soon as Zatanna finishes a spell. Between her and Doctor Fate, this team can find a way to send almost anybody home. We gave them a 10 for control.',
   },
   {
     id: 2006,
@@ -210,14 +210,14 @@ export const teamData = [
     attacks: ['arcane', 'siege'],
     risks: ['mind', 'trap'],
     gamePlan:
-      'Hulk and Namor put opponents under direct pressure while Strange and the Surfer attack through entirely different defenses.',
+      'While Hulk and Namor wrestle the biggest threats, Doctor Strange can open a portal and the Surfer can drain the power from an incoming blast.',
     setup:
-      'Strange can prepare wards and routes between battlefields, provided the others agree to follow the plan.',
+      'Strange could have protective spells and a way home ready for everybody. Getting Namor to stick to the plan might take the rest of the week.',
     scope:
       'Doctor Strange coordinates Hulk, Silver Surfer, Namor, Valkyrie and Hawkeye on a worldwide search for the pieces of the Evil Eye.',
     feat: 'Hawkeye got away from Iron Man with one fragment. Strange secured another against Black Panther and Mantis, while Hulk kept Thor occupied.',
     limit:
-      'Loki and Dormammu tricked both groups into fighting, and even a successful retrieval played into their hands.',
+      'Loki and Dormammu once talked the Defenders into doing their work for them. It helps to get the story to them before they compare notes.',
     reading: 'Defenders (1972) #8–11 and Avengers (1963) #115–118',
     links: [
       {
@@ -230,7 +230,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Having both Hulk and the Surfer gives the Defenders a 10 for impact. Their habit of splitting up gives them a 7 for teamwork.',
+      'The Hulk and the Silver Surfer on the same team are worth a 10 for impact. Getting them to stay in the same place is another matter. We stopped at 7 for teamwork.',
   },
   {
     id: 2007,
@@ -249,13 +249,13 @@ export const teamData = [
     attacks: ['mind', 'trap'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Cheetah can keep a speedster busy while Grodd or Sinestro attacks the rest of the team through fear and misdirection.',
-    setup: 'Luthor can plant a second threat that punishes anyone who rushes to stop the first.',
+      'Cheetah can keep a speedster busy while Grodd gets inside the other team’s heads. Sinestro is at his best once people start getting scared.',
+    setup: 'Lex likes to give the other team a crisis they can’t ignore. That way he knows exactly where they’ll be when he springs the real trap.',
     scope:
       'Lex Luthor recruits the Joker, Gorilla Grodd, Sinestro, Cheetah and Black Manta to attack the Justice League on several fronts.',
     feat: 'Lex and the Joker slipped inside Superman and Martian Manhunter. Elsewhere, Cheetah and Black Manta forced Wonder Woman into an underwater fight.',
     limit:
-      'With no time to plant a trap, the Legion loses the chance to choose where and how its rivals fight.',
+      'Catch the Legion by surprise and Lex loses his favorite advantage. He can’t choose where everybody will be standing.',
     reading: 'Justice League (2018) #4–7, The Totality',
     links: [
       {
@@ -268,7 +268,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Luthor gets 10 for planning. His elaborate schemes can put each opponent in exactly the wrong place. Getting six villains to improvise together is much harder.',
+      'Lex can arrange for Wonder Woman to be underwater just when Black Manta needs her there. A 10 for planning comes easily. We’d be less sure of the six of them working together after a surprise.',
   },
   {
     id: 2008,
@@ -287,14 +287,14 @@ export const teamData = [
     attacks: ['mind', 'arcane', 'trap'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Doom, Loki and Emma Frost can each win without trading blows. Trust is the scarce resource when their plans collide.',
+      'Emma Frost can make a whole team see the wrong thing. If anyone gets through the illusion, Doom’s still there in armor and Loki has plenty of tricks left.',
     setup:
-      'Doom can prepare proxies and Loki can conceal them, assuming everyone still wants the same outcome.',
+      'Loki could make it almost impossible to tell Doom from his Doombots. Emma would know who saw through it.',
     scope:
-      'Norman Osborn draws Doctor Doom, Loki, Emma Frost, Namor and the Hood into a secret council. Each has a private agenda and a reason to play along.',
+      'Norman Osborn’s secret council includes Doctor Doom, Loki, Emma Frost, Namor and the Hood. Each wants something different from Osborn.',
     feat: 'After the Skrull invasion, Osborn offered Doom the return of Latveria and proposed dividing power among the six. The alliance began with a threat in case any of them stepped out of line.',
     limit:
-      'A bargain between rivals is fragile under fire, especially when one of them can profit from another’s defeat.',
+      'Several members of the Cabal stand to gain if a teammate loses.',
     reading: 'Secret Invasion: Dark Reign (2008) #1 and Dark Reign: The Cabal (2009) #1',
     links: [
       {
@@ -307,7 +307,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Three master planners can each devise a winning move. We give them a 3 for teamwork because each also has a reason to sabotage the others.',
+      'You get a 10 for planning with Doom, Loki and Norman Osborn at the same table. The 3 for teamwork is for the odds of all three of them sticking to the deal.',
   },
   {
     id: 2009,
@@ -326,13 +326,13 @@ export const teamData = [
     attacks: ['breach', 'trap'],
     risks: ['siege', 'mind'],
     gamePlan:
-      'Big Barda can draw heavy fire while Black Canary and Cassandra reach the target. That combination is strongest in close quarters.',
-    setup: 'Dinah can turn a map of the site into a route that keeps the team out of an open firefight.',
+      'Big Barda attracts enough attention for Dinah and Cass to get within striking distance. In a tight space the Canary Cry can reach everyone at once.',
+    setup: 'Give Dinah a map and she’ll find a way to get Cass and Zealot in close without making the whole team run through gunfire.',
     scope:
       'Black Canary recruits Cassandra Cain, Big Barda, Zealot and Harley Quinn for a rescue on Themyscira.',
     feat: 'Dinah’s team reached her sister Sin on the Amazons’ island. When the threat changed, the Birds joined the Amazons against Megaera.',
     limit:
-      'Barda can trade blows with a god, but the others need cover against an enemy attacking from orbit.',
+      'Barda can take a hit from a god. The others need cover against an attack from above.',
     reading: 'Birds of Prey (2023) #1–6, Megadeath',
     links: [
       {
@@ -345,7 +345,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Getting a hostage off Themyscira takes exceptional coordination. The Birds earn 9 for teamwork, but Barda has no equally durable replacement.',
+      'Getting to Sin on Themyscira took the five of them working together, sometimes with people they’d just been fighting. That’s a 9 for teamwork. Nobody else here can take Barda’s place.',
   },
   {
     id: 2010,
@@ -364,12 +364,12 @@ export const teamData = [
     attacks: ['trap'],
     risks: ['siege', 'mind', 'arcane'],
     gamePlan:
-      'Luke Cage can draw fire while Daredevil locates opponents and Dagger denies them cover. They need to get within striking distance.',
-    setup: 'Surveillance gives Black Widow and Moon Knight time to isolate a target in a confined space.',
+      'Matt can tell Dagger where the other side is hiding. Luke can walk right into the line of fire while she flushes them out.',
+    setup: 'Natasha and Marc can follow a target long enough to find out where they’ll be alone. That’s the fight the Knights want.',
     scope:
-      'Daredevil, Black Widow, Dagger and Shang-Chi team up with Moon Knight, who brings in Luke Cage to bolster their defenses.',
+      'Daredevil, Black Widow, Dagger and Shang-Chi join forces with Moon Knight. He brings in Luke Cage for extra muscle.',
     feat: 'When Zaran attacked, the Knights fought on two fronts. Black Widow and Dagger faced a killer double of Nick Fury while the rest took on Zaran’s warriors.',
-    limit: 'After their headquarters fell, Moon Knight decided to walk away from the team.',
+    limit: 'They’re vulnerable if an enemy finds their base. The last time they lost it, Moon Knight quit.',
     reading: 'Marvel Knights (2000) #11–15',
     links: [
       {
@@ -382,7 +382,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Knights get a four-point boost on city streets, where cover brings opponents within reach. Open water takes most of their fighting positions away.',
+      'The Knights get four extra points in the city. Around a blind corner or down a stairwell, most fights start close enough for Shang-Chi to get a hand on somebody. At sea, good luck finding a corner.',
   },
   {
     id: 2011,
@@ -401,14 +401,14 @@ export const teamData = [
     attacks: ['scatter', 'siege'],
     risks: ['arcane', 'drain'],
     gamePlan:
-      'Lanterns can rotate shield duty, divide the field and rescue trapped officers. Their depth comes from trained squads responding together.',
+      'One squad can keep a shield up while another splits the opposition into smaller groups. If a Lantern tires, somebody else can take over without dropping the shield.',
     setup:
-      'Sector coordination lets the Corps bring more officers into position and layer containment fields before the opening strike.',
+      'With time to call neighboring sectors, the Lanterns can have a second line of shields in place before anyone fires a shot.',
     scope:
-      'The Corps fields the squads that can respond together to one crisis under officers such as Hal Jordan, John Stewart and Guy Gardner. We exclude the Guardians and the power of Ion.',
+      'Hal Jordan, John Stewart and Guy Gardner are among the officers on duty. We’re counting the squads close enough to answer the same distress call. The Guardians and Ion stay out of it.',
     feat: 'Hal and John helped lead the Corps to victory over the Yellow Lanterns. A ring can turn a defensive wall into a weapon without waiting for fresh equipment.',
     limit:
-      'DC puts 7,200 officers across 3,600 sectors. We assume most are on patrol elsewhere when a fight breaks out.',
+      'The Corps has 7,200 officers spread across 3,600 sectors. Most will be on patrol somewhere else when the fight starts.',
     reading: 'Green Lantern (2005) #21–25 and Green Lantern Corps (2006) #14–19',
     links: [
       {
@@ -421,7 +421,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Coordinated squads give the Corps a 10 for depth. Most officers rely on the same technology, so disrupting the rings can neutralize several squads at once.',
+      'We gave the Corps a 10 for depth. If an officer goes down, another trained Lantern can pick up the job. Trouble with the rings is a different story. Most of the Corps uses the same equipment.',
   },
   {
     id: 2012,
@@ -440,14 +440,14 @@ export const teamData = [
     attacks: ['siege', 'drain'],
     risks: ['mind', 'trap'],
     gamePlan:
-      'Gladiator and Bill can fight at close range while the Surfer, Quasar and Ronan handle energy on a stellar scale. Almost every member can anchor a front.',
+      'While Bill and Gladiator keep the other side busy up close, Quasar can shield the team and the Silver Surfer can start draining energy from incoming attacks.',
     setup:
-      'Ikon can separate the rescue operation from the main attack so the heavy hitters can use their full range.',
+      'Ikon can get the rescue party clear before the shooting starts. That leaves Ronan, Quasar and the Surfer room to use the kind of power it took to save Galador.',
     scope:
       'Silver Surfer, Beta Ray Bill, Gladiator, Quasar and Ronan the Accuser answer a call from Ikon, a Spaceknight of Galador. She joins the team in the field.',
     feat: 'When the Dire Wraiths’ dark sun threatened Galador’s star, the team crossed into Limbo to stop a stellar disaster while fighting Immortus’s forces.',
     limit:
-      'These champions answer to different worlds, and it takes time to agree on how much force to use near civilians.',
+      'They answer to different worlds and don’t always agree on how much damage is acceptable.',
     reading: 'Annihilators (2011) #1–4',
     links: [
       {
@@ -460,7 +460,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Three front-line fighters can draw fire while Quasar shields the others. Their ability to fight through a stellar disaster earns 10 for defense as well as impact.',
+      'They kept fighting while Galador’s sun was in danger. With Quasar on shields and the Surfer controlling energy, Bill and Gladiator had room to hit back. Impact and defense both get 10s.',
   },
   {
     id: 2013,
@@ -479,13 +479,13 @@ export const teamData = [
     attacks: ['machines', 'trap'],
     risks: ['siege', 'mind'],
     gamePlan:
-      'Duke can spot an ambush while Black Lightning disrupts the field. Cassandra and Katana are most dangerous once they get close.',
-    setup: 'Batman’s surveillance helps Jefferson choose an entrance the other side has left unguarded.',
+      'Duke can spot an ambush and Jefferson can knock out the lights. That gives Cass and Katana a chance to get right up close.',
+    setup: 'Bruce can watch the entrances long enough to tell Jefferson which one the guards forget to check.',
     scope:
       'Black Lightning leads Katana, Cassandra Cain as Orphan and Duke Thomas as the Signal. Batman supplies intelligence and joins the operation when needed.',
     feat: 'The team took on the job of protecting Sofia Barrera from Ra’s al Ghul. Their mission grew into a race to destroy his weapon while Lady Shiva courted two of their own.',
     limit:
-      'The other operatives have few ways to cover a wide area if an enemy takes Black Lightning out first.',
+      'Take Black Lightning out of the fight and the rest of the Outsiders have a lot of ground to cover.',
     reading: 'Batman and the Outsiders (2019) #1 and #16',
     links: [
       {
@@ -498,7 +498,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Outsiders score 9 for planning. Intelligence and infiltration count for much more once the team knows which target to reach.',
+      'We gave them a 9 for planning. Once Bruce has a name and an address, he and Jefferson can usually find a way in that doesn’t involve getting shot at.',
   },
   {
     id: 2014,
@@ -517,12 +517,12 @@ export const teamData = [
     attacks: ['mind', 'trap'],
     risks: ['siege', 'scatter'],
     gamePlan:
-      'Psylocke can hide an approach that puts Wolverine or Deadpool inside a defensive perimeter. Their healing lets them take risks on entry.',
-    setup: 'Fantomex can seed a misdirection in advance and have a second extraction route ready.',
+      'Psylocke can hide Logan and Wade from the minds of the guards. They can heal from most of what happens if somebody spots them.',
+    setup: 'Fantomex can give the other team a convincing idea of where X-Force will be. He can even let them find the getaway route, as long as he has a second one.',
     scope:
       'Wolverine brings together Archangel, Psylocke, Deadpool and Fantomex for covert missions. Betsy Braddock is the team’s telepath in this run.',
     feat: 'The team tracked down a reborn Apocalypse, only to find a child. While the others wrestled with what to do, Fantomex made the decision for them.',
-    limit: 'They can get past an enemy’s defenses and still disagree about what counts as a win.',
+    limit: 'They can get all the way to the target before they find out they disagree about what to do next.',
     reading: 'Uncanny X-Force (2010) #1–4',
     links: [
       {
@@ -535,7 +535,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Fantomex and Psylocke can prepare multiple layers of deception. That earns a 9 for planning. Five agents have few reserves if the mission turns into a siege.',
+      'Between Betsy and Fantomex they can set up a convincing illusion and keep you from noticing anything’s wrong. That earned a 9 for planning. There are only five of them if it goes wrong.',
   },
   {
     id: 2015,
@@ -554,14 +554,14 @@ export const teamData = [
     attacks: ['arcane', 'scatter'],
     risks: ['rush', 'trap'],
     gamePlan:
-      'Alan Scott, Fate and Jakeem offer distinct ways to bind an opponent while Power Girl and Captain Marvel hold the front.',
+      'Power Girl and Captain Marvel can hold off the heavy hitters while Alan, Fate and Jakeem figure out which kind of magic will keep them there.',
     setup:
-      'Mister Terrific can organize a fallback for an interrupted spell. The Society has enough veterans to keep a second plan alive.',
+      'Mister Terrific can plan a second attempt in case a spell fails. The Society has enough experienced hands to run both attempts at once.',
     scope:
       'Jay Garrick, Alan Scott, Doctor Fate, Power Girl, Billy Batson as Captain Marvel, Mister Terrific, Jakeem Thunder and Sand fight alongside the rest of the active Society.',
     feat: 'While Alan Scott freed his son from the darkness, Jakeem briefly trapped Mordru and Sand dove into Earth’s core to hold the planet together.',
     limit:
-      'Mordru escaped Jakeem’s pen. Even a brilliant magical counter may only buy the team a few moments.',
+      'Mordru once escaped from Jakeem’s pen. A spell that holds for a few seconds might be all they get.',
     reading: 'JSA (1999) #50, Princes of Darkness',
     links: [
       {
@@ -574,7 +574,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Society scores 10 for control. A rival who escapes one binding spell may still face a wish from Jakeem or a construct from Alan.',
+      'Getting out of a spell from Doctor Fate still leaves you inside Alan Scott’s ring construct, with Jakeem waiting to make a wish. That’s a 10 for control.',
   },
   {
     id: 2016,
@@ -593,14 +593,14 @@ export const teamData = [
     attacks: ['breach', 'drain'],
     risks: ['rush', 'mind'],
     gamePlan:
-      'Spectrum can scout in energy form and America can open a route past armor. Blue Marvel and Captain Marvel give them the force to exploit it.',
+      'Monica can slip through defenses as a beam of light. Once she finds a way in, America can open a door for Blue Marvel and Captain Marvel.',
     setup:
-      'T’Challa and Adam Brashear can design a countermeasure specific to the energy source they expect to face.',
+      'T’Challa and Adam Brashear can work out what powers the other team and start figuring out how to turn it off.',
     scope:
-      'Black Panther and Blue Marvel work out the physics. America Chavez opens portals while Spectrum and Captain Marvel manipulate energy on the other side.',
+      'We’re using the five who went after Galactus. Black Panther and Blue Marvel work out the physics, America Chavez opens the doors and Spectrum and Captain Marvel handle the energy on the other side.',
     feat: 'With T’Challa holding Galactus’s attention, his teammates put the World Devourer back inside his cosmic incubator. He emerged as the Lifebringer.',
     limit:
-      'That solution required the original incubator and a plan tailored to Galactus, who remains an outside ally.',
+      'The Ultimates needed Galactus’s original incubator to change him. They rarely have that handy a solution, and Galactus is sitting this one out.',
     reading: 'Ultimates (2015) #1–2 and Ultimates 2 (2016) #1',
     links: [
       {
@@ -613,7 +613,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Ultimates earn 10 for planning and control. Their best solution changed what Galactus was. Five specialists leave little room to replace a casualty.',
+      'They set out to stop Galactus from eating planets and ended up with a Galactus who gives them life. We gave them 10s for control and planning. Each of the five would be hard to replace.',
   },
   {
     id: 2017,
@@ -632,14 +632,14 @@ export const teamData = [
     attacks: ['trap'],
     risks: ['mind', 'siege'],
     gamePlan:
-      'Deadshot can cover a precise extraction and King Shark can take the fight underwater. The team struggles when it has to hold a broad front.',
+      'Deadshot can cover a rescue from a long way off. If anyone tries to get away by water, King Shark can go after them.',
     setup:
-      'Waller can arrange the battlefield around one objective, but the operatives still have to trust her orders.',
+      'Waller can pick the one person she needs the Squad to get to and work out exactly how to get them there.',
     scope:
       'Amanda Waller directs Deadshot, Harley Quinn, King Shark, El Diablo, Black Spider and Voltaic in the field.',
     feat: 'The Squad had to get past a military cordon and recover a target inside a stadium packed with infected civilians. The mission cost them a teammate.',
     limit:
-      'Waller can order the team into a deadly situation, but she can’t make every operative risk a life to protect the others.',
+      'Waller can make people go on the mission. She can’t make them look out for each other.',
     reading: 'Suicide Squad (2011) #2',
     links: [
       {
@@ -652,7 +652,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Waller rates highly for planning. The cost of treating operatives as expendable shows up in a 4 for teamwork.',
+      'The 8 for planning mostly belongs to Waller. The 4 for teamwork comes from expecting people to take a bullet for someone they’ve only just met.',
   },
   {
     id: 2018,
@@ -671,13 +671,13 @@ export const teamData = [
     attacks: ['machines', 'rush'],
     risks: ['mind', 'scatter'],
     gamePlan:
-      'Magneto can control a steel skyline and Quicksilver can exploit the confusion. A change of heart by the twins can undo that advantage.',
+      'Magneto can pin down anyone carrying metal. While the rest figure out what to do about him, Pietro has time to disarm them.',
     setup:
-      'Mastermind can make a small group look like an army while Magneto moves the real threat into place.',
+      'Mastermind once made five mutants look like an army. That’s plenty of cover for Magneto to get the real attack ready.',
     scope:
       'Magneto commands Mastermind, Toad, Quicksilver and the Scarlet Witch. At this point Wanda’s hexes disrupt the odds on a much smaller scale than her later reality changes.',
     feat: 'Mastermind conjured a phantom army that helped Magneto seize Santo Marco. When Magneto tried to destroy the island, Quicksilver disarmed his bomb.',
-    limit: 'The twins will defy Magneto when his plans put civilians in danger.',
+    limit: 'Wanda and Pietro will turn on Magneto if he goes too far. Pietro once disarmed his own leader’s bomb.',
     reading: 'X-Men (1963) #4',
     links: [
       {
@@ -690,7 +690,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Magneto gives the team an 8 for impact and a city full of metal adds four points. His willingness to sacrifice civilians costs him the twins’ cooperation.',
+      'Magneto’s worth an 8 for impact practically on his own. Put him in a city full of steel and we give the Brotherhood four extra points. Getting Wanda and Pietro to follow orders is another matter.',
   },
   {
     id: 2019,
@@ -709,14 +709,14 @@ export const teamData = [
     attacks: ['breach', 'scatter'],
     risks: ['trap'],
     gamePlan:
-      'Highfather can send specialists through Boom Tubes to hit separate objectives at once. Orion brings the force to break even a planet’s defenses.',
+      'A Boom Tube can deliver Orion to the middle of the fight and the other New Gods to half a dozen places at once.',
     setup:
-      'Metron can study the opposing power source and Highfather can assign a strike team to each weak point.',
+      'Metron can study the source of the other side’s powers. Highfather can then send each member of the council after a different piece of it.',
     scope:
-      'Highfather commands the Council of Eight. Orion, Metron, Lightray, Bekka, Hyalt, Shadowfall, Malhedron and Uggha represent New Genesis.',
+      'Highfather leads the Council of Eight. Orion, Metron, Lightray, Bekka, Hyalt, Shadowfall, Malhedron and Uggha fight for New Genesis.',
     feat: 'Highfather sent his forces after a ring of each color. Orion took a ring from the living planet Mogo, and Bekka stripped Arkillo of his yellow ring.',
     limit:
-      'Capturing the rings took a coordinated campaign. The team starts without its spoils or the Life Equation.',
+      'Highfather has to start from scratch here. He doesn’t get the rings he took in Godhead or the Life Equation.',
     reading: 'Green Lantern/New Gods: Godhead (2014) #1',
     links: [
       {
@@ -729,7 +729,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Taking a ring from a living planet earns a 10 for impact. The council can also field several independent strike teams, giving it a 9 for depth.',
+      'Orion took a power ring off a living planet. That’s our case for a 10 in impact. The council can split up and still have enough people to lead several attacks at once.',
   },
   {
     id: 2020,
@@ -748,13 +748,13 @@ export const teamData = [
     attacks: ['machines', 'breach'],
     risks: ['mind', 'siege'],
     gamePlan:
-      'Viv can phase through barriers and Miles can disappear. Nova and Amadeus give the team the muscle to protect a rescue.',
+      'Viv goes through the wall and Miles disappears. Most people will be too busy with Nova and the Hulk to wonder where the other two went.',
     setup:
-      'Kamala can organize a diversion while Viv and Amadeus work out how to bypass the target’s defenses.',
+      'Kamala knows how to get people’s attention. While she does that, Viv and Amadeus can be working on a quiet way in.',
     scope:
       'Kamala Khan, Miles Morales and Sam Alexander’s Nova recruit Viv Vision and Amadeus Cho, then fighting as the Hulk. A teenage Cyclops joins them.',
     feat: 'In Sharzad, the team took its cue from local activist Amal. Kamala and Miles blended into a rally while the others waited underground to protect the crowd.',
-    limit: 'The six were still arguing over who should call the shots as they headed into a war zone.',
+    limit: 'At this point in their career, six Champions can mean six people giving orders.',
     reading: 'Champions (2016) #1–3',
     links: [
       {
@@ -767,7 +767,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'These six can cover a rescue from the air, on the ground and out of sight. Their uncertainty over command keeps teamwork at 7.',
+      'Sam can cover the sky while Miles and Viv go in unseen. We stopped at 7 for teamwork because the six were still deciding who should be in charge on the way to a war zone.',
   },
   {
     id: 2021,
@@ -786,14 +786,14 @@ export const teamData = [
     attacks: ['mind', 'scatter'],
     risks: ['rush', 'machines'],
     gamePlan:
-      'Saturn Girl can coordinate a large force while Element Lad changes what the enemy is standing on. Mon-El gives those specialists time to work.',
+      'While Mon-El draws fire, Element Lad can change the ground under the other team’s feet. Saturn Girl can tell everybody on her side where it’s safe to stand.',
     setup:
-      'Brainiac 5 can divide the Legion into complementary squads and build a counter to the enemy’s most unusual power.',
+      'With enough warning, Brainiac 5 can build something to deal with the one power the Legion hasn’t seen before and pick a squad to get it there.',
     scope:
-      'Brainiac 5, Saturn Girl, Cosmic Boy, Lightning Lad, Mon-El, Element Lad, Ultra Boy and Wildfire are among the 30th-century Legion’s active specialists. We exclude emergency reinforcements.',
+      'We count the regular 30th-century Legion, including Brainiac 5, Saturn Girl, Cosmic Boy, Lightning Lad, Mon-El, Element Lad, Ultra Boy and Wildfire. The extra help they got against Darkseid was a one-time deal.',
     feat: 'The Legion helped break Darkseid’s control over an entire planet of Daxamites. Superboy, Supergirl and an Orion clone joined the struggle.',
     limit:
-      'That victory required extraordinary reinforcements. The regular team has to keep its specialists in contact to coordinate a response.',
+      'They had some big names helping out against Darkseid. This time the regulars have to protect their own scientists and telepaths.',
     reading: 'Legion of Super-Heroes (1980) #290–294',
     links: [
       {
@@ -806,7 +806,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Legion earns 10 for depth, planning and control. It can change matter and minds across multiple fronts. Its less durable specialists still need protection.',
+      'Brainiac 5 can put together a squad for just about any job. He can even send someone to change what a planet’s made of. We gave the Legion 10s for depth, control and planning.',
   },
   {
     id: 2022,
@@ -825,13 +825,13 @@ export const teamData = [
     attacks: ['scatter', 'trap'],
     risks: ['mind', 'rush'],
     gamePlan:
-      'Sue’s force fields and Ben’s resilience can protect Reed long enough to find a solution. Four family members can act on it without a long briefing.',
-    setup: 'Reed can engineer a device for this particular opponent while Sue prepares the containment plan.',
+      'Ben can take the first hit and Sue can put a field around the family. That leaves Johnny free to get behind the other team while Reed works out what will stop them.',
+    setup: 'Give Reed time in the lab and Sue time to work out where to put her force fields. The other team could find itself trapped in a room full of equipment built just for them.',
     scope:
-      'Reed Richards, Sue Storm, Johnny Storm and Ben Grimm are the original four. Their family knows how to buy Reed time to solve a problem that brute force cannot touch.',
+      'The original four from the first Galactus story are Reed Richards, Sue Storm, Johnny Storm and Ben Grimm. Sue was still going by Invisible Girl at the time.',
     feat: 'While the Silver Surfer fought Galactus, the Watcher helped Johnny retrieve the Ultimate Nullifier. Reed persuaded Galactus to spare Earth by threatening to use it.',
     limit:
-      'That victory depended on two outsiders and a borrowed device that the Four do not carry into a rematch.',
+      'Johnny doesn’t get directions from the Watcher this time, and nobody’s lending the family an Ultimate Nullifier.',
     reading: 'Fantastic Four (1961) #48–50',
     links: [
       {
@@ -844,7 +844,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Four earn 10 for planning and teamwork. With only four people, losing a single specialist can eliminate their best answer to a threat.',
+      'The Galactus story is why we gave the Four 10s for teamwork and planning. We gave them a 5 for depth. If Johnny can’t make a trip like that, who else is going to go?',
   },
   {
     id: 2023,
@@ -863,14 +863,14 @@ export const teamData = [
     attacks: ['breach', 'arcane'],
     risks: ['machines', 'trap'],
     gamePlan:
-      'The Carrier’s doors let the Doctor and Apollo attack from several directions. Hawksmoor gains a particular advantage in a city.',
+      'A door opens in front of you and out comes Apollo. While you’re dealing with him, the Doctor can step through another one behind you.',
     setup:
-      'The Engineer can prepare the right equipment for a strike that Midnighter has already thought through.',
+      'Midnighter can play out a fight in his head before anyone throws a punch. That leaves the Engineer time to make what he’ll need.',
     scope:
       'Jenny Sparks leads Apollo, Midnighter, the Doctor, the Engineer, Swift and Jack Hawksmoor. They operate from the Carrier, a ship that crosses dimensions.',
     feat: 'The original seven stopped an invasion from a parallel Earth. Midnighter can anticipate an opponent’s moves while the Doctor changes the fight with magic.',
     limit:
-      'Cut off access to the Carrier and the team loses its quickest way to move a whole strike force across dimensions.',
+      'Keep them away from the Carrier and it gets much harder to move all seven between dimensions.',
     reading: 'The Authority (1999) #1–8, Relentless and Shiftships',
     links: [
       {
@@ -883,7 +883,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Carrier lets the Authority choose where to engage, earning 9 for control. In a city, Hawksmoor can turn the terrain itself into a weapon.',
+      'The Carrier’s doors give the Authority a 9 for control. The seven can step out wherever they’re needed, including right behind you. Jack Hawksmoor is another reason to avoid fighting them in a city.',
   },
   {
     id: 2024,
@@ -902,13 +902,13 @@ export const teamData = [
     attacks: ['breach', 'arcane'],
     risks: ['machines', 'scatter'],
     gamePlan:
-      'Warlock and Phyla can contain a cosmic threat while Rocket targets the machinery behind it. The Guardians depend on keeping both efforts in sync.',
+      'Rocket goes after the controls while Warlock and Phyla deal with whatever the machine is putting out. It worked on a temple ship.',
     setup:
-      'Rocket can rig a surprise for the next arrival while Mantis helps the field team anticipate trouble.',
+      'Mantis can warn the team what’s coming. Give Rocket a little notice and he’ll have something waiting for it when it arrives.',
     scope:
       'Star-Lord leads Gamora, Drax, Rocket Raccoon, Adam Warlock and Phyla-Vell as Quasar. Mantis supports them from Knowhere while Groot regrows.',
     feat: 'When a temple ship entered a tear in space, Rocket blew its control deck. Warlock and Quasar absorbed the energy before the breach could spread.',
-    limit: 'Their fastest deployments depend on Knowhere’s teleporters, a clear target for sabotage.',
+    limit: 'The teleporters on Knowhere are the fastest way to get these Guardians where they need to be. They’re also an obvious target.',
     reading: 'Guardians of the Galaxy (2008) #1–3',
     links: [
       {
@@ -921,7 +921,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Warlock and Phyla give the Guardians an 8 for control. Their strongest defense took two specialists working together, leaving less cover for the rest.',
+      'Warlock and Phyla get most of the credit for the 8 in control. The two of them kept a tear in space from spreading. That did leave the others to look after themselves.',
   },
   {
     id: 2025,
@@ -940,14 +940,14 @@ export const teamData = [
     attacks: ['siege', 'scatter'],
     risks: ['drain', 'arcane'],
     gamePlan:
-      'Even opponents who feel no fear have to get through overlapping yellow constructs. Sinestro can turn that pressure against several fronts.',
+      'Even if Sinestro can’t frighten the other team, his Lanterns can still bury them under a pile of yellow constructs.',
     setup:
-      'Sinestro can study which threat each target fears and build a tailored construct to keep it occupied.',
+      'Sinestro has time to learn what scares each opponent. The rings can take care of making those fears look real.',
     scope:
-      'Sinestro leads a force of yellow ring wielders, including Arkillo and Karu-Sil. The Anti-Monitor and the possessed Kyle Rayner stay out of the regular ranks.',
+      'Sinestro leads the Yellow Lanterns, including Arkillo and Karu-Sil. We left out the Anti-Monitor and the possessed Kyle Rayner.',
     feat: 'Sinestro’s forces brought the sentient planet Ranx to attack Mogo while the living Green Lantern was wounded.',
     limit:
-      'An attack on that scale takes time to assemble. Rivals who can resist intimidation have a better chance to disrupt it.',
+      'An enemy who can keep a cool head has a chance to get to Sinestro before his Lanterns are all in place.',
     reading: 'Green Lantern Corps (2006) #15, The Battle of Mogo',
     links: [
       {
@@ -960,7 +960,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The yellow rings let a large force attack on many fronts. The 9 for depth counts regular officers without treating the Anti-Monitor as a permanent recruit.',
+      'We gave the yellow rings a 9 for depth just counting the regulars. Imagine getting past Arkillo and Karu-Sil and finding another squad behind them. We left the Anti-Monitor out of it.',
   },
   {
     id: 2026,
@@ -979,14 +979,14 @@ export const teamData = [
     attacks: ['arcane', 'trap'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Black Bolt and Strange offer immediate ways to end the fight. Deciding which option the entire council will accept takes longer.',
+      'The other team has about as long as it takes Black Bolt to say a word or Stephen Strange to finish a spell.',
     setup:
-      'Richards, Stark, T’Challa and Beast can divide an engineering problem while Strange works on a magical alternative.',
+      'Reed, Tony, T’Challa and Hank can split the work in the lab. Stephen can be ready with a spell in case the science falls short.',
     scope:
       'Black Panther joins Iron Man, Mister Fantastic, Doctor Strange, Black Bolt, Namor, Beast and Captain America when two Earths are on a collision course.',
     feat: 'When an alternate Earth threatened their own, the Illuminati assembled the Infinity Gauntlet. Captain America pushed the other planet away, but the Gems scattered or shattered and his teammates erased his memory of the mission.',
     limit:
-      'They lose time arguing over acceptable losses, and the Infinity Gauntlet is off the table in a standard matchup.',
+      'The Illuminati can spend a long time arguing about who they’re willing to sacrifice. Nobody’s bringing the Infinity Gauntlet to settle it.',
     reading: 'New Avengers (2013) #1–3',
     links: [
       {
@@ -999,7 +999,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The council earns 10 for planning and only 5 for teamwork. Its members can devise a solution to an incursion and still split over whether to use it.',
+      'They can solve a problem as big as two Earths colliding and still end the meeting by wiping Captain America’s memory. Planning gets a 10. Teamwork gets a 5.',
   },
   {
     id: 2027,
@@ -1018,13 +1018,13 @@ export const teamData = [
     attacks: ['rush', 'machines'],
     risks: ['mind', 'trap'],
     gamePlan:
-      'Johnny Quick and Ultraman can strike before a defense forms. In a city, Grid adds control of communications and electricity.',
-    setup: 'Owlman can map the enemy’s dependencies and turn them into a chain of failures.',
+      'Johnny Quick and Ultraman can be across the field before most opponents get their bearings. Grid can cut the other team’s communications while they’re at it.',
+    setup: 'Owlman can work out which piece of equipment the opposition can least afford to lose. Grid can take it from there.',
     scope:
       'Ultraman, Superwoman, Owlman, Power Ring, Johnny Quick, Deathstorm, Atomica and Grid fight together in Earth-3’s invasion of the main DC universe.',
     feat: 'The Syndicate took control of Earth’s infrastructure. Grid could cut communications and disrupt power while the others hunted down resistance.',
     limit:
-      'Grid has fewer targets on an empty battlefield, and the Syndicate’s rivalries make it hard to trust a teammate with a rescue.',
+      'Grid needs a network to get into. The rest of the Syndicate would have to trust one another to come to the rescue.',
     reading: 'Forever Evil (2013) #1–7 and Justice League (2011) #26',
     links: [
       {
@@ -1037,7 +1037,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Grid, Johnny Quick and Ultraman earn the Syndicate a 9 for impact. A city gives Grid a network to seize, worth four extra points.',
+      'Johnny Quick and Ultraman are dangerous anywhere. In a city we give their team four extra points because Grid can shut off the lights and the phones before anybody calls for help.',
   },
   {
     id: 2028,
@@ -1056,13 +1056,13 @@ export const teamData = [
     attacks: ['mind', 'scatter'],
     risks: ['rush', 'trap'],
     gamePlan:
-      'The generals can turn one opponent against another. Corvus and Proxima make closing the distance dangerous even for someone who resists mind control.',
-    setup: 'Ebony Maw can identify a weak link in the command chain before the others commit.',
+      'It’s hard to watch out for Corvus and Proxima when Ebony Maw has just convinced your strongest teammate to switch sides.',
+    setup: 'Give Ebony Maw time to learn who gives the orders and who might be persuaded to ignore them.',
     scope:
       'Corvus Glaive leads Proxima Midnight, Ebony Maw, Supergiant and Black Dwarf. Thanos gives the orders and stays outside the matchup.',
     feat: 'During the invasion of Earth, Ebony Maw compromised Doctor Strange. Supergiant forced Black Bolt to turn his voice against the Illuminati.',
     limit:
-      'The generals often strike separately, leaving a lone attacker exposed when a target like Wakanda has time to prepare.',
+      'The generals often go in alone. Black Dwarf found out in Wakanda how badly that can go.',
     reading: 'Infinity (2013) #1–6 and New Avengers (2013) #8–12',
     links: [
       {
@@ -1075,7 +1075,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Ebony Maw’s influence and Supergiant’s mind control earn the Order a 9 for control. Losing one of the five generals removes a distinct specialty.',
+      'A 9 for control might seem generous until you see what Supergiant did with Black Bolt’s voice. The Order only has five members, but sometimes they can borrow your best one.',
   },
   {
     id: 2029,
@@ -1094,14 +1094,14 @@ export const teamData = [
     attacks: ['siege', 'drain'],
     risks: ['mind', 'scatter'],
     gamePlan:
-      'Atrocitus leads a fast assault that can burn through other Corps’ constructs. The Reds have less control once the fight splits into smaller engagements.',
+      'Atrocitus can lead a charge right through the other Lanterns’ shields. The red plasma eats away at the things their rings make.',
     setup:
-      'Atrocitus can choose a target for the opening charge but sustaining a coordinated second move is harder.',
+      'Atrocitus can get everyone to agree on who to hit first. He’ll have a harder time getting them back together for a second pass.',
     scope:
       'Atrocitus commands the original rage-fueled Corps, including Bleez, Laira and Dex-Starr. Hal Jordan’s brief time in red gives them no extra firepower here.',
     feat: 'The Reds captured Sinestro and took him to Ysmault. His own Corps had to come after him.',
     limit:
-      'Their fury makes a first strike dangerous, but an enemy who draws them into a chase can break their formation.',
+      'Give one Red Lantern a reason to chase you and a good chunk of the Corps may follow.',
     reading: 'Final Crisis: Rage of the Red Lanterns #1 and Green Lantern (2005) #36–38',
     links: [
       {
@@ -1114,7 +1114,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Reds score 9 for impact and 4 for planning. They can tear through a defensive line, but an organized enemy can lure them away from the objective.',
+      'The Reds can burn their way through a line of power rings. That’s a 9 for impact. Getting them to do something besides chasing the Lantern who made them angry is why planning is down at 4.',
   },
   {
     id: 2030,
@@ -1133,13 +1133,13 @@ export const teamData = [
     attacks: ['breach', 'siege'],
     risks: ['mind', 'scatter'],
     gamePlan:
-      'Lockjaw can move Black Bolt into position for one decisive word. Crystal and Medusa can protect the approach without drowning out Karnak’s instructions.',
-    setup: 'Karnak can look for a structural weakness and Maximus can build the tool to exploit it.',
+      'Lockjaw can put Black Bolt just about anywhere. Crystal and Medusa can keep the opposition busy until the king opens his mouth.',
+    setup: 'Karnak can find a crack in the defenses. Given enough time, Maximus can build something to pry it open.',
     scope:
-      'Black Bolt and Medusa command the Royal Family of Attilan. Crystal, Karnak, Gorgon, Triton, Maximus and Lockjaw supply elemental power, precision, engineering and transport.',
+      'This is the royal family of Attilan. Black Bolt and Medusa lead Crystal, Karnak, Gorgon, Triton, Maximus and Lockjaw.',
     feat: 'Karnak found a flaw in the Kree shield over Hala. Inhuman assault teams teleported past it and destroyed the relays, opening the way for Black Bolt’s forces.',
     limit:
-      'Breaking a planetary blockade required troops and the city-ship Attilan, both beyond a family field mission.',
+      'The royal family had an army and the city of Attilan behind them at Hala. This time it’s just the family.',
     reading: 'Secret Invasion: War of Kings (2009) #1',
     links: [
       {
@@ -1152,7 +1152,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The royal family earns 9 for planning. Karnak can find a weakness for the others to exploit. Their score excludes the firepower of Attilan’s army.',
+      'Karnak spotted a flaw in a shield big enough to protect a planet. With Lockjaw there to take the others straight to the weak spot, we gave the family a 9 for planning.',
   },
   {
     id: 2031,
@@ -1171,14 +1171,14 @@ export const teamData = [
     attacks: ['scatter', 'arcane'],
     risks: ['rush'],
     gamePlan:
-      'Crazy Jane’s changing powers and Rebis’s unusual physiology give the Patrol options when ordinary physical rules stop working.',
+      'Jane has a different power for each of her personalities. Between her and Rebis, the Patrol can keep fighting in some very strange places.',
     setup:
-      'The Chief can research a strange phenomenon while Jane and Cliff work out how to survive inside it.',
+      'Niles can study whatever’s gone wrong and tell Cliff and Jane what to look for once they’re inside.',
     scope:
       'Robotman, Crazy Jane and Rebis go into the field with the Chief, Niles Caulder, directing the team.',
     feat: 'The Patrol pursued the Brotherhood of Dada into a painting that swallowed Paris. Together they lured the Fifth Horseman into the Dada layer, where it became a rocking horse.',
     limit:
-      'The Patrol needed its enemies’ help inside the painting. An opponent who presses the attack immediately gives them little time to figure out the rules.',
+      'The Patrol needed the Brotherhood of Dada’s help to get Paris back. They may have to work things out on their own this time.',
     reading: 'Doom Patrol (1987) #26–29, The Painting That Ate Paris',
     links: [
       {
@@ -1191,7 +1191,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'We give the Patrol 9 for control. The chance to change the rules of an encounter matters most against an enemy that Cliff cannot physically stop.',
+      'The Doom Patrol helped turn a Horseman of the Apocalypse into a rocking horse. That was a much better use of their time than trying to get Cliff to punch it. We gave them 9 for control.',
   },
   {
     id: 2032,
@@ -1210,12 +1210,12 @@ export const teamData = [
     attacks: ['trap'],
     risks: ['mind', 'siege'],
     gamePlan:
-      'Red Hulk can draw the attention of an entire squad while Elektra and Venom move in. The plan falls apart if the others ignore Ross.',
-    setup: 'Frank Castle can prepare a choke point that lets a few fighters cover several approaches.',
+      'It’s hard to pay attention to Elektra and Agent Venom when a red Hulk is running at you. That’s generally when those two get in.',
+    setup: 'Frank can pick a spot where everyone coming their way has to pass through the same narrow gap. Even this small a team can cover one entrance.',
     scope:
       'General Ross leads as Red Hulk, with Elektra, Deadpool, the Punisher and Flash Thompson as Agent Venom.',
     feat: 'In Kata Jaya, Deadpool and the Punisher brought down Madman while Venom slipped inside the dictator’s base to reach Elektra.',
-    limit: 'Ross withheld the truth about the Leader and nearly lost the team on its first assignment.',
+    limit: 'Ross nearly lost the team the first time out by keeping the truth about the Leader to himself.',
     reading: 'Thunderbolts (2012) #1–6',
     links: [
       {
@@ -1228,7 +1228,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Red Hulk gives this unit a 7 for impact. Ross’s secrecy and his recruits’ competing loyalties leave teamwork at 4.',
+      'Ross alone gets them most of the way to 7 for impact. After seeing what he kept from his recruits on the very first job, we couldn’t go higher than 4 for teamwork.',
   },
   {
     id: 2033,
@@ -1247,14 +1247,14 @@ export const teamData = [
     attacks: ['arcane', 'scatter'],
     risks: ['rush'],
     gamePlan:
-      'The Spectre and his five allies hid the Justice League from Perpetua. We give them the edge because a team that can move a whole group out of reach could end the fight in one move.',
+      'The Spectre and his five allies once moved the League somewhere even Perpetua couldn’t find them. Do that to the other team and the fight’s over.',
     setup:
-      'The council can prepare a refuge beyond the fight and shield its members from detection while they act.',
+      'The council has time to find a place beyond the other team’s reach. They can hide their own people there and bring them back whenever they’re needed.',
     scope:
       'The Spectre, Highfather, Hera, Ganthet, the Phantom Stranger and the wizard Shazam serve on this six-member cosmic council.',
     feat: 'When Perpetua meant to kill the Justice League, the council moved the heroes to safety and cloaked them in its own energy.',
     limit:
-      'On Earth Omega, a newly reconstituted Darkseid caught the council by surprise and struck it down.',
+      'Even the Quintessence can be caught off guard. Darkseid surprised all six on Earth Omega and took them out.',
     reading: 'Justice League (2018) #39 and Infinite Frontier (2021) #0',
     links: [
       {
@@ -1271,7 +1271,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The council earns 10 for defense and control for its rescue of the League. Its 10 for impact rests on a bigger assumption. We think it could also remove an unwilling opponent from a fight.',
+      'The two 10s for defense and control come from hiding the entire Justice League from Perpetua. The 10 for impact is our biggest guess on this chart. We’re betting the council could move an entire team even if nobody wanted to go.',
   },
   {
     id: 2034,
@@ -1290,12 +1290,12 @@ export const teamData = [
     attacks: ['mind', 'breach'],
     risks: ['rush', 'scatter'],
     gamePlan:
-      'Moondragon can attack the mind while Pip moves the team through space. Separating the Gems puts several different ways to win in play.',
-    setup: 'Warlock can keep the Gem holders apart until the instant they need to combine their tactics.',
+      'While Moondragon’s in your head, Pip can use the Space Gem to send you just about anywhere.',
+    setup: 'Warlock can keep the five Gems miles apart until he needs them. Pip can bring everyone together in an instant.',
     scope:
       'Adam Warlock, Gamora, Drax, Moondragon and Pip guard one Gem apiece. Thanos keeps the Reality Gem separately, so the field team has five Gems and no assembled Gauntlet.',
     feat: 'Warlock lured the Infinity Thrall into wrecking the machinery that fed it. When the exhausted Warlock could barely move, the rest of the Watch teleported everyone off the crashing ship.',
-    limit: 'Man-Beast captured four guardians and tapped their Gems to power the very threat they faced.',
+    limit: 'Man-Beast once captured four members and got their own Gems working against them.',
     reading: 'Warlock and the Infinity Watch (1992) #2–6',
     links: [
       {
@@ -1308,7 +1308,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Five separately held Gems earn a 10 for control. Capturing a guardian can take an entire power off the board, limiting depth to 6.',
+      'Five different Infinity Gems make the Watch hard to pin down. We gave them a 10 for control and a 6 for depth. Lose Pip and they lose the Space Gem with him.',
   },
   {
     id: 2035,
@@ -1327,13 +1327,13 @@ export const teamData = [
     attacks: ['rush', 'machines', 'trap'],
     risks: ['arcane'],
     gamePlan:
-      'Seven versions of Batman can attack speed, technology and brute strength at once. Their best traps demand precise knowledge of the target.',
+      'There’s a Batman with the Flash’s speed, one with a power ring and one with Doomsday’s strength. Those are just three of the seven.',
     setup:
-      'Each Knight can build a separate trap around an opponent’s habits, then cut off the routes between victims.',
+      'The Knights can build a prison for each opponent and make sure the one person who knows how to get them out is stuck in a different one.',
     scope:
       'The Batman Who Laughs leads Red Death, Dawnbreaker, the Drowned, the Merciless, the Devastator and the Murder Machine. This is the original seven, before the leader became the Darkest Knight.',
     feat: 'The Knights split the Justice League across Batcaves tailored to each hero, then took the beaten Leaguers prisoner in Gotham.',
-    limit: 'The traps depended on advance knowledge, and Cyborg found a way to free his teammates.',
+    limit: 'Cyborg got the League out of their traps. Once the prisoners can help each other, the Knights have a much harder fight.',
     reading: 'Justice League (2016) #32–33, Bats Out of Hell',
     links: [
       {
@@ -1346,7 +1346,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Building a different prison for each member of the Justice League earns the Knights a 10 for planning. Their best advantage shrinks in a surprise encounter.',
+      'They built a separate Batcave to trap each member of the Justice League. It’s hard to make a better case for a 10 in planning.',
   },
   {
     id: 2036,
@@ -1365,13 +1365,13 @@ export const teamData = [
     attacks: ['mind', 'rush'],
     risks: ['arcane', 'scatter'],
     gamePlan:
-      'Oracle can locate the vulnerable mind in a formation while Gladiator draws its strongest defender. Manta makes hiding in shadows a poor escape plan.',
-    setup: 'Gladiator can assign each specialist an opponent whose defenses they can get through.',
+      'Gladiator can keep the strongest fighter busy while Oracle searches for a mind she can get into. Even in the shadows it’s hard to hide from Manta.',
+    setup: 'Gladiator has enough specialists to pick a different opponent for each. He knows to put Manta on the one who likes to hide.',
     scope:
-      'Gladiator commands the lunar combat detail, including Oracle, Smasher, Hussar, Earthquake, Warstar and Manta. The Shi’ar fleet stays out of the match.',
+      'We count the Guard members Gladiator took to the moon, including Oracle, Smasher, Hussar, Earthquake, Warstar and Manta. The Shi’ar fleet stays out of it.',
     feat: 'Hussar caught Storm, Manta tracked Nightcrawler in the shadows and Gladiator outlasted Colossus in the X-Men’s trial by combat.',
     limit:
-      'Kree and Skrull observers interfered against Wolverine, and Jean made the final choice that stopped Dark Phoenix.',
+      'The Guard had help from two observers against Wolverine. In the end it was Jean herself who stopped the Phoenix.',
     reading: 'X-Men (1963) #137',
     links: [
       {
@@ -1384,7 +1384,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Guard gets 8 for depth. Even a limited deployment can field a telepath, a tracker and several fighters capable of stopping an X-Man alone.',
+      'The squad on the moon was only part of the Guard. Just among those who made the trip, they had somebody to track Nightcrawler and somebody else who could beat Colossus. Depth gets an 8.',
   },
   {
     id: 2037,
@@ -1403,13 +1403,13 @@ export const teamData = [
     attacks: ['rush', 'siege'],
     risks: ['arcane', 'mind', 'trap'],
     gamePlan:
-      'Multiple Kryptonians can intercept the same attack at super-speed. A defense that works against one of them may also stop several at once.',
+      'Even if you’re quick enough to get past Clark, there are several more people in the family who can catch you in midair.',
     setup:
-      'The Steels can design protection against a common weakness, leaving the Kryptonians free to handle the rescue.',
+      'John Henry and Natasha Irons can fit the family out with protection against Kryptonite. That puts a lot of Kryptonians back in the air.',
     scope:
       'Clark and Jon Kent fight alongside Supergirl, Superboy, New Super-Man, the Super-Twins and both Steels, John Henry and Natasha Irons.',
     feat: 'As Superman engaged Cyborg Superman, Superboy and Steel fought off drones. Their unlikely ally Metallo tore apart the villain’s new body.',
-    limit: 'Kryptonite can weaken several members at once, leaving the armored Steels to cover the gap.',
+    limit: 'One piece of Kryptonite could leave most of the rescue work to the two Steels.',
     reading: 'Action Comics #1051–1056',
     links: [
       {
@@ -1422,7 +1422,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Multiple Kryptonians give the family a 10 for impact. Similar powers leave fewer ways to answer magic or mental attacks, which holds control to 6.',
+      'A 10 for impact is easy to explain when Clark, Jon and Kara can all hit at once. Control drops to 6 because there’s a lot of overlap in what they can do, especially against magic.',
   },
   {
     id: 2038,
@@ -1441,13 +1441,13 @@ export const teamData = [
     attacks: ['scatter', 'mind'],
     risks: ['machines'],
     gamePlan:
-      'Ikaris can hold the front while Sersi changes the matter around an opponent. The Eternals’ resilience gives them time for a second approach.',
-    setup: 'The Eternals can use their long history together to pick a feint their opponent has never seen.',
+      'Ikaris can go a few rounds with just about anybody. While he keeps them busy, Sersi can turn the ground under their feet into quicksand.',
+    setup: 'Ikaris can put himself in the path of the first attack while Sprite hides Sersi behind an illusion. That leaves Sersi free to work on a surprise for the second wave.',
     scope:
       'Ikaris and Sprite investigate a murder that draws in Sersi, Kingo, Thena and Gilgamesh. Their investigation takes them from the Eternals’ cities into the Great Machine.',
     feat: 'The group gained the upper hand against Thanos before a teleport scattered them. Ikaris gave his life to stabilize the Great Machine and save Earth.',
     limit:
-      'The Great Machine can bring an Eternal back at a human life’s cost, but it cannot erase a battlefield defeat.',
+      'Coming back from the dead takes time and costs a human life. It won’t change who won this fight.',
     reading: 'Eternals (2021) #1–6',
     links: [
       {
@@ -1460,7 +1460,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Eternals earn 9 for defense on durability alone. Resurrection after a loss earns no extra points in a single encounter.',
+      'Even if the Great Machine never brings anybody back, they can take enough punishment to earn a 9 for defense. The fight’s over by the time anyone gets resurrected.',
   },
   {
     id: 2039,
@@ -1479,13 +1479,13 @@ export const teamData = [
     attacks: ['rush', 'arcane'],
     risks: ['mind', 'scatter'],
     gamePlan:
-      'A family of magical flyers can rescue and strike at the same time. The siblings are still learning when to separate and when to reunite.',
-    setup: 'Rehearsing who gets the power and when gives Billy a way to concentrate it for a decisive move.',
+      'With six people who can fly, Billy and Mary can take on the biggest threat while the others get everyone to safety.',
+    setup: 'With practice, Billy can get the whole family in on the same one-two punch he landed with Mary.',
     scope:
       'Billy Batson shares the wizard’s magic with Mary Bromfield, Freddy Freeman, Darla Dudley, Pedro Peña and Eugene Choi.',
     feat: 'Billy and Mary knocked Black Adam away from Darla with a double punch. The siblings then helped civilians escape the monster the Seven Deadly Sins had created.',
     limit:
-      'Billy has to share his power across six people. The siblings also learn to use it during the fight itself.',
+      'Those six kids are sharing one person’s magic and learning to use it as they go.',
     reading: 'Justice League (2011) #21',
     links: [
       {
@@ -1498,7 +1498,7 @@ export const teamData = [
       },
     ],
     assessment:
-      'Sharing power puts six flyers in the air. They earn 8 for impact and 5 for planning because they have little experience coordinating their attacks.',
+      'Billy and Mary hit Black Adam together hard enough to knock him away from Darla. We put impact at 8 and planning at 5. This early on the kids are still figuring out how the magic works.',
   },
   {
     id: 2040,
@@ -1517,13 +1517,13 @@ export const teamData = [
     attacks: ['siege', 'drain'],
     risks: ['mind', 'trap'],
     gamePlan:
-      'The heralds can fight across open space with sustained cosmic fire. Terrax and the Surfer have very different ideas about how to finish a battle.',
+      'The five heralds can spread out across space and hit the same target from all sides. Getting that far apart also keeps Terrax and the Surfer out of each other’s way.',
     setup:
-      'The Surfer can assign each herald a separate route to the same target. The hard part is getting Terrax to stick to the plan.',
+      'The Surfer can give each herald a different route to the same target. He might even get Terrax to stick to it.',
     scope:
       'Silver Surfer, Firelord, Terrax, Air-Walker and Frankie Raye as Nova join forces to stop Morg. Galactus stays out of their matchup.',
     feat: 'While the others kept Morg occupied, the Surfer persuaded Galactus to withdraw Morg’s Power Cosmic. Terrax then used Morg’s own axe against him.',
-    limit: 'Even with Galactus intervening, the five lost Nova to Morg.',
+    limit: 'Against Morg they needed Galactus to step in, and even then they lost Nova.',
     reading: 'Silver Surfer (1987) #70–75',
     links: [
       {
@@ -1536,6 +1536,6 @@ export const teamData = [
       },
     ],
     assessment:
-      'The Power Cosmic earns the five heralds a 10 for impact. With conflicting loyalties and no Galactus to settle the fight, they score 6 for teamwork.',
+      'Having five heralds with the Power Cosmic earns a 10 for impact. Look at how the Surfer and Terrax each wanted to deal with Morg and you’ll see why we stopped at 6 for teamwork.',
   },
 ]

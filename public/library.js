@@ -177,13 +177,13 @@ function shelfNote(edition, scene) {
   if (scene.arena !== 'neutral') next.set('arena', scene.arena)
   if (scene.prep !== 'none') next.set('prep', scene.prep)
   const lead = {
-    recent: arrivals.size + ' new arrivals. Pick a portrait to see powers and a suggested fight.',
-    minds: 'Meet 30 inventors and strategists, A–Z. Tap the rank beside Intelligence on a profile to see the full chart.',
-    prior: '44 familiar faces and new rivals, from Spider-Gwen to Firefly.',
+    recent: arrivals.size + ' new arrivals. Tap a face to see what they can do and who we’d put them up against.',
+    minds: '30 inventors and strategists, listed by name. Tap the number next to Intelligence in any profile to see the rankings.',
+    prior: 'The 44 characters we added after the Fantastic Four, from Spider-Gwen to Firefly.',
     previous: '50 profiles, starting with the four founding members of the Fantastic Four.',
     founders: 'The seven founding members of the original Justice League of America.',
-    original: 'The 36 characters on the list that started Versus Lab.',
-  }[edition] || 'Explore all ' + roster.length + ' profiles.'
+    original: 'The 36 names on Jared and Andrew’s original list.',
+  }[edition] || 'Tap any of the ' + roster.length + ' portraits to see powers, stats and reading picks.'
   const action = showAll ? 'Browse the full roster' : 'See the ' + arrivals.size + ' new arrivals'
   return lead + ' <a class="new-link" data-duel href="/?' + next + '">' + action + '</a>'
 }
@@ -193,8 +193,8 @@ export function library(ranking, f, scene = baseScene) {
     ${ranking ? title(publisher, 'rankings') : title('Character', 'roster')}
     <p class="subheading">${
       ranking
-        ? 'Explore ' + roster.filter((c) => c.publisher === publisher).length +
-          ' characters. Choose a ranking or combine two abilities.'
+        ? 'Rank all ' + roster.filter((c) => c.publisher === publisher).length +
+          ' characters by one ability or combine two.'
         : shelfNote(f.edition, scene)
     }</p>
     ${ranking ? chartTools() : ''}
@@ -337,7 +337,7 @@ export function profile(c, scene = baseScene, back, places = '') {
       <div>
         <h3 class="nameplate">${c.name}</h3>
         <strong>${c.identity}</strong>
-        <p>${c.role} · ${c.id === 86 ? 'Pictured as a child. Ranked as his future adult self.' : c.version}</p>
+        <p>${c.role} · ${c.id === 86 ? 'Pictured as a child. We ranked his future adult self.' : c.version}</p>
         ${popularityLink(c, scene)}
         <div class="tags">${c.abilities.map((a) => `<span>${a}</span>`).join('')}</div>
       </div>

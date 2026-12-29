@@ -1,18 +1,18 @@
 // The sources describe feats. The comparisons and exact placements are ours.
 export const abilityCriteria = {
-  Strength: 'How much force can they produce by lifting, pushing or striking? We count the body and its usual armor. Moving a mountain by telekinesis belongs under Power.',
-  Speed: 'How fast can they move and react under pressure? We favor controlled bursts and sustained travel. Teleporting or stopping time alone doesn’t establish speed.',
-  Durability: 'How much punishment can they absorb and keep fighting? Natural defenses, armor and dependable shields count. Healing after a defeat carries less weight.',
-  Power: 'How much can they change with energy, magic, equipment or other special abilities? Scale comes first, then range, versatility and control. Muscle has its own chart.',
-  'Combat skill': 'How well do they use technique, weapons and tactics against a resisting opponent? We weigh training, experience and adaptation with physical advantages set aside.',
-  Intelligence: 'How well do they solve unfamiliar problems? We weigh reasoning, invention and the breadth of knowledge they can put to use, including their usual tools.',
-  Agility: 'How precisely can they dodge, turn and recover their balance? We weigh body control in the air and on the ground, even at low speeds.',
+  Strength: 'Lifting a mountain with your hands counts here. Lifting it with your mind counts under Power. We include the armor a character normally wears.',
+  Speed: 'We count reaction time as well as travel speed. Teleporting across town doesn’t tell us how fast you can dodge a punch.',
+  Durability: 'How hard a hit can you take and keep fighting? Armor and shields count. Getting back up tomorrow helps less in a fight today.',
+  Power: 'This covers magic, energy, gadgets and other special abilities. We start with how much a character can affect, then consider range, control and how many ways they can use a power.',
+  'Combat skill': 'If the two fighters were equally strong and fast, who’d have the better technique? We count weapons training, experience and quick thinking in a fight.',
+  Intelligence: 'We look at the problems each character has solved, what they’ve invented and how much they know. They get to keep the tools they normally use.',
+  Agility: 'Think of a gymnast sticking a landing or a boxer slipping a punch. We’re looking for balance and control, on the ground or in the air.',
 }
 
 export const abilityNotes = {
   Marvel: {
     Strength: {
-      call: 'Hercules has carried the heavens, and Mangog has physically overpowered Thor. Savage Hulk gets the edge in a sustained struggle because the harder an opponent pushes him, the angrier and stronger he can get.',
+      call: 'Hercules once took the weight of the heavens off Atlas’s shoulders. We’d still take the Hulk in a long wrestling match. The longer Hercules can hold him down, the angrier and stronger he’s going to get. Thor once fought the Hulk and still couldn’t say which of the two of them was stronger.',
       evidence: [
         {
           id: 40,
@@ -71,7 +71,7 @@ export const abilityNotes = {
       ],
     },
     Speed: {
-      call: 'Spectrum can dodge a charging Namor at light speed. Silver Surfer takes first because he can fly faster than light even while circling an opponent. His rescue of the Impossible Man shows how quickly he can switch targets, too.',
+      call: 'Spectrum can move at light speed. The Silver Surfer can go faster and still turn on a dime. Look at the way he changes course to rescue the Impossible Man.',
       evidence: [
         {
           id: 58,
@@ -118,7 +118,7 @@ export const abilityNotes = {
       ],
     },
     Durability: {
-      call: 'The original Beyonder fights off Molecule Man in a battle felt across the multiverse. He leaves himself vulnerable when he tries to become mortal. That direct test gives him the edge over the Living Tribunal, whose limits in combat are harder to establish.',
+      call: 'The best test we have is the original Beyonder’s fight with Molecule Man. The whole multiverse felt it and the Beyonder survived. He had to try to make himself mortal before Owen could get to him. We’ve seen fewer direct tests of the Living Tribunal.',
       evidence: [
         {
           id: 62,
@@ -195,7 +195,7 @@ export const abilityNotes = {
       ],
     },
     Power: {
-      call: 'The original Beyonder briefly abolishes death itself. The Living Tribunal can restrict how the Infinity Gems work together, and Molecule Man can redirect the Beyonder’s released power. Changing a basic condition of life outright gives the Beyonder first place.',
+      call: 'For a little while in Secret Wars II the Beyonder made it impossible to die. We think that tops even the Living Tribunal’s ruling on how the Infinity Gems could be used together.',
       evidence: [
         {
           id: 62,
@@ -248,7 +248,7 @@ export const abilityNotes = {
       ],
     },
     'Combat skill': {
-      call: 'Shang-Chi edges Iron Fist on adaptability. When Spider-Man lost his spider-sense, Shang-Chi helped him develop a whole fighting style that worked without it.',
+      call: 'When Spider-Man lost his spider-sense, Shang-Chi helped him invent a fighting style to compensate. We put Shang-Chi just ahead of Iron Fist for figuring out how to build an entire style around someone else’s strengths.',
       evidence: [
         {
           id: 206,
@@ -331,7 +331,7 @@ export const abilityNotes = {
       ],
     },
     Intelligence: {
-      call: 'Uatu has watched countless versions of Earth. Galactus takes first for what he can deduce from incomplete information. He identifies an attack on Eternity even when his instruments can’t explain how it works.',
+      call: 'Uatu has watched events play out on countless Earths. Galactus gets our vote for the way he handles gaps in what he knows. He can tell that someone’s attacking Eternity even when his instruments can’t explain how.',
       evidence: [
         {
           id: 60,
@@ -414,7 +414,7 @@ export const abilityNotes = {
       ],
     },
     Agility: {
-      call: 'Nightcrawler can hang by his tail with both hands free. Spider-Man edges him out for the way he turns a dodge into a counterattack in cramped quarters. In Secret Wars #3, Peter even catches Kurt in a web while taking on the X-Men.',
+      call: 'Nightcrawler can hang by his tail and fight with both hands free. For our money the best display of agility is in Secret Wars #3, where Peter dodges his way through the X-Men and still finds time to web up Kurt.',
       evidence: [
         {
           id: 12,
@@ -475,7 +475,7 @@ export const abilityNotes = {
   },
   DC: {
     Strength: {
-      call: 'Superboy-Prime hit the barrier of his pocket dimension hard enough to change history. Superman and Doomsday traded blows to a standstill. Clark’s record of catching and lifting massive objects earns him second place.',
+      call: 'Clark catches falling planes and once fought Doomsday to a standstill. Superboy-Prime hit the wall of his pocket dimension so hard he changed history. We put Prime first and Clark second.',
       evidence: [
         {
           id: 87,
@@ -540,7 +540,7 @@ export const abilityNotes = {
       ],
     },
     Speed: {
-      call: 'Wally West and Barry Allen both outrun Superman in Flash War. DC Nation gives Wally the edge over Barry and Eobard Thawne, and his split-second escape in The Flash #130 shows why that speed matters in a fight.',
+      call: 'In Flash War, Superman tries to catch up with Barry and Wally and gets left behind. DC Nation’s own list puts Wally ahead of Barry and Eobard Thawne. We agree, especially after seeing how Wally gets out of trouble in The Flash #130.',
       evidence: [
         {
           id: 13,
@@ -599,7 +599,7 @@ export const abilityNotes = {
       ],
     },
     Durability: {
-      call: 'The Anti-Monitor came back into the fight as living energy even after being driven into a star. Lucifer shaped the power Michael released into a new creation. The Anti-Monitor’s record of enduring direct attacks gives him the edge.',
+      call: 'The Anti-Monitor was driven into a star and still came back to fight as living energy. Lucifer has handled enough energy to shape a universe, but we’ve seen the Anti-Monitor survive more direct hits.',
       evidence: [
         {
           id: 59,
@@ -664,7 +664,7 @@ export const abilityNotes = {
       ],
     },
     Power: {
-      call: 'Michael supplies the energy for a new creation. Lucifer shapes that energy into a universe. Michael wins this close call because the scale of what he can generate carries the most weight here.',
+      call: 'Michael and Lucifer made a universe together. Michael provided the energy and Lucifer gave it shape. We gave Michael first place because this chart gives the most credit for how much power someone can generate.',
       evidence: [
         {
           id: 79,
@@ -705,7 +705,7 @@ export const abilityNotes = {
       ],
     },
     'Combat skill': {
-      call: 'Cassandra Cain edges Lady Shiva on anticipation. She can read an attack in a shift of posture, and she has twice turned the tables on Shiva as Batgirl.',
+      call: 'A shift of weight is often enough for Cass to tell what punch is coming. Her mother, Lady Shiva, is unusually good at hiding those little movements. Even so, Cass has gotten the better of her mother twice as Batgirl.',
       evidence: [
         {
           id: 230,
@@ -776,7 +776,7 @@ export const abilityNotes = {
       ],
     },
     Intelligence: {
-      call: 'Brainiac collects the knowledge of entire civilizations. Metron gets the edge because he can investigate the same question across different eras and dimensions. We count the Mobius Chair as part of his usual equipment.',
+      call: 'Brainiac can tell you what whole civilizations knew. Metron can take the same question to those civilizations a thousand years apart and check how the answer changed. We let him keep the Mobius Chair, just as we let Tony Stark keep his armor.',
       evidence: [
         {
           id: 193,
@@ -859,7 +859,7 @@ export const abilityNotes = {
       ],
     },
     Agility: {
-      call: 'Cheetah can turn faster, and Cassandra Cain can read a punch before it starts. Nightwing takes first for control from takeoff to landing. His quadruple somersault was so distinctive that Tim Drake recognized him behind Robin’s mask.',
+      call: 'Cheetah can turn faster and Cass can see a punch coming earlier. We went with Dick Grayson for the control he has in midair. His quadruple somersault was so distinctive that Tim Drake recognized him through Robin’s mask.',
       evidence: [
         {
           id: 19,

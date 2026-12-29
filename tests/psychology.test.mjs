@@ -62,15 +62,28 @@ test('Psychology opens a directory with exactly 25 profiles, also linked from th
   }
 })
 
-test('Each profile has a motive, method, pressure point and an attributed reading', () => {
+test('Each profile tells its own story once and links back to the relevant comics and commentary', () => {
   for (const p of profiles) {
-    for (const field of ['theme', 'question', 'drive', 'method', 'tension'])
-      assert.ok(p[field]?.trim(), p.id + ' ' + field)
+    for (const field of ['theme', 'lead']) assert.ok(p[field]?.trim(), p.id + ' ' + field)
+    assert.ok(p.paragraphs.length >= 2)
     assert.ok(p.tags.length >= 2)
     if (p.further) source(p.further)
     const page = rendered({ profile: lookup.get(p.id).slug })
     assert.equal(page.match(/class="mind-person"/g).length, 1)
-    assert.equal(page.match(/class="mind-line"/g).length, 6)
+    assert.equal(page.match(/class="mind-line"/g).length, 3)
+    const escape = (s) =>
+      s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    for (const text of [p.lead, ...p.paragraphs]) {
+      assert.ok(text.trim())
+      assert.equal(page.split(escape(text)).length, 2)
+    }
+    for (const s of stories) {
+      const note = s.cases.find((c) => c.id === p.id)
+      if (!note) continue
+      assert.ok(!page.includes(escape(note.scene)))
+      assert.ok(links(page).includes(escape(note.href)))
+      assert.ok(page.includes(escape(s.question)))
+    }
     assert.ok(page.includes('class="mind-source"'))
     assert.equal(page.match(/<option value=/g).length, 25)
   }
@@ -92,7 +105,7 @@ test('Stories identify the version and evidence for every character, separate fr
     const data = state({ section: s.section, topic: s.slug })
     assert.equal(data.story, s)
     const markup = psychologyPage(data)
-    assert.match(markup, /Our reading/)
+    assert.match(markup, /Our take/)
     assert.ok(markup.includes(s.take.replaceAll('&', '&amp;')))
     for (const c of s.cases) {
       subjects.add(c.id)
@@ -125,7 +138,8 @@ test('Share links preserve all 600 ordered profile comparisons and both matchup 
     }
   const page = rendered({ profile: 'batman', compare: 'iron-man' })
   assert.equal(page.match(/class="mind-person"/g).length, 2)
-  assert.equal(page.match(/class="line-name"/g).length, 10)
+  assert.equal(page.match(/class="mind-copy"/g).length, 2)
+  assert.equal(page.match(/class="line-name"/g).length, 4)
 })
 
 test('Twelve editorial lists contain 25 different ranked characters apiece, with reasons and sources', () => {

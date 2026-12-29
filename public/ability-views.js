@@ -33,8 +33,7 @@ export function popularityLink(c, scene) {
 function popularityContext(publisher, leader) {
   const { rationale, sources } = popularityNotes[publisher]
   return `<div class="rank-notes popularity-notes">
-    <p><strong>Popularity</strong> Our estimate blends comic reader polls with lasting fan interest and reach on screen.
-      We use more editorial judgment where polls are scarce. Matchup votes stay separate.</p>
+    <p><strong>Popularity</strong> We started with reader polls and considered who fans know from movies and TV. Where polls were scarce, we made our best guess. Votes here don’t count toward popularity.</p>
     <details>
       <summary>Why ${leader.name} ranks #1 <span>· ${sources.length} sources</span></summary>
       <p>${escape(rationale)}</p>
@@ -47,10 +46,9 @@ function popularityContext(publisher, leader) {
 
 function pairContext(order, plus) {
   return `<div class="rank-notes pair-notes">
-    <p><strong>${chartLabel(order, plus)}</strong> Pick one ability in each row. We add the two ranks. Lowest sum wins.</p>
+    <p><strong>${chartLabel(order, plus)}</strong> Pick one ability in each row. We add the two ranks and put the lowest total first.</p>
     <details><summary>How we break ties</summary>
-      <p>We favor the better balance. For example, #7 and #8 beat #1 and #14 even though both add up to 15.
-      If two characters have the same two places in reverse, editorial order decides.</p>
+      <p>Both #7 plus #8 and #1 plus #14 add up to 15. We put #7 and #8 first because the ranks are closer together. If the same two ranks come up in reverse, we use editorial order.</p>
     </details>
   </div>`
 }
