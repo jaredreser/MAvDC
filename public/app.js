@@ -298,16 +298,26 @@ function showPage(scroll = true) {
 function navigate(url, keepFocus) {
   const next = new URL(url, location.href)
   if (next.origin !== location.origin) return
+  const filterChange =
+    keepFocus && document.getElementById(keepFocus)?.closest('.condition-controls, .condition-switch')
+  if (filterChange && next.href === location.href) {
+    document.getElementById(keepFocus).focus({ preventScroll: true })
+    return
+  }
   if (next.href !== location.href) {
     // A name typed in the index stays in this tab, never in a shared URL.
     const conditionSearch = page === 'psychology' ? main.querySelector('.condition-tools input')?.value : ''
-    const filterChange = keepFocus && document.getElementById(keepFocus)?.closest('.condition-controls')
     history.replaceState({ y: window.scrollY, conditionSearch }, '', location.href)
     history.pushState(filterChange && conditionSearch ? { conditionSearch } : null, '', next)
+  } else if (history.state?.conditionSearch) {
+    // Selecting the current tab again opens the full index.
+    history.replaceState(null, '', next)
   }
   showPage(!keepFocus)
   if (keepFocus) {
     const control = document.getElementById(keepFocus)
+    if (control?.closest('.condition-controls'))
+      main.querySelector('.condition-toggle')?.setAttribute('aria-expanded', 'true')
     control?.focus({ preventScroll: true })
     control?.scrollIntoView?.({ block: 'nearest' })
     if (control?.closest('.mind-disciplines'))
@@ -697,6 +707,13 @@ document.addEventListener('click', (event) => {
       if (target.classList.contains('new-link') && page === 'characters') queries.characters = filters()
       if (target.dataset.page === 'psychology' || target.hash === '#mind-directory' || target.closest('.mind-nav'))
         mindSearch = ''
+      // Jump within the open index without rebuilding it and losing the current search.
+      if (target.matches('a[href^="#condition-"]')) {
+        const section = document.getElementById(target.hash.slice(1))
+        section?.focus({ preventScroll: true })
+        section?.scrollIntoView?.({ block: 'start' })
+        return
+      }
       navigate(target.href, target.hasAttribute('data-stay') && target.id)
     }
     return
@@ -708,6 +725,9 @@ document.addEventListener('click', (event) => {
   switch (action) {
     case 'condition-csv':
       downloadCSV(psychology.conditionsCSV(), 'Versus-Lab-Conditions-and-Traits.csv')
+      break
+    case 'condition-filters':
+      target.setAttribute('aria-expanded', String(target.getAttribute('aria-expanded') !== 'true'))
       break
     case 'condition-clear': {
       const input = main.querySelector('.condition-tools input')

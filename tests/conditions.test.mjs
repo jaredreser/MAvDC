@@ -58,8 +58,57 @@ test('The index covers 68 different characters, 100 sourced entries and 17 nonem
   assert.equal(ids({ publisher: 'marvel' }).length, 38)
   assert.equal(ids({ publisher: 'dc' }).length, 30)
   assert.equal(ids({ topic: 'multiple' }).length, 24)
-  assert.deepEqual(pageIds(render({})), ids({}))
+  assert.deepEqual(pageIds(render({ layout: 'characters' })), ids({}))
   assert.equal(new Set(ids({})).size, 68)
+})
+
+test('By trait is the default, with every matching name under the right heading', () => {
+  const html = render({})
+  assert.equal(psychologyURL(state({})), '/?view=psychology&section=dsm')
+  assert.match(html, /aria-current="page">By trait<\/a>/)
+  assert.match(html, /17 lists · 68 characters/)
+  assert.doesNotMatch(html, /Our clearest picks|class="condition-row"/)
+  const groups = [
+    ...html.matchAll(/<section class="trait-group" aria-labelledby="trait-([a-z-]+)">([\s\S]*?)<\/section>/g),
+  ]
+  assert.deepEqual(
+    groups.map((m) => m[1]),
+    topics.map((t) => t.slug)
+  )
+  assert.equal(groups[0][1], 'psychopathy')
+  assert.equal(pageIds(groups[0][2]).length, 11)
+  assert.equal(pageIds(html).length, entries.length)
+  assert.equal(pageIds(html).filter((id) => id === 42).length, 4)
+  for (const [, slug, group] of groups) {
+    const names = conditionRows({ topic: slug })
+    assert.ok(group.includes(`<h3 id="trait-${slug}">${escape(bySlug.get(slug).name)}</h3>`))
+    assert.ok(group.includes(`<span class="trait-total">${names.length}</span>`))
+    assert.ok(linksTo(group, 'topic=' + slug + '#condition-results'))
+    assert.deepEqual(
+      pageIds(group),
+      names.map((p) => p.c.id)
+    )
+    assert.doesNotMatch(group, /\bhidden\b(?!")|<details\b/)
+    for (const p of names) {
+      assert.ok(linksTo(group, 'character=' + p.c.slug + '#condition-results'))
+      assert.ok(group.includes(`<strong>${escape(p.name)}</strong>`))
+    }
+  }
+})
+
+test('The alphabetical view is optional, shareable and consistent with the grouped view', () => {
+  const url = '/?view=psychology&section=dsm&layout=characters'
+  const options = { layout: 'characters' }
+  assert.ok(linksTo(render({}), url))
+  assert.equal(psychologyURL(state(options)), url)
+  const html = render(options)
+  assert.match(html, /aria-current="page">By character<\/a>/)
+  assert.ok(html.includes('href="/?view=psychology&section=dsm"'))
+  assert.equal((html.match(/class="condition-tag"/g) || []).length, entries.length)
+  assert.equal(pageIds(html).length, indexedIds.size)
+  assert.doesNotMatch(html, /class="trait-group"/)
+  assert.deepEqual(state({ ...options, topic: 'psychopathy' }), state({ topic: 'psychopathy' }))
+  assert.deepEqual(state({ ...options, character: 'green-goblin' }), state({ character: 'green-goblin' }))
 })
 
 test('The character view shows the right portrayals, explanations, sources and no other identity', () => {
@@ -155,9 +204,25 @@ test('Publisher and evidence filters count distinct characters after filtering a
           [...byPerson].filter(([, r]) => topic !== 'multiple' || r.length > 1).map(([id]) => id)
         )
         const displayed = pageIds(html)
-        assert.equal(displayed.length, unique.size)
         assert.deepEqual(new Set(displayed), unique)
-        assert.deepEqual(displayed, ids(options))
+        if (topic) {
+          assert.deepEqual(displayed, ids(options))
+        } else {
+          const pairs = [...html.matchAll(/data-character-id="(\d+)" data-lists="([a-z-]+)"/g)].map(
+            ([, id, slug]) => id + '/' + slug
+          )
+          assert.deepEqual(pairs.sort(), expected.map((r) => r.id + '/' + r.topic).sort())
+          assert.equal(
+            (html.match(/class="trait-group"/g) || []).length,
+            new Set(expected.map((r) => r.topic)).size
+          )
+          const alpha = state({ ...options, layout: 'characters' })
+          assert.deepEqual(pageIds(psychologyPage(alpha)), ids(options))
+          assert.deepEqual(
+            readMinds(new URL(psychologyURL(alpha, scene), 'https://test.invalid').searchParams),
+            alpha
+          )
+        }
         assert.equal((html.match(/id="condition-results"/g) || []).length, 1)
         assert.doesNotMatch(html, /\bundefined\b|\bNaN\b|class="prediction"/)
       }
@@ -179,7 +244,7 @@ test('Search works by name, alias, alternate identity and punctuation without ch
   const count = {},
     empty = {}
   const root = {
-    querySelectorAll: () => lines,
+    querySelectorAll: (s) => (s === '[data-character-id]' ? lines : []),
     querySelector: (s) => (s === '.condition-empty' ? empty : count),
   }
   function query(value) {
@@ -201,6 +266,45 @@ test('Search works by name, alias, alternate identity and punctuation without ch
   assert.equal(query('').length, 68)
 })
 
+test('Group search hides empty lists and counts the same character only once across lists', () => {
+  const lines = entries.map(({ id, topic }) => ({ dataset: { characterId: String(id), lists: topic } }))
+  const groups = topics.map(({ slug }) => {
+    const count = {}
+    return {
+      slug,
+      count,
+      querySelector: () => count,
+      querySelectorAll: () => lines.filter((line) => line.dataset.lists === slug && !line.hidden),
+    }
+  })
+  const status = {},
+    empty = {}
+  function query(value, summary) {
+    searchConditions(
+      {
+        querySelectorAll: (s) => (s === '.trait-group' ? groups : lines),
+        querySelector: (s) => (s === '.condition-status' ? status : empty),
+      },
+      value
+    )
+    assert.equal(status.textContent, summary)
+    const visible = groups.filter((g) => !g.hidden)
+    assert.equal(empty.hidden, visible.length > 0)
+    return Object.fromEntries(visible.map((g) => [g.slug, Number(g.count.textContent)]))
+  }
+  assert.deepEqual(query('Norman Osborn', '4 lists · 1 of 68 characters'), {
+    psychopathy: 1,
+    narcissism: 1,
+    antisocial: 1,
+    bipolar: 1,
+  })
+  assert.deepEqual(query('psychopathy', '1 list · 11 of 68 characters'), { psychopathy: 11 })
+  assert.deepEqual(query('ASD', '1 list · 5 of 68 characters'), { autism: 5 })
+  assert.deepEqual(query('no match here', '0 lists · 0 of 68 characters'), {})
+  assert.equal(Object.keys(query('', '17 lists · 68 characters')).length, topics.length)
+  assert.equal(lines.filter((line) => !line.hidden).length, entries.length)
+})
+
 test('Only recognized routes can affect catalog links and selected filters', () => {
   for (const value of [
     '__proto__',
@@ -209,7 +313,7 @@ test('Only recognized routes can affect catalog links and selected filters', () 
     'javascript:alert(1)',
     'toString',
   ]) {
-    const opts = { character: value, topic: value, also: value, basis: value, publisher: value }
+    const opts = { layout: value, character: value, topic: value, also: value, basis: value, publisher: value }
     assert.deepEqual(state(opts), state({}))
     assert.equal(psychologyURL(state(opts)), '/?view=psychology&section=dsm')
     assert.equal(render(opts), render({}))

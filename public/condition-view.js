@@ -49,14 +49,20 @@ export function readConditions(params, publisher) {
   const topic = byTopic.has(primary) || primary === 'multiple' ? primary : ''
   const secondary = params.get('also')
   const also = byTopic.has(topic) && byTopic.has(secondary) && topic !== secondary ? secondary : ''
-  const title = (topic ? label(topic) : 'Conditions & traits') + (also ? ' + ' + label(also) : '')
-  return { topic, also, publisher, basis, title }
+  const layout = !topic && params.get('layout') === 'characters' ? 'characters' : 'traits'
+  const title = topic
+    ? label(topic) + (also ? ' + ' + label(also) : '')
+    : layout === 'characters'
+      ? 'Conditions & traits by character'
+      : 'Conditions & traits'
+  return { layout, topic, also, publisher, basis, title }
 }
 
-export function conditionURL(scene, { person, topic, also, publisher, basis }) {
+export function conditionURL(scene, { person, layout, topic, also, publisher, basis }) {
   if (person) return personURL(scene, person.c)
   return mindURL(scene, {
     section: 'dsm',
+    layout: !topic && layout === 'characters' ? layout : '',
     topic,
     also,
     publisher: publisher === 'all' ? '' : publisher,
@@ -143,13 +149,13 @@ function listMenu(state, scene) {
   }
   const block = (title, group) =>
     `<h3>${title}</h3><div>${group.map((t) => item(t.slug, counts.get(t.slug) || 0)).join('')}</div>`
-  return `<nav class="condition-menu" id="condition-lists" aria-label="Condition and trait lists" tabindex="-1">
-    <div>${item('', all.length)}${item('multiple', all.filter((p) => p.rows.length > 1).length)}</div>
+  return `<div role="navigation" class="condition-menu" id="condition-lists" aria-label="Condition and trait lists" tabindex="-1">
+    <div>${item('multiple', all.filter((p) => p.rows.length > 1).length)}</div>
     <p class="condition-key"><span>Marvel</span><span>DC</span><span>Characters</span></p>
     ${block('Traits &amp; behavior', traits)}
     ${block('DSM-5-TR topics', clinical)}
-    ${publisher === 'all' && basis === 'all' ? '' : `<a class="clear-choices" data-duel href="${conditionURL(scene, { topic })}#condition-results">Clear filters</a>`}
-  </nav>`
+    ${publisher === 'all' && basis === 'all' ? '' : `<a class="clear-choices" data-duel href="${conditionURL(scene, { layout: state.layout, topic })}#condition-results">Clear filters</a>`}
+  </div>`
 }
 
 function intersections(state, scene) {
@@ -187,12 +193,8 @@ function picks(state, t, scene) {
 function listHeader(state, scene) {
   const t = byTopic.get(state.topic)
   const definition =
-    t?.definition ||
-    (state.topic === 'multiple'
-      ? 'Each character appears on at least two lists. Pick a name to see which versions we used.'
-      : 'Pick a name to see the evidence, or choose a list to see who else is on it.')
+    t?.definition || 'Each character appears on at least two lists. Pick a name to see which versions we used.'
   return `<div class="condition-title">
-    <a class="mind-text condition-jump" href="#condition-lists">Choose a list</a>
     ${t ? `<p class="mind-kicker">${esc(group(t))}</p>` : ''}
     <h3>${esc(label(state.topic))}${state.also ? ` <span>+ ${esc(label(state.also))}</span>` : ''}</h3>
     <p>${esc(definition)}</p>
@@ -202,12 +204,32 @@ function listHeader(state, scene) {
   </div>`
 }
 
+function viewSwitch(state, scene) {
+  const { layout, publisher, basis, topic, person } = state
+  const overview = !topic && !person
+  const link = (key, title) =>
+    `<a data-duel id="condition-by-${key}" ${overview ? 'data-stay' : ''}
+      href="${conditionURL(scene, { layout: key, publisher, basis })}${overview ? '' : '#condition-results'}"
+      ${overview && key === layout ? 'aria-current="page"' : ''}>${title}</a>`
+  return `<div role="navigation" class="condition-switch" aria-label="Browse conditions and traits">
+    ${link('traits', 'By trait')}${link('characters', 'By character')}
+  </div>`
+}
+
 function filters(state, scene) {
   const full = conditionRows({ ...state, publisher: 'all' })
   const counts = { all: full.length, marvel: full.filter((p) => p.c.publisher === 'Marvel').length }
   counts.dc = counts.all - counts.marvel
+  const active = Number(state.publisher !== 'all') + Number(state.basis !== 'all')
   return `<div class="condition-controls">
-    <div class="condition-publishers" role="group" aria-label="Characters by publisher">
+    <div class="condition-tools">
+      ${byTopic.has(state.topic) ? searchBar('Name or identity', 'Search these characters by name or identity') : searchBar('Name, condition or trait', 'Search by name, identity, condition or trait')}
+    </div>
+    <button type="button" class="condition-toggle" data-action="condition-filters"
+      aria-controls="condition-publishers condition-bases" aria-expanded="${active > 0}">
+      ${icon('sliders')} Filters${active ? ` (${active})` : ''}
+    </button>
+    <div id="condition-publishers" class="condition-publishers" role="group" aria-label="Characters by publisher">
       ${Object.entries(publishers)
         .map(
           ([key, title]) =>
@@ -216,10 +238,7 @@ function filters(state, scene) {
         )
         .join('')}
     </div>
-    <div class="condition-tools">
-      ${byTopic.has(state.topic) ? searchBar('Name or identity', 'Search these characters by name or identity') : searchBar('Name, identity or topic', 'Search these characters by name, identity or topic')}
-    </div>
-    <div class="condition-bases" role="group" aria-label="Filter by source">
+    <div id="condition-bases" class="condition-bases" role="group" aria-label="Filter by source">
       ${Object.entries(evidence)
         .map(
           ([key, title]) =>
@@ -241,6 +260,39 @@ function evidenceRow(row, scene, full = false, showList = false) {
     <small>${esc(row.version)}</small>
     ${full ? info : `<details><summary>Why &amp; sources<span class="sr-only"> for ${esc(byId.get(row.id).name)} · ${esc(label(row.topic))}</span></summary>${info}</details>`}
   </div>`
+}
+
+// Group the filtered rows after sorting by character, so a shared character
+// appears once in every relevant group, with the source for that entry.
+function traitLists(people, state, scene) {
+  const lists = new Map(topics.map((t) => [t.slug, []]))
+  for (const p of people)
+    for (const r of p.rows) {
+      const { c, name } = p
+      lists.get(r.topic).push(`<li data-character-id="${c.id}" data-lists="${r.topic}">
+        <a data-duel href="${personURL(scene, c)}#condition-results">
+          ${head(c)}
+          <span><strong>${esc(name)}</strong>
+            <small><span class="trait-publisher ${c.publisher.toLowerCase()}">${c.publisher}</span> ${evidence[r.basis]}</small>
+          </span>
+        </a>
+      </li>`)
+    }
+  return topics
+    .map(({ slug, name }) => {
+      const members = lists.get(slug)
+      if (!members.length) return ''
+      const href = conditionURL(scene, { topic: slug, publisher: state.publisher, basis: state.basis })
+      return `<section class="trait-group" aria-labelledby="trait-${slug}">
+      <div class="trait-heading">
+        <h3 id="trait-${slug}">${esc(name)}</h3>
+        <span class="trait-total">${members.length}</span>
+        <a data-duel href="${href}#condition-results">Why &amp; sources<span class="sr-only"> for ${esc(name)}</span></a>
+      </div>
+      <ul aria-labelledby="trait-${slug}">${members.join('')}</ul>
+    </section>`
+    })
+    .join('')
 }
 
 function personLine(p, state, scene) {
@@ -291,64 +343,86 @@ function personFile(person, scene) {
 
 const searchTopics = new Map(topics.map((t) => [t.slug, [t.name, ...t.terms.split(',')].map(clean)]))
 
+function statusText(found, total, groups, searching) {
+  const count = (searching ? found + ' of ' : '') + plural(total, 'character')
+  return groups === undefined ? count : plural(groups, 'list') + ' · ' + count
+}
+
 export function searchConditions(root, value) {
   const term = clean(value)
-  const lines = root.querySelectorAll('.condition-row')
-  let hits = 0
-  for (const line of lines) {
-    const p = byId.get(Number(line.dataset.characterId))
-    const match = (t) => t.includes(term)
+  const match = (t) => t.includes(term)
+  const total = new Set()
+  const visible = new Set()
+  for (const line of root.querySelectorAll('[data-character-id]')) {
+    const id = Number(line.dataset.characterId)
+    const p = byId.get(id)
+    total.add(id)
     const matchesList = (line.dataset.lists || '')
       .split(' ')
       .some((slug) => searchTopics.get(slug)?.some(match))
     line.hidden = !!term && !p.terms.some(match) && !matchesList
-    if (!line.hidden) hits++
+    if (!line.hidden) visible.add(id)
   }
-  root.querySelector('.condition-status').textContent = term
-    ? hits + ' of ' + plural(lines.length, 'character')
-    : plural(lines.length, 'character')
-  root.querySelector('.condition-empty').hidden = hits > 0
+  const groups = root.querySelectorAll('.trait-group')
+  let shown = 0
+  for (const section of groups) {
+    const count = section.querySelectorAll('li:not([hidden])').length
+    section.hidden = count === 0
+    section.querySelector('.trait-total').textContent = count
+    if (count) shown++
+  }
+  root.querySelector('.condition-status').textContent = statusText(
+    visible.size,
+    total.size,
+    groups.length ? shown : undefined,
+    term
+  )
+  root.querySelector('.condition-empty').hidden = visible.size > 0
 }
 
 function results(state, scene) {
-  if (state.person)
-    return `<a class="mind-text" data-duel href="${conditionURL(scene, {})}#condition-results">← All characters</a>${personFile(state.person, scene)}`
+  const navigation = viewSwitch(state, scene)
+  if (state.person) return navigation + personFile(state.person, scene)
   const rows = conditionRows(state)
-  return `${listHeader(state, scene)}${filters(state, scene)}
-    <div class="condition-summary">
-      <span class="condition-status" role="status">${plural(rows.length, 'character')}</span>
-      <span>Alphabetical</span>
+  const grouped = !state.topic && state.layout === 'traits'
+  const summary = statusText(rows.length, rows.length, grouped ? tally(rows).size : undefined)
+  const content = grouped
+    ? traitLists(rows, state, scene)
+    : `<ul class="condition-rows" aria-label="${esc(state.title)}">${rows.map((p) => personLine(p, state, scene)).join('')}</ul>`
+  return `${navigation}${state.topic ? listHeader(state, scene) : ''}${filters(state, scene)}
+    <div class="condition-summary${grouped ? ' trait-summary' : ''}">
+      <span class="condition-status" role="status">${summary}</span>
+      <span>${grouped ? 'Names A–Z' : 'Alphabetical'}</span>
     </div>
-    <ul class="condition-rows" aria-label="${esc(state.title)}">${rows.map((p) => personLine(p, state, scene)).join('')}</ul>
+    ${content}
     <div class="condition-empty" ${rows.length ? 'hidden' : ''}>
       <p>${rows.length ? 'No matches for this search.' : 'No characters match these filters.'}</p>
       ${
         rows.length
           ? '<button class="mind-text" data-action="condition-clear">Clear search</button>'
-          : `<a class="mind-text" data-duel href="${conditionURL(scene, { topic: state.topic })}#condition-results">Reset filters</a>`
+          : `<a class="mind-text" data-duel href="${conditionURL(scene, { layout: state.layout, topic: state.topic })}#condition-results">Reset filters</a>`
       }
     </div>
-    <a class="mind-text" href="#condition-lists">Back to lists ↑</a>`
+    <a class="mind-text" data-duel href="#condition-results">Back to filters</a>`
 }
 
 export function conditionsPage(state, scene) {
-  const home = !state.person && !state.topic && state.basis === 'all' && state.publisher === 'all'
   return `<section class="conditions" aria-labelledby="conditions-title">
     <div class="mind-section-head"><h2 id="conditions-title">Conditions &amp; traits</h2>
-      <button class="mind-text" data-action="condition-csv">Download all ${entries.length} entries · CSV</button>
+      <button class="mind-text" data-action="condition-csv" aria-label="Download all ${entries.length} entries as CSV"><span>Download all ${entries.length} entries ·&nbsp;</span>CSV</button>
     </div>
     <div class="condition-intro">
-      <p><b>${people.length} characters</b> · <b>${people.filter((p) => p.rows.length > 1).length} on multiple lists</b>. Each entry covers a specific portrayal. We don’t diagnose characters.</p>
-      ${home ? '<a class="mind-text condition-jump" href="#condition-results">Find a character</a>' : ''}
+      <p><b>${people.length} characters</b> · <b>${people.filter((p) => p.rows.length > 1).length} on multiple lists</b>. We group portrayals from the comics. We don’t diagnose characters.</p>
+      <a class="mind-text condition-jump" data-duel href="#condition-lists">List index</a>
       <details><summary>How we chose</summary>
         <p><b>Comic or publisher</b> means the book or publisher mentions the condition or symptom. That includes tentative suggestions. <b>Creator comment</b> covers what a writer or editor told readers. <b>Our reading</b> is a judgment you can check against the sources.</p>
         <p>We group conditions by the <a class="mind-text" href="https://www.psychiatry.org/psychiatrists/practice/dsm/about-dsm" target="_blank" rel="noopener noreferrer">DSM-5-TR</a>. The three lists under traits and behavior are our own. We don’t use mental health to predict violence or decide who wins a fight.</p>
-        <p>We count each character once per list. The bars show how many come from each publisher. Pick a second list under <b>Also listed under</b> to see who appears on both. Two entries can cover different versions of a character.</p>
+        <p>The bars show how many characters come from each publisher. Open <b>Why &amp; sources</b> and choose a second list under <b>Also listed under</b> to see who appears on both. We count a character once per list, even if the stories feature different versions.</p>
       </details>
     </div>
-    <div class="condition-grid${home ? ' condition-home' : ''}">
-      ${listMenu(state, scene)}
+    <div class="condition-grid">
       <section tabindex="-1" id="condition-results" aria-label="${esc(state.title)}">${results(state, scene)}</section>
+      ${listMenu(state, scene)}
     </div>
   </section>`
 }

@@ -1011,6 +1011,8 @@
   gap: clamp(1rem, 2.5vw, 2rem);
 }
 .condition-menu,
+.condition-switch,
+.trait-group,
 .condition-title,
 .condition-file,
 .condition-rows:not(:empty) {
@@ -1019,6 +1021,8 @@
   box-shadow: var(--lift);
 }
 .condition-menu {
+  grid-row: 1;
+  grid-column: 1;
   scroll-margin-top: 1rem;
 }
 .condition-menu a > span {
@@ -1117,6 +1121,28 @@
 .condition-menu .clear-choices {
   color: var(--link);
   text-decoration: underline;
+}
+.condition-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--ink);
+  gap: 2px;
+  margin-bottom: 1rem;
+}
+.condition-switch a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  background: white;
+  font: 700 1.28rem/1.1 var(--narrow);
+}
+.condition-switch a[aria-current] {
+  background: var(--sun);
+  box-shadow: inset 0 -4px #0002;
+}
+.condition-switch a:not([aria-current]):hover,
+.trait-group li a:hover {
+  background: var(--cream);
 }
 .condition-title {
   position: relative;
@@ -1247,6 +1273,12 @@
   gap: 0.8rem;
   margin: 1.25rem 0 1rem;
 }
+.condition-toggle {
+  display: none;
+}
+.condition-switch + .condition-controls {
+  margin-block: 0.9rem 0;
+}
 .condition-publishers,
 .condition-tools {
   flex: 1 1 auto;
@@ -1338,6 +1370,87 @@
 }
 .condition-summary span:first-child {
   color: white;
+}
+.condition-summary.trait-summary {
+  padding: 1.1rem 0 0.6rem;
+  background: none;
+  color: var(--slate);
+  letter-spacing: 0.04em;
+}
+.trait-summary span:first-child {
+  color: var(--night);
+}
+.trait-group {
+  margin-bottom: 1.1rem;
+}
+.trait-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem var(--row-pad);
+  background: var(--night);
+  color: white;
+}
+.trait-heading h3 {
+  font: 400 clamp(1.45rem, 2.25vw, 1.85rem) / 1.08 var(--display);
+  letter-spacing: 0.035em;
+}
+.trait-total {
+  font: var(--unit);
+  font-variant-numeric: tabular-nums;
+  padding: 0.1rem 0.4rem;
+  background: var(--sun);
+  color: var(--night);
+}
+.trait-heading a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  flex: none;
+  font: var(--unit);
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.trait-heading a:hover {
+  color: var(--sun);
+}
+.trait-group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12.1rem, 50%), 1fr));
+  padding: 0.25rem;
+  list-style: none;
+}
+.trait-group li a {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+  height: 100%;
+  padding: 0.65rem 0.55rem;
+}
+.trait-group .head {
+  border: var(--hair);
+  box-shadow: 2px 2px var(--ink);
+}
+.trait-group strong {
+  display: block;
+  font: 700 1.2rem/1.05 var(--narrow);
+}
+.trait-group small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.36rem;
+  color: var(--slate);
+  font: var(--caption);
+  margin-top: 0.25rem;
+}
+.trait-publisher.marvel {
+  color: #b21c2c;
+}
+.trait-publisher.dc {
+  color: #085cb9;
 }
 .condition-rows {
   list-style: none;
@@ -1473,8 +1586,8 @@
   .condition-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .condition-grid:not(.condition-home) .condition-menu {
-    order: 2;
+  .condition-menu {
+    grid-row: auto;
   }
   .condition-menu > div {
     display: grid;
@@ -1489,9 +1602,6 @@
   }
   .condition-jump {
     display: inline-flex;
-    margin: -0.5rem 0 0.35rem;
-  }
-  .condition-intro .condition-jump {
     margin: 0;
   }
   .condition-title {
@@ -1508,6 +1618,13 @@
   .mind-nav a {
     min-height: 50px;
   }
+  .conditions [data-action='condition-csv'] span {
+    display: none;
+  }
+  .conditions [data-action='condition-csv'] {
+    justify-content: center;
+    min-width: 44px;
+  }
   .conditions .mind-section-head {
     gap: 0;
     margin-bottom: 0.25rem;
@@ -1523,9 +1640,54 @@
   .condition-menu b {
     min-width: 1.55em;
   }
+  .condition-controls {
+    gap: 0.6rem;
+  }
+  .condition-tools {
+    flex: 1 1 0;
+  }
+  .condition-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 46px;
+    padding: 0.4rem 0.6rem;
+    border: var(--hair);
+    box-shadow: var(--lift);
+    background: white;
+    font: var(--unit);
+  }
+  .condition-toggle[aria-expanded='true'] {
+    background: var(--sun);
+  }
+  .condition-toggle[aria-expanded='false'] ~ .condition-publishers,
+  .condition-toggle[aria-expanded='false'] ~ .condition-bases {
+    display: none;
+  }
+  .condition-publishers {
+    flex-basis: 100%;
+  }
   .condition-bases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
+  }
+  .trait-group li a {
+    grid-template-columns: clamp(2.25rem, 10vw, 3rem) minmax(0, 1fr);
+    gap: 0.48rem;
+    padding: 0.55rem 0.35rem;
+  }
+  .trait-group strong {
+    font-size: 1.08rem;
+  }
+  .trait-group small {
+    font-size: 0.875rem;
+  }
+  .trait-heading {
+    gap: 0.45rem;
+    padding-inline: 0.55rem;
+  }
+  .trait-heading a {
+    font-size: 1rem;
   }
   .condition-tools .search {
     font-size: 1rem;

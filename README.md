@@ -38,7 +38,8 @@ Select **Psychology** in the masthead or open `/?view=psychology`. Search 25 pro
 | --- | --- |
 | Two profiles | `/?view=psychology&profile=mister-fantastic&compare=the-maker` |
 | A top 25 with the DC filter | `/?view=psychology&section=intelligence&by=deduction&publisher=dc` |
-| All conditions and traits | `/?view=psychology&section=dsm` |
+| Conditions and traits grouped by trait | `/?view=psychology&section=dsm` |
+| Alphabetical character index | `/?view=psychology&section=dsm&layout=characters` |
 | One character across lists | `/?view=psychology&section=dsm&character=green-goblin` |
 | Two lists together | `/?view=psychology&section=dsm&topic=psychopathy&also=narcissism` |
 | DC entries mentioned in print | `/?view=psychology&section=dsm&publisher=dc&basis=named` |
@@ -49,7 +50,7 @@ Edit the ordered ID and explanation pairs in [mind-rankings.js](public/mind-rank
 
 [Profiles](public/mind-profiles.js) and their [further reading](public/mind-references.js) use stable roster IDs. The [conditions index](public/mind-conditions.js) includes 100 entries for 68 characters across 14 DSM-5-TR topics and three separate behavioral lists. The app counts distinct people per list. A name on multiple lists can refer to different portrayals. The counts describe our selections. They don’t estimate prevalence, measure severity or affect combat predictions.
 
-Search by name, identity or topic. Select a second list under **Also listed under** to view the intersection. Publisher and source filters apply to both lists. Share links keep the filters and omit search text.
+**By trait** shows every list with its members in alphabetical order. **By character** shows each person once with all their lists. Search either view by name, identity or topic. Open **Why & sources** on a list and pick a second list under **Also listed under** to see who appears on both. Publisher and source filters apply to both lists. Share links keep the view and filters and omit search text.
 
 Each entry identifies the portrayal and the basis for including it. `named` means a book or publisher mentions the condition or symptom, including tentative suggestions. `creator` covers an author or editor’s comments. `reading` marks editorial interpretation. Include a reference for each entry and a clinical background link for each topic. Keep alternate versions explicit, and update `indexedIds` in [mind-links.js](public/mind-links.js) when the set of characters changes. The full CSV has a row per entry, including the supporting links.
 
