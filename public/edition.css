@@ -117,7 +117,7 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
     display: none;
   }
 }
-@media (max-width: 1010px) {
+@media (max-width: 1160px) {
   .top-inner {
     display: grid;
     width: 94%;
@@ -145,10 +145,10 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   nav a,
   .how,
   .quiz-tab {
-    font-size: clamp(1rem, 2.4vw, 1.19rem);
+    font-size: clamp(1rem, 2.15vw, 1.19rem);
   }
 }
-@media (min-width: 630px) and (max-width: 1010px) {
+@media (min-width: 630px) and (max-width: 1160px) {
   .how {
     width: auto;
   }
@@ -156,12 +156,16 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
     display: block;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 720px) {
   nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px 9px;
+    /* Four destinations, then the two charts and Counterparts. */
+    grid-template-columns: 23% 11% 16% 16% 34%;
+    gap: 3px 0;
   }
+  nav a { margin-inline: 4px; }
+  nav a[data-page='characters'],
+  nav a.chart-link { grid-column: span 2; }
   .top-inner {
     gap: 3px 12px;
     padding: 4px 0 7px;
@@ -172,7 +176,7 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
   }
   nav a,
   .quiz-tab {
-    font-size: clamp(0.94rem, 4.15vw, 1.1rem);
+    font-size: clamp(0.92rem, 4.15vw, 1.1rem);
     letter-spacing: 0.01em;
   }
   .how {
@@ -222,29 +226,28 @@ nav .chart-link[data-publisher='DC']:not([aria-current]) {
 .mind-tab[aria-current]::before {
   background: var(--gold);
 }
-@media (min-width:1011px) and (max-width:1320px) {
+@media (min-width:1161px) and (max-width:1320px) {
   .top-inner { gap: 12px; }
   .how span { display: none; }
   nav { gap: 3px; }
   nav a { padding-inline: .3em; }
 }
-@media (min-width:1011px) and (max-width:1080px) {
-  .home { width: 17.5vw; }
-  .top-inner { gap: 10px; }
+@media (min-width:1161px) {
+  nav a { font-size: clamp(1rem, 1.19vw, 1.1rem); }
 }
 @media (min-width:1321px) {
-  .top-inner { gap: clamp(12px,1.25vw,20px); }
+  .top-inner { gap: clamp(10px,1.05vw,16px); }
   nav { gap: clamp(4px,.45vw,12px); }
-  nav a { padding-inline: .34em; }
+  nav a { padding-inline: .24em; }
 }
-@media (max-width:1010px) {
+@media (max-width:1160px) {
   .top-inner { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   .mind-tab { grid-column: 2; grid-row: 1; font-size: clamp(1rem, 2.4vw, 1.19rem); }
   .quiz-tab { grid-column: 3; }
   .how { grid-column: 4; }
   .home { max-width: 100%; }
 }
-@media (max-width:650px) {
+@media (max-width:720px) {
   .mind-tab { font-size: clamp(.94rem,4.15vw,1.1rem); letter-spacing: .01em; }
   .top-inner { gap: 3px 11px; }
   .quiz-tab { padding-inline: .6em; }

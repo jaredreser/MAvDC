@@ -55,6 +55,12 @@ export function title(first, last) {
 export function modalTop(label, art, tools = '') {
   return `<header class="modal-top"><h2 id="dialog-title">${art ? sticker(art) : ''}${label}</h2>${tools}<button type="button" data-action="close" class="close" aria-label="Close">${icon('close')}</button></header>`
 }
+export function battleURL(scene, options = {}) {
+  const q = new URLSearchParams({ view: 'history', ...options })
+  if (scene?.arena && scene.arena !== 'neutral') q.set('arena', scene.arena)
+  if (scene?.prep && scene.prep !== 'none') q.set('prep', scene.prep)
+  return '/?' + q
+}
 export function matchURL(a, b, scene) {
   const q = new URLSearchParams({ a: a.slug, b: b.slug })
   if (scene.arena !== 'neutral') q.set('arena', scene.arena)

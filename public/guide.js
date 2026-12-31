@@ -65,6 +65,9 @@ export function guide() {
         <span><b>Meanwhile, in Andrew’s backyard…</b>Jared Reser and Andrew Blackman build a time machine. <strong>Read the comic · Issue #1</strong></span>
       </button>
       <div class="guide-notes">
+        <details><summary>Battle History</summary>
+          <p><a class="text-tool" data-duel href="/?view=history">Battle History</a> shows who won in the comics. Type two names together to find their fights. Try “Superman Hulk” and see how the endings changed over the years.</p>
+          <p>Open <b>Sources</b> for the references. <b>Rematch</b> lets you vote on the versions in our roster. Some comics use a different costume, power set or person behind the mask.</p></details>
         <details><summary>Minds of the Multiverse</summary>
           <p><b>Psychology</b> opens on <b>DSM &amp; traits</b>. Look up a trait to see who shares it, or search for a name to see every list that character appears on. <b>Why &amp; sources</b> takes you to the comics and interviews behind each choice.</p>
           <p>In <b>Intelligence ranks</b>, pick one of twelve skills to see the top 25. The rankings include both publishers. Filtering for Marvel or DC keeps each character’s original place.</p>

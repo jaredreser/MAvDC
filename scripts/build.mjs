@@ -36,19 +36,21 @@ const clientRevision = createHash('sha256')
 // tables. Give the voting worker only the fields its routes and model use.
 const contenders = roster.map((c) => {
   const { id, slug, name, edge, tags, stats } = c
-  return { id, slug, name, edge, tags, stats, image: portrait(c) }
+  return { id, slug, name, edge, tags, stats }
 })
 // The full team files, reading lists and palettes already ship as assets.
 // Keep only the identifiers, matchup rules and verdict text on the server.
 const squads = teamData.map(({ id, slug, stats, terrain, attacks, risks, gamePlan, setup, limit }) =>
   ({ id, slug, stats, terrain, attacks, risks, gamePlan, setup, limit })
 )
+// Embed the same self-contained portrait resolver once. Storing 400 copies
+// of the asset paths would leave little space for the history archive.
 let code = `
 const roster = ${JSON.stringify(contenders)}
 const teamData = ${JSON.stringify(squads)}
 const lookup = new Map(roster.map(c => [c.id, c]))
 const bySlug = new Map(roster.map(c => [c.slug, c]))
-const portrait = c => c.image
+const portrait = ${portrait.toString()}
 `
 for (const file of modules) {
   // Server modules use relative named imports and named declarations only.

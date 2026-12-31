@@ -30,6 +30,21 @@ This runs the tests, produces a self-contained ES module and validates its publi
 | `npm run build`       | Package the Worker, D1 migration and embedded assets under `dist/`                    |
 | `npm run check:build` | Validate the built module and compare every asset to the source bytes                 |
 
+## Battle History
+
+Open **Battle History** in the top bar or visit `/?view=history`. The archive covers 100 encounters, split between 50 crossovers and 25 fights within each publisher. It loads separately from the voting interface. Reading a published result never casts a vote, changes a ranking or reveals the forecast.
+
+| View | Example |
+| --- | --- |
+| Crossovers, oldest first | `/?view=history&series=cross&order=oldest` |
+| The 11 bouts in the 1996 tournament | `/?view=history&series=1996` |
+| The five reader decisions | `/?view=history&series=1996&outcome=readers` |
+| A single fight and other meetings | `/?view=history&fight=superman-hulk-1996` |
+
+The card gives the on-sale year, issue or one-shot, fighters, outcome and finish. **Sources** links to publication records, publisher retrospectives, interviews and recaps. We count each encounter separately. A win can mean a knockout, a pin, a retreat or achieving a stated objective. A draw means a tie. An interruption, truce or unclear ending goes under **No decision**. Only the eleven tournament fights count toward the 1996 score.
+
+[Battle records](public/battle-data.js) use stable slugs. The version table identifies the person in the issue when the roster uses another name or costume. [Battle History](public/history.js) handles the filters, search and individual links. [Post-vote notes](worker/encounters.js) can point to a record by slug. Search text stays in the tab’s history. A shared link identifies the fight and leaves out the reader’s search and ballot.
+
 ## Minds of the Multiverse
 
 Select **Psychology** in the masthead or open `/?view=psychology` to see **DSM & traits** grouped by trait. Switch to **Profiles** to search the 25 profiles by name, identity, topic or trait. Open a profile and use **Compare with** to read two profiles side by side. Each profile links to its sources. **Share** preserves the current list, comparison or chart.

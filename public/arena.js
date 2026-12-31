@@ -8,6 +8,7 @@ import { arenas, prepTimes, rules } from './scenes.js'
 import {
   attributeTotal,
   badge,
+  battleURL,
   countWord,
   head,
   icon,
@@ -248,13 +249,14 @@ function pickPanel(a, b, ai) {
   </article>`
 }
 
-function historyPanel(encounter) {
+function historyPanel(encounter, scene) {
   if (!encounter) return ''
-  const [issue, note, url] = encounter
+  const [issue, note, url, fight] = encounter
   return `<aside class="reading">
     ${sticker('book')}
     <div><h3>In the comics</h3><p><strong>${issue}</strong> · ${note}</p>
       ${url ? `<a class="text-tool" target="_blank" rel="noopener noreferrer" href="${url}">Story reference</a>` : ''}
+      ${fight ? `<a class="text-tool" data-duel href="${battleURL(scene, { fight })}">Read the fight in Battle History →</a>` : ''}
     </div>
   </aside>`
 }
@@ -303,7 +305,7 @@ export function result({ a, b, scene }, { choice, others, ai }) {
     </div>
     <div class="api-state" role="status" aria-live="polite"></div>
     ${controls(scene, true)}
-    <div class="afterword">${statTable(a, b)}${historyPanel(ai.encounter)}${publisherLinks(a, b, scene)}</div>
+    <div class="afterword">${statTable(a, b)}${historyPanel(ai.encounter, scene)}${publisherLinks(a, b, scene)}</div>
   </section>`
 }
 

@@ -22,12 +22,20 @@ assert.deepEqual(
 assert.deepEqual(await readFile('dist/drizzle/0000_ballots.sql'), await readFile('drizzle/0000_ballots.sql'))
 assert.equal((await get('/?a=storm&b=thor')).status, 200)
 const html = await (await get('/')).text()
+assert.match(html, /data-page="history">Battle History/)
+const archive = await (await get('/?view=history&series=1996')).text()
+assert.equal(await (await get('/?view=history&fight=superman-thor')).text(), archive)
+assert.equal(await (await get('/?view=history&fight=%3Cunsafe%3E')).text(), archive)
+assert.match(archive, /<title>Battle History · Versus Lab<\/title>/)
+assert.match(archive, /property="og:title" content="Battle History · Versus Lab"/)
+assert.equal((archive.match(/Who won in the comics\?/g) || []).length, 2)
+assert.equal(archive.split('<body>')[1], html.split('<body>')[1])
 const revision = html.match(/href="\/client\/([0-9a-f]{16})\/app\.js" id="entry"/)?.[1]
 assert.ok(revision, 'The release is missing a versioned entry')
 assert.equal(await (await get('/?view=psychology&section=intelligence&by=deduction')).text(), html)
 assert.equal(await (await get('/?view=psychology&section=dsm&character=green-goblin')).text(), html)
 for (const name of [
-  'psychology', 'mind-links', 'mind-profiles', 'mind-references',
+  'history', 'battle-data', 'psychology', 'mind-links', 'mind-profiles', 'mind-references',
   'mind-conditions', 'condition-view', 'mind-rankings', 'mind-art',
 ])
   assert.equal((await get('/client/' + revision + '/' + name + '.js')).status, 200, name)

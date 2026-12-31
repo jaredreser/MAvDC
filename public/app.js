@@ -4,7 +4,7 @@ import { pairList, pairFilter, pairKinds, fillPairs } from './counterparts.js'
 import { teamPage, teamFile, fillTeams, teamPicker, teamFilters } from './team-library.js'
 import { lookup, roster } from './characters.js'
 import { arenas, prepTimes, hasOption } from './scenes.js'
-import { matchURL, modalTop } from './ui.js'
+import { battleURL, matchURL, modalTop } from './ui.js'
 import { mindURL } from './mind-links.js'
 import { cycleAppearance, restoreAppearance } from './appearance.js'
 import { openingMatch, drawPair, matchup, featured, morePicks, teamBattles, result, settings } from './arena.js'
@@ -60,6 +60,7 @@ const queries = {
   counterparts: pairFilter(),
 }
 let pageTitle = document.title
+let battleHistory
 let psychology,
   mindState,
   mindSearch = ''
@@ -137,6 +138,7 @@ function rankingParams(url, publisher, order) {
 function viewURL(target, publisher, order) {
   if (target === 'matchups') return '/'
   if (target === 'quiz') return quizURL(round?.code)
+  if (target === 'history') return battleURL(match.scene)
   if (target === 'psychology') return mindURL(match.scene, { section: 'dsm' })
   const { a, b, scene } = match
   const url = new URL(matchURL(a, b, scene), location.href)
@@ -183,7 +185,7 @@ function showPage(scroll = true) {
   currentResult = null
   const params = new URLSearchParams(location.search)
   const view = params.get('view')
-  page = view === 'quiz' || view === 'psychology' || Object.hasOwn(queries, view) ? view : 'matchups'
+  page = ['quiz', 'psychology', 'history'].includes(view) || Object.hasOwn(queries, view) ? view : 'matchups'
   if (page !== 'quiz' || !match) {
     match = fromLocation()
     if (isTeam(match.a)) lastTeams = [match.a, match.b]
@@ -216,31 +218,37 @@ function showPage(scroll = true) {
     counterparts: 'Comic counterparts',
     quiz: 'Name That Face!',
     psychology: 'Minds of the Multiverse',
+    history: 'Battle History',
   }
   pageTitle = labels[page] + ' · Versus Lab'
   document.title = pageTitle
-  if (page === 'psychology') {
-    // Only fetch the longer essays and ranking rationales on their own page.
-    // Ignore a slow response if the reader has already opened another view.
-    if (!psychology) {
-      const id = requestId
-      main.innerHTML = '<section class="boot" role="status"><h1>Opening Minds of the Multiverse…</h1></section>'
-      if (scroll) moveTop()
-      import('./psychology.js')
-        .then((module) => {
-          psychology = module
-          if (id === requestId) {
-            showPage(scroll)
-            if (!scroll && Number.isFinite(history.state?.y)) window.scrollTo(0, history.state.y)
-          }
-        })
-        .catch(() => {
-          if (id === requestId)
-            main.innerHTML =
-              '<p class="notice" role="alert">The psychology section couldn’t load. <a class="text-tool" href="">Reload the page</a></p>'
-        })
-      return
-    }
+  // Keep both reference libraries off the initial matchup request. A slow
+  // import must never replace a different page the reader has opened since.
+  if ((page === 'psychology' && !psychology) || (page === 'history' && !battleHistory)) {
+    const id = requestId
+    const minds = page === 'psychology'
+    const name = labels[page]
+    main.innerHTML = `<section class="boot" role="status"><h1>Opening ${name}…</h1></section>`
+    if (scroll) moveTop()
+    const loading = minds ? import('./psychology.js') : import('./history.js')
+    loading.then((module) => {
+      if (minds) psychology = module
+      else battleHistory = module
+      if (id === requestId) {
+        showPage(scroll)
+        if (!scroll && Number.isFinite(history.state?.y)) window.scrollTo(0, history.state.y)
+      }
+    }).catch(() => {
+      if (id === requestId)
+        main.innerHTML =
+          `<p class="notice" role="alert">${name} couldn’t load. <a class="text-tool" href="">Reload the page</a></p>`
+    })
+    return
+  }
+  if (page === 'history') {
+    const label = battleHistory.openHistory(main, params, match.scene, shareLink)
+    if (label) document.title = pageTitle = label + ' · Versus Lab'
+  } else if (page === 'psychology') {
     if (location.hash === '#mind-directory' && !params.has('section')) params.set('section', 'profiles')
     mindState = psychology.readMinds(params)
     pageTitle = mindState.title + ' · Versus Lab'
@@ -308,9 +316,10 @@ function navigate(url, keepFocus) {
   if (next.href !== location.href) {
     // A name typed in the index stays in this tab, never in a shared URL.
     const conditionSearch = page === 'psychology' ? main.querySelector('.condition-tools input')?.value : ''
-    history.replaceState({ y: window.scrollY, conditionSearch }, '', location.href)
+    const battleSearch = page === 'history' ? history.state?.battleSearch : undefined
+    history.replaceState({ y: window.scrollY, conditionSearch, battleSearch }, '', location.href)
     history.pushState(filterChange && conditionSearch ? { conditionSearch } : null, '', next)
-  } else if (history.state?.conditionSearch) {
+  } else if (history.state?.conditionSearch || history.state?.battleSearch) {
     // Selecting the current tab again opens the full index.
     history.replaceState(null, '', next)
   }
